@@ -1,4 +1,3 @@
-/* Avisos de etiqueta */
 .aviso-etiqueta {
   display: flex; align-items: center; gap: .75rem;
   max-width: 360px; pointer-events: auto;

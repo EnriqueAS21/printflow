@@ -5,11 +5,10 @@
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/etiquetas.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/info_produccion.css') }}">
-{# Columnas visibles al cargar: base.html decide columnas↔pestañas con esto antes del primer pintado. #}
+{# base.html decide columnas o pestañas con este dato antes del primer pintado. #}
 {% if columnas_produccion %}
-{# Producción: sus tarjetas no llevan datos de pago, así que las columnas pueden ser más angostas (280 px) y 4 caben en 1280 px. #}
-{# Medidas reales de su cuadrícula (minmax(280px) incluye el relleno de la columna, sin separación entre ellas, y el
-   tablero deja 40 px por lado): 4 × 280 + 80 = 1200 px de ancho útil (clientWidth, sin barra de scroll). #}
+{# Producción no muestra pagos: columnas de 280px para que quepan 4 en 1280px. #}
+{# Medidas de su cuadrícula: 4 × 280 + 80px de márgenes = 1200px de ancho útil. #}
 <script>window.PF_MIN_COLUMNA = 280; window.PF_GUTTER = 0; window.PF_MARGENES = 80;</script>
 {% set n_cols_visibles = (columnas_produccion|selectattr('pedidos')|list|length) or (columnas_produccion|length) %}
 {% else %}{% set n_cols_visibles = 3 %}{% endif %}
@@ -31,14 +30,13 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
 
-  /* Barra de resumen (chips-filtro, una sola línea) */
   .cabecera-tablero { display: contents; }   /* móvil: el contenedor no altera el diseño */
   .barra-resumen {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px;
     margin: 40px 1rem 28px;
     white-space: nowrap;
   }
-  /* margin lateral 1rem = padding del tablero; con el row (-.75rem) y el padding de columna (.75rem) alinea con el borde exterior de las columnas */
+  /* 1rem alinea con el borde exterior de las columnas. */
   .container-fluid.sin-barra { padding-top: 40px; }   /* sin barra: el tablero conserva la separación de la navbar */
   body[data-blueprint="dashboard"] main.py-4 { padding-top: 0 !important; }
   .barra-resumen::-webkit-scrollbar { display: none; }
@@ -58,7 +56,6 @@
   .chip-filtro.azul { background: #eaf3ff; border-color: #b6d4fe; color: #0b5ed7; }
   .chip-filtro.azul.activo { border-color: var(--ac-blue); }
 
-  /* Columnas Kanban */
   .kanban-board {
     padding: 0 1rem 7rem 1rem;
   }
@@ -72,7 +69,6 @@
     container: columna / inline-size;   /* el encabezado reacciona al ancho de SU columna */
   }
 
-  /* Cabecera de Columna */
   .col-header {
     display: flex;
     flex-wrap: nowrap;
@@ -146,7 +142,6 @@
     .btn-filter-pill .filtro-icono { display: inline; }
   }
 
-  /* Tarjetas de Pedido */
   .pedido-card {
     background: #ffffff;
     border: 1px solid #eaedf1;
@@ -261,7 +256,6 @@
     justify-content: flex-end;
   }
 
-  /* Cliente y descripción en la tarjeta */
   .cliente-nombre {
     font-weight: 700;
     font-size: 0.95rem;
@@ -300,7 +294,6 @@
 
 
    
-    /* Tarjeta compacta */
   .pedido-card { padding: .7rem 1rem .35rem; margin-bottom: .75rem; border-radius: 14px; }
   .pc-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: .15rem; column-gap: .75rem; }
   .pc-folio  { grid-column: 1; min-width: 0; font-weight: 700; font-size: 1rem; color: #212529; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -329,9 +322,8 @@
   .btn-expandir i { display: inline-block; transition: transform .2s; }
   .btn-expandir[aria-expanded="true"] i { transform: rotate(180deg); }
 
-  /* 1. Desenfoque suave sobre el fondo nativo de Bootstrap */
 .modal-backdrop {
-  background-color: rgba(15, 23, 42, 0.45) !important; /* Tinte oscuro tenue y moderno */
+  background-color: rgba(15, 23, 42, 0.45) !important;
   transition: opacity 0.2s linear !important;
 }
 
@@ -341,13 +333,13 @@
   -webkit-backdrop-filter: blur(8px) !important;
 }
 
-/* 2. Quitar el backdrop-filter directo de .modal para evitar superposición */
+/* Sin backdrop-filter en .modal: se superpondría al del fondo. */
 .modal {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 
-/* 3. Suavizar la salida del modal para que desaparezca al unísono con el fondo */
+/* El diálogo desaparece al mismo tiempo que el fondo. */
 .modal.fade .modal-dialog {
   transition: transform 0.2s ease-out, opacity 0.2s ease-out !important;
 }
@@ -356,9 +348,8 @@
                   border-radius: 999px; padding: .25rem .85rem; font-weight: 600; font-size: .85rem; text-decoration: none; }
   .btn-whatsapp:hover { background: #1ebe5b; color: #fff; }
 
-  /* Producción (modo columnas): las columnas sin tarjetas se ocultan y las visibles se reparten el ancho con grid.
-     La clase se alterna desde JS (columnasProduccion); la columna sigue en el DOM para que la sincronización inserte en ella.
-     Modo pestañas: una columna a la vez (ver más abajo). */
+  /* Producción en columnas: las vacías se ocultan (siguen en el DOM para que la sincronización pueda
+     insertar) y las visibles se reparten el ancho. La clase la alterna columnasProduccion. */
   html[data-modo="columnas"] .kanban-produccion { display: grid; grid-template-columns: var(--cols, repeat(4, minmax(280px, 1fr))); transition: grid-template-columns .2s ease; overflow-x: auto; }
   html[data-modo="columnas"] .kanban-produccion > .columna-kanban {
     width: auto; max-width: none; min-width: 0; overflow: hidden;
@@ -368,7 +359,6 @@
     opacity: 0; visibility: hidden; pointer-events: none; padding-left: 0; padding-right: 0;
   }
 
-  /* Pestañas de columnas (solo móvil) */
   .kanban-tabs {
     position: sticky; top: var(--kanban-tabs-top, 0); z-index: 1020;
     display: none; gap: .4rem; padding: .5rem 0; margin-bottom: .5rem;
@@ -391,7 +381,7 @@
     bottom: calc(1.5rem + env(safe-area-inset-bottom));
     z-index: 1040;
   }
-  /* Con barra inferior: por encima de ella (alto + su separación + aire) y respetando el área segura del iPhone */
+  /* Por encima de la barra inferior, respetando el área segura del iPhone. */
   html[data-modo="pestanas"] .dashboard-quick-actions {
     right: max(1rem, env(safe-area-inset-right));
     bottom: calc(var(--pf-tabbar-alto, 64px) + 1.75rem + env(safe-area-inset-bottom));
@@ -437,8 +427,7 @@
   }
   .dashboard-quick-action:hover { color: var(--ac-blue); }
 
-  /* Búsqueda en el historial. Rellenos y separación calculados para que cada tarjeta
-     mida y caiga igual que las de las columnas (.kanban-board > .col-md-4 > .kanban-col). */
+  /* Rellenos calculados para que cada tarjeta del historial mida igual que las de las columnas. */
   .historial-enlace { margin: 0 0 1rem; text-align: center; }
   .historial-enlace button { background: none; border: 0; padding: .25rem .5rem; color: var(--ac-blue); font-size: .85rem; }
   .historial-enlace button:hover { text-decoration: underline; }
@@ -457,8 +446,7 @@
   .etiqueta-historial { font-size: .68rem; padding: .1rem .5rem; margin-bottom: .35rem; }
   .historial .card-pedido[data-estatus="Cancelado"] { opacity: .55; }
 
-  /* ===== Modo columnas: scroll normal de la página; navbar sticky; cada columna hace scroll interno.
-     Estructura: .kanban-board > .col-md-4.columna-kanban > .kanban-col > (.col-header + .contenedor-tarjetas) ===== */
+  /* Modo columnas: la página hace scroll normal, la navbar queda fija y cada columna tiene scroll interno. */
   html[data-modo="columnas"] body[data-blueprint="dashboard"] main.py-4 { padding-bottom: 0 !important; }
   html[data-modo="columnas"] body[data-blueprint="dashboard"] .container-fluid { padding-bottom: 0; }
   html[data-modo="columnas"] .container-fluid.sin-barra { padding-top: 0; }
@@ -492,7 +480,6 @@
   html[data-modo="columnas"] .kanban-col > .contenedor-tarjetas { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-anchor: none; }
   html[data-modo="columnas"] .historial { max-height: 35dvh; overflow-y: auto; }
 
-  /* ===== Modo pestañas (lo decide pfModo en base.html; la barra inferior va con él) ===== */
   html[data-modo="pestanas"] .container-fluid.px-4 { padding-left: .75rem !important; padding-right: .75rem !important; }
   html[data-modo="pestanas"] .kanban-board > .columna-kanban { display: none; flex: 0 0 100%; width: 100%; max-width: 100%; }
   html[data-modo="pestanas"] .kanban-board > .columna-kanban.tab-activa { display: block; }
@@ -502,7 +489,6 @@
     html[data-modo="pestanas"] .tab-largo { display: inline; }
     html[data-modo="pestanas"] .tab-corto { display: none; }
   }
-  /* Pestañas compartidas por todos los roles */
   html[data-modo="pestanas"] .kanban-tabs {
     align-items: flex-end;
     gap: 3px;
@@ -557,7 +543,7 @@
     margin-top: 0;
     position: relative;
   }
-  /* En pestañas la cabecera de la columna es la barra del menú Filtrar/Ordenar: sin título (ya está en la pestaña). */
+  /* En pestañas la cabecera de columna queda como barra de Filtrar/Ordenar, sin título. */
   html[data-modo="pestanas"] .kanban-col > .col-header {
     justify-content: flex-end;
     height: 44px;
@@ -606,8 +592,8 @@
   <div class="cabecera-tablero" id="cabeceraTablero">
   <div class="buscador-tablero" id="buscadorTablero"></div>
 
-  {# Solo con caja.ver (parte comercial). Producción no ve la barra (solo ve sus pedidos asignados y su menú de
-     columna solo ordena). El monto por cobrar se calcula en el servidor y solo existe aquí; nunca va en data-attributes. #}
+  {# Solo con caja.ver: Producción no ve esta barra. El monto por cobrar se calcula en el servidor
+     y nunca va en atributos data-. #}
   {% if puede('caja.ver') %}
   <div class="barra-resumen" id="contadoresTablero">
     <span class="barra-fecha">{{ fecha_corta }}</span>
@@ -627,7 +613,7 @@
     <button type="button" class="btn btn-sm btn-outline-secondary ms-2" id="historialQuitarFiltros">Quitar filtros</button>
   </div>
 
-  <!-- Resultados de todo el historial (fuera de las columnas: la sincronización no mueve nada aquí) -->
+  <!-- Fuera de las columnas: la sincronización del tablero no mueve nada aquí. -->
   <section class="historial" id="historialSeccion" data-url-historial="{{ url_for('dashboard.buscar') }}" hidden>
     <h2 class="historial-titulo">Resultados del historial</h2>
     <p class="historial-estado" id="historialEstado" aria-live="polite"></p>
@@ -702,7 +688,6 @@
   </div>
 </div>
 
-<!-- Modal único de edición: el formulario se inserta al presionar "Editar". -->
 <div class="modal fade" id="modalEditarPedido" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
   <div class="modal-dialog modal-dialog-centered modal-fullscreen-lg-down modal-pedido">
     <div class="modal-content border-0 bg-transparent">
@@ -726,7 +711,6 @@
 {% endif %}
 <script src="{{ url_for('static', filename='js/tablero_sync.js') }}" data-url-cambios="{{ url_for('dashboard.cambios') }}" data-url-entregados="{{ url_for('dashboard.entregados') }}"></script>
 <script>
-  // Filtros y Buscador del Tablero
 
   // Edición bajo demanda: el formulario se pide al presionar "Editar" y usa un solo modal.
   (function () {
@@ -1180,10 +1164,8 @@
         .trim();
     }
 
-    // Búsqueda en todo el historial cuando el tablero no alcanza
     const ocultasPorFiltro = new WeakSet();   // la deja aplicarFiltros: pago, fecha o responsable
-    // Estado de los filtros por columna. La fuente de verdad es este objeto, no los <select>: así el
-    // resultado no depende de qué copia del menú esté a la vista (columnas o pestañas).
+    // Fuente de verdad de los filtros (no los <select>): no depende de qué copia del menú esté visible.
     const filtros = {};
     const filtrosDe = clave => filtros[clave] || (filtros[clave] = { pago: 'todos', fecha: 'todos', responsable: 'todos' });
     const hayFiltrosActivos = () => Object.values(filtros).some(f => Object.values(f).some(v => v !== 'todos'));
@@ -1317,7 +1299,6 @@
       return { actualizar };
     })();
 
-    // ---- Contadores del tablero (se calculan con las tarjetas cargadas) ----
     const contenedorContadores = document.getElementById('contadoresTablero');
     let contadorActivo = null;
 
@@ -1325,11 +1306,10 @@
       return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
     }
 
-    // Contador de llamadas por minuto (solo en modo DEBUG; ver base.html). Verifica que los pasos de rendimiento no rompan nada.
+    // Solo cuenta en modo DEBUG (ver base.html).
     const contar = nombre => window.pfContar?.(nombre);
 
-    // Datos normalizados de cada tarjeta, calculados una sola vez. Una tarjeta nueva es otro elemento,
-    // así que no hay nada que invalidar; solo el texto visible (fechas) cambia sobre el mismo elemento.
+    // Datos de cada tarjeta, calculados una vez; una tarjeta nueva es otro elemento, no hay que invalidar.
     const cacheTarjetas = new WeakMap();
     function datosTarjeta(tarjeta) {
       let datos = cacheTarjetas.get(tarjeta);
@@ -1369,12 +1349,12 @@
       }
     }
 
-    // Oculta las columnas sin tarjetas para todos los roles.
+    // columnasProduccion se aplica a cualquier tablero, no solo al de Producción.
     const tableroProduccion = document.querySelector('.kanban-produccion');
     const tableroPrincipal = document.querySelector('.kanban-board');
     const enPestanas = () => document.documentElement.dataset.modo === 'pestanas';
     const enColumnas = () => document.documentElement.dataset.modo === 'columnas';
-    // Cuántas columnas hay visibles ahora: pfModo lo consulta al cargar y al redimensionar.
+    // pfModo consulta cuántas columnas hay visibles al cargar y al redimensionar.
     window.pfModo?.fuenteColumnas(() => {
       const tablero = tableroProduccion || tableroPrincipal;
       if (!tablero) return 0;
@@ -1397,8 +1377,7 @@
           llenas.map(l => (l || !hayAlguna || hayFiltroActivo) ? 'minmax(280px, 1fr)' : 'minmax(0, 0fr)').join(' '));
       }
 
-      // Aquí NO se cambia de modo (columnas ↔ pestañas): solo carga y redimensión lo reevalúan (pfModo).
-      // En modo columnas una columna nueva puede encoger hasta 260 px (ver --cols); en pestañas solo se agrega su pestaña.
+      // Aquí no se cambia de modo (columnas o pestañas): solo carga y redimensión lo reevalúan (pfModo).
       if (!enPestanas()) return;
       const contenedorTabs = document.querySelector('.kanban-tabs');
       if (!contenedorTabs) return;
@@ -1723,7 +1702,6 @@
       medir();
     })();
 
-    // Pestañas de columnas en móvil: solo la columna activa queda visible
     const CLAVE_TAB = 'dashboard_tab_activa';
     const tabs = document.querySelectorAll('.kanban-tab');
     function activarTab(nombre) {

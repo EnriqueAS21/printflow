@@ -42,7 +42,6 @@ DIAS_SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 
 
 
 def _a_float(valor):
-    """Convierte Decimal/str/None a float de forma segura."""
     try:
         return float(valor or 0.0)
     except (TypeError, ValueError):
@@ -61,7 +60,7 @@ class EstadoPago(str, Enum):
     PAGADO = "Pagado"
 
 
-# Tabla de asociación: un pedido puede tener varios responsables de producción.
+# Un pedido puede tener varios responsables de producción.
 pedido_responsables = db.Table(
     "pedido_responsables",
     db.Column("id_pedido", db.Integer,
@@ -75,7 +74,7 @@ ESTADOS_ACTIVOS = (EstadoPedido.EN_PROCESO.value, EstadoPedido.TERMINADO.value)
 
 
 def pedidos_activos(id_cliente):
-    """Pedidos del cliente aún no entregados ni cancelados, por fecha de entrega."""
+    """Pedidos del cliente sin entregar ni cancelar, por fecha de entrega."""
     return (
         Pedido.query
         .options(selectinload(Pedido.detalles), selectinload(Pedido.pagos))
@@ -112,8 +111,7 @@ class Pedido(db.Model):
         db.ForeignKey("usuarios.id_usuario", ondelete="SET NULL"),
         nullable=True,
     )
-    # Estado de PRODUCCIÓN (En proceso / Terminado / Entregado).
-    # El estado financiero NO se guarda: se deriva de los pagos (estado_pago).
+    # Estado de producción. El estado de pago no se guarda: se deriva de los pagos (estado_pago).
     estatus = db.Column(
         db.String(50), default=EstadoPedido.EN_PROCESO.value, nullable=False
     )
@@ -121,9 +119,8 @@ class Pedido(db.Model):
     iva = db.Column(db.Numeric(10, 2), nullable=False, default=0)
     total = db.Column(db.Numeric(10, 2), default=0, nullable=False)
     fecha_terminado = db.Column(db.DateTime, nullable=True)
-    fecha_entregado = db.Column(db.DateTime, nullable=True)   # cuando pasó a Entregado
+    fecha_entregado = db.Column(db.DateTime, nullable=True)
 
-    # Relaciones ORM
     detalles = db.relationship(
         "DetallePedido",
         backref="pedido",
@@ -165,7 +162,6 @@ class Pedido(db.Model):
     def _validar_nombre_cliente(self, _clave, valor):
         return normalizar_nombre(valor)
 
-    # ---------- Presentación ----------
     @property
     def fecha_creacion_larga(self):
         f = self.fecha_creacion
@@ -179,7 +175,6 @@ class Pedido(db.Model):
 
     @property
     def texto_apartados_whatsapp(self):
-        """Apartados configurados para el mensaje de WhatsApp de este pedido."""
         from modelos.configuracion_nota import texto_apartados_whatsapp
         return texto_apartados_whatsapp(self)
 
@@ -306,24 +301,22 @@ class Pedido(db.Model):
             for detalle in self.detalles
         )
 
-    # ---------- Finanzas (siempre derivadas de Pago) ----------
     @property
     def total_float(self):
         return round(_a_float(self.total), 2)
 
     @property
     def total_pagado(self):
-        """Suma acumulada de todos los pagos registrados."""
         return round(sum(_a_float(p.monto) for p in (self.pagos or [])), 2)
 
     @property
     def saldo_restante(self):
-        """Monto pendiente por liquidar (nunca negativo)."""
+        """Saldo pendiente, nunca negativo."""
         return round(max(self.total_float - self.total_pagado, 0.0), 2)
 
     @property
     def estado_pago(self):
-        """'Sin pagar' | 'Anticipo' | 'Pagado', calculado dinámicamente."""
+        """'Sin pagar', 'Anticipo' o 'Pagado', calculado a partir de los pagos."""
         total = self.total_float
         pagado = self.total_pagado
         if total > 0 and pagado >= total:
@@ -355,13 +348,8 @@ class Pedido(db.Model):
             })
         return filas
 
-    # ---------- Operaciones ----------
     def reemplazar_detalles(self, items):
-        """
-        Sustituye los detalles por `items` (lista de dicts con cantidad,
-        descripcion, precio_unitario) y recalcula total. El subtotal se calcula
-        siempre aquí, por lo que nunca viaja None a PostgreSQL.
-        """
+        """Reemplaza los detalles y recalcula totales; el avance solo se conserva si la línea queda idéntica."""
         anteriores = {
             detalle.id_detalle: {
                 "cantidad": _a_float(detalle.cantidad),
@@ -420,6 +408,8 @@ class Pedido(db.Model):
         self.total = round(self.subtotal + self.iva, 2)
 
     def agregar_pago(self, monto, metodo):
+        # La comisión de tarjeta se cobra aparte del monto y no abona al saldo; con factura
+        # no se acepta tarjeta. El IVA de cada abono es proporcional al del pedido.
         monto = _a_float(monto)
         if monto <= 0 or monto > self.saldo_restante:
             raise ValueError("El monto debe ser mayor que cero y no superar el saldo restante")
@@ -573,7 +563,6 @@ class DetalleAsignacion(db.Model):
 
 
 def con_relaciones_tarjeta(query):
-    """Carga las relaciones usadas al renderizar una tarjeta de pedido."""
     return query.options(
         selectinload(Pedido.detalles)
         .selectinload(DetallePedido.asignacion)

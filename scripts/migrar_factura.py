@@ -1,8 +1,4 @@
-"""Crea la tabla pedido_factura si aún no existe.
-
-Uso (desde la raíz del proyecto): python scripts/migrar_factura.py
-Es idempotente; puede ejecutarse varias veces.
-"""
+"""Crea la tabla pedido_factura si no existe. Idempotente."""
 import os
 import sys
 

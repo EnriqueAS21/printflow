@@ -110,7 +110,6 @@
     </ul>
 
     <div class="tab-content">
-        {# ---------- Pedidos activos ---------- #}
         <div class="tab-pane fade {{ 'show active' if pestana == 'activos' }}" id="panel-activos" role="tabpanel"
              aria-labelledby="tab-activos" tabindex="0">
             <div class="form-card">
@@ -152,7 +151,6 @@
             </div>
         </div>
 
-        {# ---------- Historial (Entregado / Cancelado) ---------- #}
         <div class="tab-pane fade {{ 'show active' if pestana == 'historial' }}" id="panel-historial" role="tabpanel"
              aria-labelledby="tab-historial" tabindex="0">
             <div class="form-card">
@@ -190,7 +188,6 @@
             </div>
         </div>
 
-        {# ---------- Estadísticas: solo se renderiza con clientes.estadisticas ---------- #}
         {% if estadisticas is not none and puede('clientes.estadisticas') %}
         <div class="tab-pane fade" id="panel-estadisticas" role="tabpanel" aria-labelledby="tab-estadisticas" tabindex="0">
             <div class="form-card">

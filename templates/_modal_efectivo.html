@@ -1,5 +1,5 @@
 <style>
-  /* Por encima de cualquier modal de Bootstrap (1055) y de los avisos flotantes. */
+  /* Por encima de los modales de Bootstrap (1055) y de los avisos flotantes. */
   #modalEfectivo { z-index: 1100; }
   .modal-backdrop.pf-efectivo-backdrop { z-index: 1095; }
 
@@ -38,8 +38,7 @@
 
   #modalEfectivo .pf-efectivo-exacto { --pf-fondo: #3b6ff5; --pf-hover: #2c5bd6; width: 100%; height: 30px; margin-bottom: 1rem; padding: 0; }
 
-  /* Tarjetas: tipografía de .kpi-label y .kpi-number de caja.html; el monto se reduce
-     porque 2.8rem no cabe en un tercio del modal. */
+  /* El monto se reduce porque 2.8rem no cabe en un tercio del modal. */
   #modalEfectivo .pf-efectivo-tarjetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
   #modalEfectivo .pf-efectivo-tarjeta {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -91,7 +90,6 @@
   }
 </style>
 
-<!-- MODAL: COBRO EN EFECTIVO (window.cobrarEfectivo, static/js/modal_efectivo.js) -->
 <div class="modal fade" id="modalEfectivo" tabindex="-1" aria-labelledby="modalEfectivoTitulo" aria-hidden="true" data-bs-backdrop="static">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content shadow-lg">

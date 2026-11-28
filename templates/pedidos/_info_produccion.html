@@ -1,16 +1,7 @@
-{# Información operativa del pedido, SIN datos financieros.
-   Se usa en la tarjeta del tablero (bloque expandido) y en la ficha.
-   Requiere static/css/info_produccion.css y static/js/info_produccion.js.
-
-   Uso:
-     {% from 'pedidos/_info_produccion.html' import info_produccion, boton_terminar with context %}
-     {{ info_produccion(pedido) }}
-     {% call info_produccion(pedido) %}...contenido a la derecha del folio...{% endcall %}
-
-   acciones_producto=True muestra el botón para terminar cada producto asignado (solo ficha).
-   compacto=True (tarjeta del tablero) omite folio, estatus y entrega, que ya están en el
-   encabezado de la tarjeta, y "Responsables" cuando hay asignación por producto.
-   solo_lectura=True muestra el teléfono como texto, sin el botón de WhatsApp. #}
+{# Información operativa del pedido, sin datos financieros (tarjeta y ficha).
+   Requiere static/css/info_produccion.css y static/js/info_produccion.js; importar `with context`.
+   acciones_producto: botón para terminar cada producto (ficha). compacto: omite lo que ya muestra
+   la tarjeta. solo_lectura: teléfono como texto, sin botón de WhatsApp. #}
 
 {% macro info_produccion(pedido, acciones_producto=False, compacto=False, solo_lectura=False) %}
 {% set clase_est = {'En proceso': 'est-proceso', 'Terminado': 'est-terminado', 'Entregado': 'est-entregado', 'Cancelado': 'est-cancelado'}.get(pedido.estatus, 'est-proceso') %}
@@ -162,7 +153,6 @@
 {% endmacro %}
 
 
-{# Botón único para marcar el pedido como terminado (tarjeta y ficha). #}
 {% macro boton_terminar(pedido, volver=none) %}
 <form action="{{ url_for('dashboard.cambiar_estado', pedido_id=pedido.id_pedido) }}" method="POST" class="form-terminar">
   <input type="hidden" name="nuevo_estado" value="Terminado">

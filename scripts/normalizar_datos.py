@@ -1,17 +1,4 @@
-"""Normaliza los datos ya guardados de clientes y pedidos.
-
-Uso (desde la raíz del proyecto):  python scripts/normalizar_datos.py
-
-Aplica en Python las mismas funciones que los @validates de los modelos:
-  - Cliente: nombre, razón social, RFC, correo, teléfono y notas.
-  - Pedido: solo nombre_cliente.
-Recorre en lotes de 500 y hace commit por lote. Es idempotente: una segunda
-ejecución no modifica nada.
-
-Si al normalizar el teléfono dos o más clientes quedarían con el mismo número,
-NO se fusionan ni se cambia su teléfono: se imprimen para revisión manual
-(el resto de sus campos sí se normaliza).
-"""
+"""Normaliza clientes y pedidos guardados; los teléfonos que quedarían duplicados solo se reportan."""
 import os
 import sys
 from collections import defaultdict
@@ -45,7 +32,6 @@ OBLIGATORIOS = {'nombre', 'telefono', 'nombre_cliente'}
 
 
 def _en_lotes(modelo, llave):
-    """Itera por lotes ordenados por la llave primaria (paginación por llave)."""
     ultimo = 0
     while True:
         lote = (modelo.query.filter(llave > ultimo)

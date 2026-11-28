@@ -19,8 +19,7 @@ def nuevo_token():
 
 
 def reclamar_envio(token):
-    """True si es la primera vez que llega este token. Llamar ANTES de agregar
-    nada más a la sesión: el token se guarda en la misma transacción que el cambio."""
+    """True solo la primera vez del token. Llamar antes de añadir nada a la sesión (misma transacción)."""
     token = (token or '').strip()
     if len(token) != 32:
         return False

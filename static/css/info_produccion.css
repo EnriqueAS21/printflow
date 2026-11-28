@@ -1,4 +1,3 @@
-/* Información operativa del pedido (templates/pedidos/_info_produccion.html) */
 .info-produccion { width: 100%; }
 .ip-encabezado { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
 .ip-folio { font-size: 1.5rem; font-weight: 800; letter-spacing: -.5px; line-height: 1; color: #212529; }
@@ -25,6 +24,5 @@
 
 .ip-notas { padding: .75rem 1rem; background: #f8f9fa; border-radius: 12px; white-space: pre-line; overflow-wrap: anywhere; }
 
-/* Botón "✓ Marcar como terminado" (igual en tarjeta y ficha) */
 .form-terminar { display: flex; width: 100%; margin: 0; }
 .btn-terminar { width: 100%; min-height: 44px; border-radius: 999px !important; font-weight: 700; text-decoration: none !important; }

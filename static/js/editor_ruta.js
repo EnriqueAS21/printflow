@@ -1,15 +1,8 @@
-/* Editor de ruta de producción, reutilizable (producto, reglas de clasificación).
- *
- *   const editor = EditorRuta.crear(contenedor, {
- *     procesos: [{ id_proceso, nombre, activo }],   // sin "Sin clasificar"
- *     datos: { pasos: [{ id_proceso, opcional }], id_proceso_principal },
- *     maxPasos: 8,
- *     alCambiar: () => {},
- *   });
- *   editor.obtener()   -> { pasos: [{ id_proceso, opcional }], id_proceso_principal }
- *   editor.establecer(datos)
- *   editor.validar()   -> [mensajes]
- */
+/* Editor de ruta de producción (productos y reglas):
+   EditorRuta.crear(contenedor, { procesos, datos, maxPasos, alCambiar })
+   devuelve { obtener(), establecer(datos), validar() }.
+   procesos: [{ id_proceso, nombre, activo }], sin "Sin clasificar".
+   datos: { pasos: [{ id_proceso, opcional }], id_proceso_principal }. */
 (() => {
     const escapar = valor => String(valor ?? '').replace(/[&<>"']/g,
         c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -1,4 +1,3 @@
-// Abre WhatsApp y copia la nota PNG del pedido (templates/pedidos/_info_produccion.html).
 if (!window.abrirWhatsAppYCopiarNota) {
   window.abrirWhatsAppYCopiarNota = function (enlace) {
     const estado = enlace.parentElement.querySelector('.wa-copy-status');

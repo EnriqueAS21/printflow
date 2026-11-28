@@ -40,13 +40,11 @@ _DIGITOS = re.compile(r'[0-9]+')
 _TELEFONO_CON_SEPARADORES = re.compile(r'[0-9\s\-.()+]+')   # "81 1234-5678", "+52 (81) ..."
 
 
-# ------------------------------------------------------------ utilidades
 def _recortar(texto):
     return (texto or '').strip() or None
 
 
-# Misma normalización que los @validates de Cliente; aquí se usa para validar
-# longitudes y comparar contra lo guardado.
+# Misma normalización que los @validates de Cliente, para validar longitudes y comparar con lo guardado.
 NORMALIZADORES = {
     'correo': normalizar_correo,
     'rfc': normalizar_rfc,
@@ -103,7 +101,6 @@ def _leer_basicos(form):
 
 
 def _leer_extras(form):
-    """Campos opcionales comunes al alta y a 'completar datos'."""
     tipo = (form.get('tipo') or '').strip() or None
     if tipo is not None and tipo not in TIPOS:
         raise ValueError('Tipo de cliente no válido.')
@@ -131,7 +128,7 @@ def _ultimos_meses(hoy, cantidad):
 
 
 def estadisticas_cliente(id_cliente, hoy=None):
-    """Resumen de compras del cliente (excluye cancelados), todo con consultas agregadas."""
+    """Resumen de compras del cliente, sin cancelados, con consultas agregadas."""
     hoy = hoy or date.today()
     no_cancelado = (Pedido.id_cliente == id_cliente,
                     Pedido.estatus != EstadoPedido.CANCELADO.value)
@@ -229,7 +226,6 @@ def _contexto_clientes():
     return {'obtener_cliente': obtener_cliente}
 
 
-# ------------------------------------------------------------ rutas
 @clientes_bp.route('/')
 @permiso_requerido('clientes.ver')
 def lista():
@@ -278,7 +274,7 @@ def ficha(id_cliente):
         .order_by(Pedido.fecha_creacion.desc(), Pedido.id_pedido.desc())
         .paginate(page=pagina, per_page=POR_PAGINA_HISTORIAL, error_out=False)
     )
-    # Solo se consulta si el usuario puede verlas; la plantilla tampoco las renderiza.
+    # Solo se consultan con permiso para verlas.
     estadisticas = (estadisticas_cliente(cliente.id_cliente)
                     if tiene_permiso('clientes.estadisticas') else None)
     listas_precio = (
@@ -400,7 +396,7 @@ def nota_activos(id_cliente):
     pedidos = pedidos_activos(cliente.id_cliente)
     totales = _totales_activos(pedidos)
     configuracion = obtener_configuracion_nota()
-    # Mismos atributos que apartados_para lee de un pedido, con los totales del cliente.
+    # Atributos que apartados_para lee de un pedido, con los totales del cliente.
     resumen = SimpleNamespace(
         folio=cliente.clave, nombre_cliente=cliente.nombre,
         total=totales['total'], saldo_restante=totales['saldo'],

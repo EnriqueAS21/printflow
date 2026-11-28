@@ -28,7 +28,6 @@ MESES = [
 ]
 
 
-# ------------------------------------------------------------ utilidades
 def _monto_valido(texto, permitir_cero=True):
     """float finito >= 0 (o > 0), o lanza ValueError."""
     valor = float(texto or 0)
@@ -50,8 +49,7 @@ def _ultimo_corte():
 
 
 def _fondo_inicial(inicio):
-    """Último fondo definido a mano dentro del periodo abierto; si no hay,
-    lo que quedó en el cajón tras el último corte; si no hay cortes, 0."""
+    """Fondo manual del periodo abierto; si no hay, lo que quedó en el cajón al último corte; si no, 0."""
     q = FondoCaja.query
     if inicio:
         q = q.filter(FondoCaja.fecha > inicio)
@@ -63,8 +61,7 @@ def _fondo_inicial(inicio):
 
 
 def _repartir_comision(items, total_ticket):
-    """Calcula la comisión de tarjeta del ticket y la reparte entre los items en proporción
-    a su monto. La diferencia de centavos va al último, así la suma es exactamente la total."""
+    """Reparte la comisión de tarjeta en proporción al monto; los centavos sobrantes van al último."""
     comision_total = round(total_ticket * TASA_COMISION_TARJETA, 2)
     acumulado = 0.0
     for item in items[:-1]:
@@ -76,8 +73,7 @@ def _repartir_comision(items, total_ticket):
 
 
 def _resumen_periodo(inicio, fin=None):
-    """Movimientos con inicio < fecha <= fin (inicio=None => desde siempre,
-    fin=None => hasta ahora). Misma lógica para la pantalla y para el corte."""
+    """Movimientos con inicio < fecha <= fin (None = sin límite). Misma lógica para la pantalla y el corte."""
     pq = Pago.query.options(selectinload(Pago.pedido).selectinload(Pedido.detalles))
     mq = MovimientoCaja.query
     if inicio:
@@ -87,6 +83,7 @@ def _resumen_periodo(inicio, fin=None):
         pq = pq.filter(Pago.fecha_pago <= fin)
         mq = mq.filter(MovimientoCaja.fecha <= fin)
 
+    # ingresos: ventas sin IVA ni comisión. cobrado: lo realmente recibido, con ambos.
     ingresos = dict.fromkeys(METODOS, 0.0)
     cobrado = dict.fromkeys(METODOS, 0.0)
     egresos = dict.fromkeys(METODOS, 0.0)
@@ -148,7 +145,6 @@ def _resumen_periodo(inicio, fin=None):
     }
 
 
-# ------------------------------------------------------------------ rutas
 @caja_bp.route('/', methods=['GET'])
 @permiso_requerido('caja.ver')
 def index():
@@ -162,7 +158,6 @@ def index():
     periodo_atrasado = any(
         f["fecha"] and f["fecha"].date() < ahora.date() for f in r["historial"]
     )
-    # Solo presentación: desde cuándo está abierto el periodo y cuántos días lleva.
     fechas = [f["fecha"] for f in r["historial"] if f["fecha"]]
     periodo_desde = inicio or (min(fechas) if fechas else None)
     dias_sin_corte = (ahora.date() - periodo_desde.date()).days if periodo_desde else 0
@@ -173,7 +168,7 @@ def index():
         total_ventas=sum(ing.values()),
         total_egresos=sum(egr.values()),
         fondo_inicial=fondo_inicial,
-        # Misma fórmula que usa guardar_corte para cuadrar el efectivo (cobrado incluye IVA).
+        # Misma fórmula que guardar_corte para cuadrar el efectivo (lo cobrado incluye IVA).
         efectivo_esperado=fondo_inicial + r["cobrado"]["Efectivo"] - egr["Efectivo"],
         ingresos_efectivo=ing['Efectivo'],
         ingresos_transferencia=ing['Transferencia'],
@@ -181,7 +176,6 @@ def index():
         egresos_efectivo=egr['Efectivo'],
         egresos_transferencia=egr['Transferencia'],
         egresos_tarjeta=egr['Tarjeta'],
-        # periodo abierto
         inicio_periodo=inicio,
         periodo_atrasado=periodo_atrasado,
         periodo_desde=periodo_desde,
@@ -431,10 +425,10 @@ def reporte():
         if corte is None:
             abort(404)
 
-    if corte:                                   # corte ya guardado
+    if corte:
         inicio, fin = corte.fecha_inicio, corte.fecha_corte
         fondo = float(corte.fondo_inicial or 0)
-    else:                                       # periodo abierto
+    else:
         ultimo = _ultimo_corte()
         inicio, fin = (ultimo.fecha_corte if ultimo else None), None
         fondo = _fondo_inicial(inicio)

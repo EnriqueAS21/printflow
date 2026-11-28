@@ -1,8 +1,4 @@
-"""Ruta de producción de un producto: validar, guardar y copiar a una categoría.
-
-No hace commit ni invalida la caché: lo hace quien llama, después de confirmar
-la transacción (así la ruta se guarda junto con el producto o no se guarda).
-"""
+"""Rutas por producto. No hace commit ni invalida la caché: lo hace quien llama, tras confirmar."""
 
 from sqlalchemy import or_
 
@@ -141,8 +137,7 @@ def contar_categoria(producto):
 
 
 def aplicar_a_categoria(producto, modo):
-    """Copia la ruta guardada de `producto` a su categoría. Devuelve
-    {'categoria', 'modo', 'aplicados', 'total', 'sin_ruta'}. ValueError si no procede."""
+    """Copia la ruta guardada del producto a su categoría; ValueError si no procede."""
     if modo not in MODOS_APLICAR:
         raise ValueError("El modo de aplicación no es válido.")
     if not producto.categoria:

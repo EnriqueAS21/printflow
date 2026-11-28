@@ -193,7 +193,6 @@ body {
 
     <div class="ticket">
 
-        <!-- ENCABEZADO -->
         <div class="centro negocio">
             {{ config.get('NOMBRE_CLIENTE', 'Área Creativa') }}
         </div>
@@ -214,7 +213,6 @@ body {
 
         <hr class="sep">
 
-        <!-- DATOS DEL CLIENTE -->
         <div class="etiqueta">Cliente</div>
 
         <div class="cliente">
@@ -235,7 +233,6 @@ body {
             </div>
         {% endif %}
 
-        <!-- FECHA DE ENTREGA -->
         {% if pedido.fecha_entrega %}
             <div class="fecha-entrega">
                 <div class="etiqueta">Fecha de entrega</div>
@@ -247,7 +244,6 @@ body {
 
         <hr class="sep">
 
-        <!-- DETALLE DEL TRABAJO -->
         <div class="encabezado-detalles">
             Detalle del trabajo
         </div>
@@ -289,7 +285,6 @@ body {
         <hr class="sep">
         {% endif %}
 
-        <!-- CIERRE -->
         <div class="estado">
             FOLIO: {{ pedido.folio }}
         </div>

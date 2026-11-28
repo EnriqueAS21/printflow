@@ -30,7 +30,6 @@ AJAX = {"X-Requested-With": "XMLHttpRequest"}
 
 
 def _date_trunc_sqlite(campo, valor):
-    """date_trunc('month', ...) de PostgreSQL para SQLite."""
     if valor is None:
         return None
     assert campo == "month"
@@ -38,7 +37,6 @@ def _date_trunc_sqlite(campo, valor):
 
 
 def _translate_sqlite(texto, origen, destino):
-    """translate() de PostgreSQL para SQLite."""
     return texto.translate(str.maketrans(origen, destino)) if texto is not None else None
 
 
@@ -84,7 +82,6 @@ class ClientesFichaTestCase(unittest.TestCase):
         db.drop_all()
         self.app_context.pop()
 
-    # ------------------------------------------------------------ utilidades
     def _crear_usuario(self, nombre, correo, rol):
         u = Usuario(nombre=nombre, correo=correo, rol=rol, activo=True,
                     password_hash=generate_password_hash("x", method="pbkdf2:sha256"))
@@ -127,7 +124,6 @@ class ClientesFichaTestCase(unittest.TestCase):
         resto = html[html.index(inicio):]
         return resto[:resto.index(fin)] if fin and fin in resto else resto
 
-    # ------------------------------------------------------------ permisos
     def test_recepcion_no_recibe_estadisticas_ni_consulta(self):
         self._iniciar_sesion(self.recepcion)
         with patch("rutas.clientes.estadisticas_cliente") as stats:
@@ -202,7 +198,6 @@ class ClientesFichaTestCase(unittest.TestCase):
         self.assertEqual(db.session.get(Cliente, self.cliente.id_cliente).telefono, "8111111111")
         self.assertEqual(Bitacora.query.filter_by(accion="CLIENTE_EDITAR").count(), 0)
 
-    # ------------------------------------------------------------ normalización
     def test_modelo_normaliza_campos(self):
         c = Cliente(nombre="  josé   pérez ", telefono="81 3333-3333", correo=" Jose@Example.TEST ",
                     rfc="pepj-800101-ab1", razon_social=" papelería  pérez ", notas="  hola  ")
@@ -255,7 +250,6 @@ class ClientesFichaTestCase(unittest.TestCase):
             nombres = [c["nombre"] for c in self.client.get(f"/clientes/buscar?q={q}").get_json()]
             self.assertIn("JOSÉ PÉREZ", nombres, q)
 
-    # ------------------------------------------------------------ pestañas
     def test_historial_excluye_activos(self):
         self._pedido("ACT-PROC", "En proceso", 100, pagos=[30])
         self._pedido("ACT-TERM", "Terminado", 50)
@@ -330,7 +324,6 @@ class ClientesFichaTestCase(unittest.TestCase):
         self.assertTrue(all(m["monto"] == 0 for m in stats["mensual"]))
         self.assertEqual(stats["top_productos"], [])
 
-    # ------------------------------------------------------------ nota de activos
     def _configurar_apartados(self):
         conf = configuracion_nota.obtener_configuracion_nota()
         visible = {"nota": True, "ticket": False, "whatsapp": False}

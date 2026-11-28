@@ -17,11 +17,7 @@ class Usuario(db.Model):
 
     @classmethod
     def operadores_asignables(cls, incluir_ids=()):
-        """Usuarios de Producción a quienes se puede asignar trabajo: solo activos.
-
-        `incluir_ids`: responsables ya asignados que se conservan aunque estén dados de baja
-        (al editar un pedido, para no quitarlos sin querer del formulario).
-        """
+        """Usuarios de Producción activos, más incluir_ids (ya asignados, aunque estén de baja)."""
         condicion = cls.activo.is_(True)
         ids = {i for i in incluir_ids if i}
         if ids:

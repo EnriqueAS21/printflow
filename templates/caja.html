@@ -22,17 +22,14 @@
 
   .caja-wrap { max-width: 1150px; margin: 0 auto; }
 
-  /* Aviso de periodo */
   .periodo-aviso { border-radius: 14px; padding: .5rem 1rem; font-size: .92rem; }
   .periodo-aviso.alerta { background: #fff3cd; color: #664d03; border: 1px solid #ffe69c; }
   .periodo-aviso.normal { background: transparent; color: #6c757d; padding-left: 0; padding-right: 0; }
 
-  /* Acciones */
   .caja-acciones { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
   .caja-acciones .btn { border-radius: var(--ac-pill-radius); font-weight: 600; }
   .caja-acciones .btn-opciones { background: #eef0f2; border: none; color: #111; }
 
-  /* Métricas compactas */
   .caja-metricas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
   .metrica { background: #eef0f2; border-radius: 14px; padding: .6rem .9rem; min-width: 0; }
   .metrica-label { font-size: .75rem; color: #6c757d; font-weight: 600; }
@@ -42,7 +39,6 @@
   .metodos-sub i { margin-right: .15rem; }
   .metrica.egresos .metrica-num { color: var(--ac-red); }
 
-  /* Tarjeta de historial */
   .table-card-container {
     background: #ffffff;
     border-radius: var(--ac-card-radius);
@@ -78,7 +74,6 @@
   .folio-link:hover { text-decoration: underline; }
   .caja-pie { font-size: .85rem; color: #6c757d; padding-top: .6rem; font-variant-numeric: tabular-nums; }
 
-  /* Inputs de los modales con estilo de Figma */
   .modal-figma-card { border-radius: 20px; border: none; padding: 1rem; }
   .figma-input {
     background-color: var(--ac-gray-input) !important;
@@ -154,7 +149,6 @@
     .caja-acciones .btn-accion { flex: 1 1 0; min-width: 0; }
     .caja-top { margin-bottom: .75rem; }
 
-    /* Historial: tabla convertida en tarjetas */
     .table-card-container { background: transparent; box-shadow: none; padding: 0 .25rem; }
     .caja-table { --bs-table-bg: transparent; }
     .caja-table thead { display: none; }
@@ -194,7 +188,6 @@
 <div class="caja-wrap">
 
   <div class="caja-top">
-    <!-- 1. Aviso de periodo -->
     {% if periodo_desde %}
       {% if periodo_atrasado %}
         <div class="periodo-aviso alerta d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
@@ -210,7 +203,6 @@
       {% endif %}
     {% endif %}
 
-    <!-- 2. Acciones -->
     <div class="caja-acciones mb-3">
       <button type="button" class="btn btn-primary btn-accion" data-bs-toggle="modal" data-bs-target="#modalCrearNota">
         <i class="bi bi-journal-plus me-1"></i>Crear nota
@@ -238,7 +230,6 @@
       {% endif %}
     </div>
 
-    <!-- 3. Métricas -->
     {% set n_egresos = historial|selectattr('tipo', 'equalto', 'EGRESO')|list|length %}
     <div class="caja-metricas mb-3">
       <div class="metrica">
@@ -267,7 +258,6 @@
       </div>
     </div>
 
-    <!-- 4. Filtros -->
     <div class="row g-2 mb-2 collapse d-lg-flex" id="filtrosCaja">
       <div class="col-lg-4">
         <input type="text" id="f-folio" class="form-control filtro-input" placeholder="Buscar folio o descripción" autocomplete="off">
@@ -293,7 +283,6 @@
     </div>
   </div>
 
-  <!-- 5. Tabla -->
   <div class="table-card-container">
     <div class="caja-scroll" id="cajaScroll">
       <table class="table align-middle caja-table" id="tabla-caja">
@@ -382,12 +371,10 @@
   </div>
 </div>
 
-<!-- MODAL: CREAR NOTA (RECICLA EL FORMULARIO COMPLETO) -->
 <div class="modal fade caja-modal" id="modalCrearNota" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-pedido modal-fullscreen-lg-down">
     <div class="modal-content border-0 bg-transparent">
 
-      <!-- AQUÍ SE RECICLA TODO EL FORMULARIO Y SU JAVASCRIPT -->
       <div class="modal-body p-0">
         {% include 'pedidos/_formulario_pedido.html' %}
       </div>
@@ -398,7 +385,6 @@
 
 {% include 'caja/_modal_ticket.html' %}
 
-<!-- MODAL 2: REGISTRAR EGRESO -->
 <div class="modal fade caja-modal" id="modalEgreso" tabindex="-1" aria-labelledby="modalEgresoTitulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 580px;">
     <form action="{{ url_for('caja.registrar_egreso') }}" method="POST" class="modal-content modal-figma-card shadow-lg">
@@ -433,7 +419,6 @@
   </div>
 </div>
 
-<!-- MODAL: CORTE DE CAJA SIMPLIFICADO -->
 {% if puede('caja.corte') %}
 <div class="modal fade caja-modal" id="modalCorte" tabindex="-1" aria-labelledby="modalCorteTitulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 580px;">
@@ -445,13 +430,11 @@
       <div class="modal-body px-4 pt-3 pt-md-4 pb-0">
         <div id="corteCajonAviso" class="alert alert-warning small d-none" role="alert">No se pudo abrir el cajón. Ábrelo con la llave.</div>
 
-        <!-- Fondo Inicial -->
         <div class="figma-banner-blue mb-3">
           <span>Fondo Inicial:</span>
           <span>${{ '%.2f'|format(fondo_inicial) }}</span>
         </div>
 
-        <!-- 1. Balance Global del Día -->
         <div class="p-3 bg-light rounded-3 border mb-3">
           <div class="d-flex justify-content-between text-muted small mb-1">
             <span>Ventas Totales: <strong>${{ '%.2f'|format(total_ventas) }}</strong></span>
@@ -465,7 +448,6 @@
           </div>
         </div>
 
-        <!-- 2. Arqueo de Efectivo Físico -->
         <h6 class="fw-bold text-dark mb-2">Arqueo de Efectivo (Cajón)</h6>
         <div class="p-3 rounded-3 mb-3 border bg-white shadow-sm">
           <div class="d-flex justify-content-between small mb-1">
@@ -482,7 +464,6 @@
           </div>
         </div>
 
-        <!-- 3. Resumen Bancario / No Efectivo (Informativo) -->
         <h6 class="fw-bold text-dark mb-2">Movimientos Electrónicos (Bancos)</h6>
         <div class="p-3 bg-light rounded-3 border mb-3 small">
           <div class="d-flex justify-content-between mb-1">
@@ -499,7 +480,6 @@
           </div>
         </div>
 
-        <!-- 4. Retiro de Efectivo -->
         <div class="mb-4">
           <label class="form-label small fw-bold text-muted">Retiro de efectivo para entrega / resguardo:</label>
           <input type="number" step="0.01" name="retiro_efectivo" class="form-control figma-input" placeholder="$0.00">
@@ -587,7 +567,7 @@
     aplicar();
   })();
 
-  // Escritorio: la tabla ocupa el resto de la pantalla (scroll interno)
+  // En escritorio la tabla ocupa el resto de la pantalla, con scroll interno.
   (function () {
     const caja = document.getElementById('cajaScroll');
     const top = document.querySelector('.caja-top');

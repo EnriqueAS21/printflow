@@ -1,8 +1,4 @@
-"""Agrega subtotal, IVA y comisión a pedidos y pagos.
-
-Uso (desde la raíz del proyecto): python scripts/migrar_iva_comision.py
-La migración es idempotente.
-"""
+"""Agrega subtotal, IVA y comisión; copia total a subtotal donde esté en cero. Idempotente."""
 import os
 import sys
 

@@ -1,4 +1,3 @@
-"""Datos opcionales del perfil personal del usuario."""
 from config import db
 
 

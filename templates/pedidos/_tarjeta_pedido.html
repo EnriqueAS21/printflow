@@ -1,6 +1,5 @@
-{# Tarjeta de pedido compacta y expandible.
-   Requiere: pedido, columna ('en_proceso' | 'terminado' | 'entregado' | 'cancelado').
-   'cancelado' solo aparece en el historial: se puede leer, pero no tiene acciones. #}
+{# Requiere `pedido` y `columna` ('en_proceso' | 'terminado' | 'entregado' | 'cancelado').
+   'cancelado' solo aparece en el historial y no tiene acciones. #}
 {% if columna is not defined %}
   {% if pedido.estatus == 'Terminado' %}{% set columna = 'terminado' %}
   {% elif pedido.estatus == 'Entregado' %}{% set columna = 'entregado' %}
@@ -45,7 +44,6 @@
      data-saldo="{{ '%.2f'|format(pedido.saldo_restante) }}"
      {% endif %}>
 
-    <!-- ===== Vista compacta ===== -->
   <div class="pc-grid">
     <div class="pc-folio">{{ pedido.folio }}</div>
     {% if ver_comercial %}
@@ -97,7 +95,6 @@
     <i class="bi bi-chevron-down"></i>
   </button>
 
-  <!-- ===== Vista ampliada ===== -->
   <div class="collapse card-extra" id="{{ tid }}">
     <div class="extra-body">
 
@@ -164,7 +161,6 @@
 <div class="extra-acciones">
 
   {% if btn_cobrar or btn_imprimir or btn_etiqueta or btn_editar %}
-  <!-- Acciones secundarias: el grid reparte el ancho entre los botones visibles -->
   <div class="acciones-secundarias">
     {% if btn_cobrar %}
       <button type="button"
@@ -226,7 +222,6 @@
   </div>
   {% endif %}
 
-  <!-- Acción principal: cambio de estado -->
   {% if btn_terminar or btn_entregar %}
     <div class="acc-principal">
       {% if btn_terminar %}

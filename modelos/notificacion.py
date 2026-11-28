@@ -16,7 +16,6 @@ ICONO_NOTIFICACION_DEFECTO = ('bi-bell', 'secondary')
 
 
 def icono_notificacion(tipo):
-    """(icono, color) para un tipo de notificación; valor por defecto si no se conoce."""
     return ICONOS_NOTIFICACION.get(tipo, ICONO_NOTIFICACION_DEFECTO)
 
 
@@ -27,7 +26,6 @@ class Notificacion(db.Model):
     )
 
     id_notificacion = db.Column(db.Integer, primary_key=True)
-    # Destinatario de la notificación.
     id_usuario = db.Column(
         db.Integer, db.ForeignKey('usuarios.id_usuario', ondelete='CASCADE'),
         nullable=False, index=True,
@@ -45,9 +43,7 @@ class Notificacion(db.Model):
 
 
 def notificar(destinatarios, tipo, titulo, mensaje=None, pedido=None):
-    """Agrega una notificación por destinatario SIN hacer commit: se guarda
-    junto con el cambio que la origina (o ambos se revierten).
-    Ignora None, duplicados, usuarios inactivos y al usuario actual."""
+    """Notifica sin commit (misma transacción que el cambio); omite duplicados, inactivos y al usuario actual."""
     actual = g.get('usuario') if has_request_context() else None
     id_actual = actual.id_usuario if actual else None
     vistos = set()

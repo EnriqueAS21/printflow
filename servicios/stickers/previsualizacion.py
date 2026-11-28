@@ -25,7 +25,6 @@ def svg_previsualizacion(
     ajustes: dict[str, Ajuste],
     url_miniatura: Callable[[str], str],
 ) -> str:
-    """Genera el SVG de vista previa de un pliego, en milímetros."""
     ancho = _num(hoja.ancho_mm)
     alto = _num(hoja.alto_mm)
     defs: list[str] = []

@@ -2,8 +2,8 @@ from sqlalchemy import text
 
 from config import db
 
-PREFIJO = 'AC'      # <-- ajusta a tu formato actual, p. ej. 'AC-'
-DIGITOS = 4       # <-- p. ej. 4 => 0001
+PREFIJO = 'AC'      # prefijo de los folios (AC0001)
+DIGITOS = 4       # dígitos, con ceros a la izquierda
 
 
 def _formatear(numero):
@@ -17,7 +17,7 @@ def generar_siguiente_folio():
 
 
 def previsualizar_siguiente_folio():
-    """Muestra el próximo folio sin consumirlo (para mostrar en formularios)."""
+    """Muestra el próximo folio sin consumirlo."""
     ultimo, usado = db.session.execute(
         text("SELECT last_value, is_called FROM folio_pedido_seq")
     ).one()

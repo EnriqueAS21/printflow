@@ -1,7 +1,6 @@
-// Confirmación y avisos del sistema (reemplazan window.confirm / window.alert).
-//
-//   const ok = await pfConfirmar({ titulo, mensaje, aceptar, cancelar, peligro });  // true | false
-//   pfAvisar('Texto', 'danger' | 'success' | 'warning' | 'info');
+// Reemplazan window.confirm y window.alert:
+// const ok = await pfConfirmar({ titulo, mensaje, aceptar, cancelar, peligro });  // true | false
+// pfAvisar('Texto', 'danger' | 'success' | 'warning' | 'info');
 (function () {
     const escapar = valor => String(valor ?? '').replace(/[&<>"']/g,
         c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -11,7 +10,7 @@
     window.pfConfirmar = function (opciones = {}) {
         const modal = document.getElementById('modalConfirmar');
         if (!modal || !window.bootstrap?.Modal) {
-            // Sin el modal en la página no hay forma de preguntar: se cancela en vez de actuar a ciegas.
+            // Sin el modal no hay forma de preguntar: se cancela en vez de actuar a ciegas.
             return Promise.resolve(false);
         }
         if (pendiente) pendiente.resolver(false);

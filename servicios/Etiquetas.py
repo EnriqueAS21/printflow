@@ -1,11 +1,4 @@
-"""Etiquetas 50x80 mm (horizontal) para Phomemo M110.
-
-- generar_imagen(pedido): dibuja la etiqueta HORIZONTAL (80 ancho x 50 alto mm).
-- imprimir(pedido): la rota 90 grados (el papel sale de la M110 a lo largo de
-    los 80 mm) y la manda a Phomemo CLI o guarda un PNG de prueba, según el modo.
-
-Requiere: pip install pillow qrcode
-"""
+"""Etiquetas de 80x50 mm para la Phomemo M110: se dibujan en horizontal y se giran 90° al imprimir."""
 import base64
 import os
 import shlex
@@ -25,9 +18,9 @@ except ImportError:  # la etiqueta funciona sin QR
     qrcode = None
 
 DPI = 203
-ANCHO = round(80 / 25.4 * DPI)   # 639 px (largo del papel)
-ALTO = round(50 / 25.4 * DPI)    # 400 px (ancho del papel)
-ROTACION_GRADOS = 90             # si la etiqueta sale al reves, cambia a -90 (270)
+ANCHO = round(80 / 25.4 * DPI)   # largo del papel
+ALTO = round(50 / 25.4 * DPI)    # ancho del papel
+ROTACION_GRADOS = 90             # si la etiqueta sale al revés, cambiar a -90
 
 _NEGRITA = ('arialbd.ttf', 'Arial Bold.ttf', 'DejaVuSans-Bold.ttf')
 _NORMAL = ('arial.ttf', 'Arial.ttf', 'DejaVuSans.ttf')
@@ -47,7 +40,7 @@ def _fuente(negrita, tamano):
 
 
 def _ajustar(d, texto, negrita, maximo, minimo, ancho):
-    """Mayor tamano de fuente (entre maximo y minimo) en el que el texto cabe."""
+    """Mayor tamaño de fuente (entre maximo y minimo) con el que el texto cabe."""
     for tam in range(maximo, minimo - 1, -2):
         if d.textlength(texto, font=_fuente(negrita, tam)) <= ancho:
             return _fuente(negrita, tam)
@@ -92,7 +85,6 @@ def _qr(texto, lado):
 
 
 def generar_qr_data_uri(texto, lado=240):
-    """Genera una imagen QR PNG incrustada para mostrarla en documentos HTML."""
     imagen = _qr(texto, lado)
     if imagen is None:
         return None
@@ -103,7 +95,6 @@ def generar_qr_data_uri(texto, lado=240):
 
 
 def _url_pedido(pedido):
-    """Construye la URL absoluta a la ficha del pedido para codificarla en el QR."""
     base = (current_app.config.get('URL_BASE') or request.host_url).rstrip('/')
     ruta = url_for('pedidos.ficha', folio=pedido.folio)
     return f'{base}{ruta}'
@@ -116,7 +107,6 @@ def generar_imagen(pedido):
     COL_DER = 478                # inicio de la columna del QR / estado
     ANCHO_IZQ = COL_DER - M - 16
 
-    # ---- marco y cabecera negra: folio + entrega ----
     d.rounded_rectangle((3, 3, ANCHO - 4, ALTO - 4), radius=18, outline=0, width=4)
     d.rounded_rectangle((3, 3, ANCHO - 4, 84), radius=18, fill=0)
     d.rectangle((3, 50, ANCHO - 4, 84), fill=0)
@@ -132,7 +122,6 @@ def generar_imagen(pedido):
     d.text((M, 44), pedido.folio, font=_ajustar(d, pedido.folio, True, 64, 36, ancho_folio),
            fill=255, anchor='lm')
 
-    # ---- columna izquierda ----
     y = 96
     d.text((M, y), 'CLIENTE', font=_fuente(True, 18), fill=0)
     d.text((M + 110, y - 1), f'Tel. {pedido.telefono_cliente}', font=_fuente(False, 20), fill=0)
@@ -176,7 +165,6 @@ def generar_imagen(pedido):
 
     
 
-    # ---- columna derecha: QR + estado de pago + factura ----
     ancho_der = ANCHO - M - COL_DER
     yd = 96
     url_qr = _url_pedido(pedido)
@@ -204,7 +192,6 @@ def generar_imagen(pedido):
         d.text(((COL_DER + ANCHO - M) / 2, yd + 17), 'FACTURA', font=_fuente(True, 20),
                fill=255, anchor='mm')
 
-    # ---- pie ----
     if pedido.fecha_creacion:
         d.text((M, ALTO - 14), f"Recibido: {pedido.fecha_creacion.strftime('%d/%m/%y')}",
                font=_fuente(False, 18), fill=0, anchor='ls')
@@ -220,7 +207,6 @@ def _imprimir_windows(img, impresora):
     hdc.CreatePrinterDC(impresora)
     try:
         ancho_px = hdc.GetDeviceCaps(8)    # HORZRES: área imprimible
-        # Se conserva la proporción de la etiqueta
         alto_px = round(ancho_px * img.height / img.width)
         hdc.StartDoc('Etiqueta PrintFlow')
         hdc.StartPage()
@@ -259,7 +245,6 @@ def imprimir(pedido):
         )
         return {'modo': 'prueba', 'ruta': ruta, 'stdout': ''}
 
-    # Leer configuración desde las variables de entorno (.env).
     phomemo_cli = os.environ.get('PHOMEMO_CLI', '').strip()
     direccion = os.environ.get('PHOMEMO_ADDR', '').strip()
     etiqueta_tamano = os.environ.get('PHOMEMO_LABEL', '50x80').strip()
@@ -272,7 +257,6 @@ def imprimir(pedido):
             'PHOMEMO_DENSITY y PHOMEMO_SPEED deben ser números enteros.'
         ) from exc
 
-    # Validar la configuración antes de intentar imprimir.
     if not phomemo_cli:
         raise RuntimeError(
             'Falta configurar PHOMEMO_CLI en las variables de entorno.'
@@ -299,12 +283,11 @@ def imprimir(pedido):
     if not 1 <= velocidad <= 5:
         raise RuntimeError('PHOMEMO_SPEED debe estar entre 1 y 5.')
 
-    # Evitar dos impresiones simultáneas desde distintos hilos de Flask.
     with _candado:
         ruta_temporal = None
 
         try:
-            # La prueba física correcta utilizó imagen girada y etiqueta 50x80.
+            # Orientación verificada en la impresora: imagen girada con etiqueta 50x80.
             etiqueta = img.rotate(ROTACION_GRADOS, expand=True)
 
             with tempfile.NamedTemporaryFile(

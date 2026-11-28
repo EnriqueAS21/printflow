@@ -1,8 +1,4 @@
-"""Agrega datos bancarios para pagos con factura a configuracion_nota.
-
-Uso (desde la raíz del proyecto): python scripts/migrar_cuenta_fiscal.py
-Es idempotente; puede ejecutarse varias veces.
-"""
+"""Agrega a configuracion_nota los datos bancarios para pagos con factura. Idempotente."""
 import os
 import sys
 

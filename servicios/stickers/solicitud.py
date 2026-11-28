@@ -1,5 +1,3 @@
-"""Validación del JSON de acomodo que envía la interfaz de stickers."""
-
 from __future__ import annotations
 
 import math
@@ -191,7 +189,6 @@ def plantilla_solicitada(datos: dict) -> str | None:
 
 
 def resolver_disenos(datos: dict, raiz) -> dict[str, InfoDiseno]:
-    """Busca en la biblioteca los diseños que pide la solicitud."""
     lista = _objeto(datos, "La solicitud").get("disenos")
     if not isinstance(lista, list):
         return {}
@@ -207,7 +204,6 @@ def resolver_disenos(datos: dict, raiz) -> dict[str, InfoDiseno]:
 
 
 def incluir_marcas_corte(datos: dict) -> bool:
-    """Indica si los archivos de corte deben llevar las marcas de registro."""
     return _booleano(datos, "incluir_marcas_corte", "incluir_marcas_corte", True)
 
 

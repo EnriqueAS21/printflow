@@ -1,9 +1,4 @@
-"""Agrega configuracion_nota.apartados (JSON con los apartados personalizados).
-
-Uso (desde la raíz del proyecto):  python scripts/migrar_apartados.py
-
-Es idempotente; puede ejecutarse varias veces.
-"""
+"""Agrega configuracion_nota.apartados. Idempotente."""
 import os
 import sys
 

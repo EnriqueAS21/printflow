@@ -1,7 +1,4 @@
-"""Roles, matriz de permisos y control de acceso.
-
-Para cambiar quién puede qué, edita SOLO PERMISOS_POR_ROL.
-"""
+"""Control de acceso: para cambiar quién puede qué, editar solo PERMISOS_POR_ROL."""
 import os
 import threading
 import time
@@ -43,14 +40,12 @@ PERMISOS_POR_ROL = {
     },
 }
 # Solo Administrador: usuarios.administrar, bitacora.ver, caja.corte, caja.fondo,
-# productos.administrar,
-# clientes.editar, clientes.estadisticas
+# productos.administrar, clientes.editar y clientes.estadisticas.
 
 ENDPOINTS_PUBLICOS = {'autenticacion.login', 'static'}
 
 
 def leer_modulos_desactivados(valor):
-    """Convierte "Productos, clientes" en {'productos', 'clientes'}."""
     return {nombre.strip().lower() for nombre in (valor or '').split(',') if nombre.strip()}
 
 
@@ -62,7 +57,6 @@ def modulo_activo(nombre):
     return (nombre or '').strip().lower() not in MODULOS_DESACTIVADOS
 
 
-# --------------------------------------------------- caché de usuario por request
 class UsuarioActual(NamedTuple):
     """Copia ligera e inmutable de lo que cada request necesita del usuario."""
     id_usuario: int
@@ -72,8 +66,8 @@ class UsuarioActual(NamedTuple):
     foto: str | None
 
 
-# Tope de desfase ante cambios hechos fuera de este proceso (p. ej. `flask crear-admin`).
-# Los cambios hechos desde rutas/usuarios.py invalidan al instante con invalidar_usuario().
+# Tope de desfase ante cambios hechos fuera de este proceso (p. ej. `flask crear-admin`);
+# los de rutas/usuarios.py invalidan al instante.
 USUARIO_TTL_SEG = 60
 
 _cache_usuarios = {}          # id_usuario -> (expira_monotonic, UsuarioActual)
@@ -82,8 +76,7 @@ _cache_lock = threading.Lock()
 
 
 def invalidar_usuario(id_usuario=None):
-    """Olvida al usuario (o a todos). Llamar DESPUÉS del commit que lo cambia:
-    así ningún request puede recargar el valor anterior y dejarlo en caché."""
+    """Olvida al usuario (o a todos). Llamar después del commit, para no recachear el valor anterior."""
     global _cache_generacion
     with _cache_lock:
         _cache_generacion += 1
@@ -94,7 +87,7 @@ def invalidar_usuario(id_usuario=None):
 
 
 def cargar_usuario_actual(id_usuario):
-    """UsuarioActual desde caché (TTL) o con UNA consulta (usuario + foto). None si no existe."""
+    """Usuario desde la caché o con una sola consulta; None si no existe."""
     ahora = time.monotonic()
     with _cache_lock:
         hit = _cache_usuarios.get(id_usuario)
@@ -113,7 +106,7 @@ def cargar_usuario_actual(id_usuario):
         return None
     usuario = UsuarioActual(*fila)
     with _cache_lock:
-        # Si hubo una invalidación mientras consultábamos, la lectura pudo quedar vieja: no se guarda.
+        # Si hubo una invalidación durante la consulta, la lectura puede ser vieja: no se guarda.
         if generacion == _cache_generacion:
             _cache_usuarios[id_usuario] = (time.monotonic() + USUARIO_TTL_SEG, usuario)
     return usuario
@@ -131,11 +124,7 @@ def tiene_permiso(permiso, usuario=None):
 
 
 def solo_sus_pedidos(usuario=None):
-    """¿Ve y opera únicamente los pedidos donde es responsable?
-
-    Hoy lo identifica 'dashboard.terminar' sin 'dashboard.entregar' (solo Producción).
-    Si se crea un permiso propio, cambiar SOLO esta función.
-    """
+    """True si solo opera los pedidos donde es responsable (Producción). El criterio se cambia solo aquí."""
     return tiene_permiso('dashboard.terminar', usuario) and not tiene_permiso('dashboard.entregar', usuario)
 
 
@@ -147,12 +136,7 @@ def es_responsable(pedido, usuario):
 
 
 def _pide_json():
-    """¿El cliente es código (fetch/XHR) y espera JSON, no una página?
-
-    Un solo criterio para 401, 403 y módulos apagados. Además de la cabecera X-Requested-With y de los
-    cuerpos JSON, cuenta `Sec-Fetch-Mode` (lo manda el navegador en todo fetch, aunque el JS no ponga cabeceras:
-    "navigate" es navegar; "cors"/"same-origin" es fetch) y un Accept que pide JSON y no HTML.
-    """
+    """True si la petición viene de fetch/XHR y espera JSON; Sec-Fetch-Mode cubre fetch sin cabeceras."""
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.is_json:
         return True
     if request.headers.get('Sec-Fetch-Mode') in ('cors', 'same-origin'):
@@ -161,8 +145,7 @@ def _pide_json():
 
 
 def es_destino_interno(destino):
-    """¿Es una ruta de ESTA app? Empieza con "/", sin "//", sin "\\" (los navegadores la leen como "/"),
-    sin caracteres de control ni esquema/host."""
+    """True solo para rutas de esta app: rechaza "//", barras invertidas, caracteres de control y otros hosts."""
     if not destino or not destino.startswith('/') or destino.startswith('//'):
         return False
     if '\\' in destino or any(ord(c) < 32 or ord(c) == 127 for c in destino):
@@ -207,8 +190,7 @@ def denegar(mensaje='No tienes permiso para realizar esta acción.', estricto=Fa
 
 
 def permiso_requerido(*permisos, estricto=False):
-    """Pasa si el usuario tiene AL MENOS uno de los permisos.
-    estricto=True: sin permiso responde 403 (página o JSON), en vez de redirigir al tablero."""
+    """Exige al menos uno de los permisos; con estricto=True responde 403 en vez de redirigir."""
     def decorator(f):
         @wraps(f)
         def wrapper(*args, **kwargs):
@@ -222,12 +204,11 @@ def permiso_requerido(*permisos, estricto=False):
 
 
 def registrar_seguridad(app):
-    """Llamar una vez al crear la app: exige sesión en TODAS las rutas
-    (menos login y static), carga g.usuario y expone `puede()` a las plantillas."""
+    """Exige sesión en todas las rutas salvo login y static, y registra `flask crear-admin`."""
 
-    # Va antes de exigir sesión: un módulo apagado no existe ni para visitantes.
     invalidar_usuario()  # app nueva (p. ej. en tests) = caché limpia
 
+    # Va antes de exigir sesión: un módulo apagado no existe ni para visitantes.
     @app.before_request
     def _bloquear_modulo_desactivado():
         if request.blueprint is None or modulo_activo(request.blueprint):

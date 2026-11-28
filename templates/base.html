@@ -8,9 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="PrintFlow">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='icono-180.png') }}">
     <title>{% block title %}PrintFlow Manager{% endblock %}</title>
-    <!-- Bootstrap CSS (local) -->
     <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}" rel="stylesheet">
     <style>
@@ -22,7 +20,7 @@
             --pf-nav-movil-alto: 56px;
         }
 
-        /* Layout reutilizable para pantallas que deben caber exactamente entre la navegación y la barra inferior. */
+        /* Para pantallas que deben caber entre la navegación y la barra inferior. */
         .pantalla-fija {
             display: flex;
             flex-direction: column;
@@ -48,9 +46,8 @@
             height: calc(100dvh - var(--pf-nav-movil-alto) - var(--pf-tabbar-alto) - .75rem - env(safe-area-inset-bottom) - 12px);
         }
 
-        /* Modo de interfaz: lo fija pfModo (script del <head>) en <html data-modo="columnas|pestanas">.
-           columnas = barra superior (+ columnas lado a lado en el tablero); pestanas = barra inferior (+ pestañas).
-           Sin data-modo (sin JS) se usa el corte clásico de 992px. */
+        /* pfModo (script del <head>) fija <html data-modo="columnas|pestanas">.
+           Sin JavaScript se usa el corte de 992px. */
         .pf-solo-escritorio, .pf-solo-movil { display: none; }
         .pf-tabbar.pf-solo-movil { display: none; }   /* más específico que .pf-tabbar { display: flex } */
         html[data-modo="columnas"] .pf-solo-escritorio { display: block; }
@@ -63,7 +60,6 @@
         }
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
-        /* Barra flotante en forma de píldora */
         .pf-nav-wrap { position: sticky; top: 0; z-index: 1030; padding: .9rem 1.25rem 0; }
         .pf-nav {
             max-width: 1280px; margin: 0 auto; padding: .55rem .6rem;
@@ -93,7 +89,6 @@
         }
         .pf-links .dropdown-item { border-radius: 10px; }
         .pf-links .dropdown-item.active, .pf-links .dropdown-item:active { background: #e8f0ff; color: var(--pf-navy); }
-        /* Buscador del tablero (centro de la barra) */
         .pf-buscar { position: relative; flex: 1 1 200px; max-width: 360px; min-width: 0; margin: 0 1rem; }
         .pf-buscar input {
             width: 100%; height: 44px; border: 0; border-radius: 999px; outline: none;
@@ -103,7 +98,6 @@
         .pf-buscar input::placeholder { color: #6c757d; }
         .pf-buscar input:focus { box-shadow: 0 0 0 3px rgba(255, 255, 255, .45); }
         .pf-buscar > i { position: absolute; left: 1.1rem; top: 50%; transform: translateY(-50%); color: var(--pf-nav); pointer-events: none; }
-        /* Buscador en móvil: barra superior con lupa que despliega el input */
         .pf-nav-movil-wrap { position: sticky; top: 0; z-index: 1030; padding: .5rem .5rem 0; }
         .pf-nav-movil {
             padding: .4rem .5rem; background: var(--pf-nav); border-radius: 999px;
@@ -129,7 +123,6 @@
             box-shadow: 0 12px 28px rgba(11, 63, 174, .22);
         }
         .pf-user .dropdown-item { border-radius: 10px; }
-        /* Campana de notificaciones */
         .pf-acciones { display: flex; align-items: center; gap: .6rem; }
         .pf-notif-btn {
             position: relative; width: 52px; height: 52px; flex-shrink: 0; border: 0; border-radius: 50%;
@@ -177,13 +170,11 @@
             .btn, .nav-link, .dropdown-item { min-height: 44px; }
         }
 
-        /* Fondo difuminado para modales y offcanvas */
         .modal-backdrop.show, .offcanvas-backdrop.show {
             opacity: 1; background: rgba(15, 23, 42, .35);
             backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
         }
 
-        /* Barra inferior (solo móvil) */
         .pf-tabbar {
             position: fixed; left: max(.75rem, env(safe-area-inset-left)); right: max(.75rem, env(safe-area-inset-right));
             bottom: calc(.75rem + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto;
@@ -204,7 +195,6 @@
         .pf-tab .pf-user-avatar, .pf-tab .pf-user-initial { width: 26px; height: 26px; font-size: .8rem; }
         .pf-tab .pf-notif-badge { top: 6px; right: 12px; }
 
-        /* Notificaciones en modal (móvil) */
         #pfNotifModal { --bs-modal-margin: .75rem; --bs-modal-width: calc(100vw - 1.5rem); }
         #pfNotifModal .modal-content { max-height: 80vh; border: 0; border-radius: 24px; }
         #pfNotifModal .pf-notif-lista { max-height: none; overflow: visible; display: flex; flex-direction: column; gap: .35rem; }
@@ -213,11 +203,9 @@
         #pfNotifModal .modal-footer { padding: .75rem 1.5rem 1rem; }
         #pfNotifModal .dropdown-item { padding: .8rem 1rem; border-radius: 14px; }
 
-        /* Menú de perfil (móvil) */
         #pfMenuMovil { height: auto; border-top-left-radius: 24px; border-top-right-radius: 24px; }
         #pfMenuMovil .list-group-item { border: 0; border-radius: 12px; }
 
-        /* Modales (móvil): tarjeta flotante, cierre visible y botones fijos abajo */
         @media (max-width: 767.98px) {
             .modal { --bs-modal-margin: .75rem; }
             .modal-dialog { margin: .75rem; }
@@ -240,12 +228,10 @@
     </style>
     {% block styles %}{% endblock %}
     <script>
-    // Envoltorio global de fetch/XHR (va antes que cualquier otro script de la página).
-    //  · 401 (sesión vencida) → al login, con next = la página abierta (no la URL del fetch). La promesa se queda
-    //    pendiente: quien llamó no llega a mostrar "Unexpected token <" ni a leer el HTML del login.
-    //  · Un 302 al login que el fetch siguió solo (servidor viejo, o fetch sin cabeceras) se trata igual.
-    //  · 403 → aviso del sistema (una vez cada 8 s por mensaje, para que un poll no lo repita).
-    // Solo peticiones al mismo origen.
+    // Envoltorio global de fetch/XHR (va antes que cualquier otro script), solo mismo origen:
+    // - 401 o redirección al login: va al login con next = la página abierta; la promesa queda
+    //   pendiente para que nadie lea el HTML del login como datos.
+    // - 403: muestra aviso, como máximo uno cada 8 s por mensaje (por los sondeos).
     (function () {
         var LOGIN = "{{ url_for('autenticacion.login') }}";
         var yendo = false, avisos = {};
@@ -299,16 +285,15 @@
     })();
     </script>
     <script>
-    // pfModo: un único interruptor para navegación (barra superior ↔ inferior) y tablero (columnas ↔ pestañas).
-    // Se evalúa aquí, antes del primer pintado, para que no haya parpadeo. window.PF_COLUMNAS_VISIBLES lo fija la página
-    // (el tablero); sin él solo cuenta el ancho de la navegación.
+    // pfModo: único interruptor de navegación y tablero (columnas o pestañas). Corre antes del primer
+    // pintado para no parpadear. La página puede fijar window.PF_COLUMNAS_VISIBLES.
     (function () {
         var raiz = document.documentElement;
         var ANCHO_NAV = 992;      // la barra superior no cabe por debajo
         var MIN_COLUMNA = window.PF_MIN_COLUMNA || 310;   // ancho útil mínimo de una columna (~320 px); la página puede bajarlo
         var GUTTER = window.PF_GUTTER != null ? window.PF_GUTTER : 24;        // separación entre columnas (g-4)
         var MARGENES = window.PF_MARGENES != null ? window.PF_MARGENES : 56;   // relleno lateral del tablero
-        // Todo se mide contra raiz.clientWidth: el ancho útil, SIN la barra de scroll clásica (Windows).
+        // Se mide contra raiz.clientWidth: ancho útil sin la barra de scroll clásica (Windows).
         var HISTERESIS = 24;      // evita saltos por la barra de scroll al llegar justo al límite
         var columnas = window.PF_COLUMNAS_VISIBLES || 0;
 
@@ -326,9 +311,7 @@
             window.dispatchEvent(new CustomEvent('pfmodo', { detail: modo }));
             return modo;
         }
-        // Solo al cargar y al redimensionar se reevalúa el modo. La sincronización del tablero NUNCA lo cambia:
-        // las columnas que aparecen o desaparecen después no mueven la interfaz de columnas a pestañas ni al revés.
-        // La página puede registrar una fuente (fuenteColumnas) que cuenta las columnas visibles en ese momento.
+        // El modo solo se reevalúa al cargar y redimensionar; la sincronización del tablero no lo cambia.
         var fuente = null;
         function reevaluar() { return actualizar(fuente ? fuente() : undefined); }
         window.pfModo = {
@@ -363,7 +346,6 @@
 </head>
 <body class="bg-light" data-blueprint="{{ request.blueprint or '' }}"{% if version_tablero is defined %} data-version-tablero="{{ version_tablero }}"{% endif %}{% if config.get('DEBUG') or config.get('JS_DEBUG') %} data-debug="1"{% endif %}>
 
-    <!-- Barra de navegación superior unificada -->
     <header class="pf-nav-wrap pf-solo-escritorio">
         <nav class="pf-nav navbar navbar-expand-lg">
             <a class="pf-logo" href="{{ url_for('dashboard.index') }}" title="PrintFlow Manager"><img src="{{ url_for('static', filename='icono-180.png') }}" alt="Logo"></a>
@@ -494,7 +476,6 @@
     </header>
 
     {% if request.blueprint == 'dashboard' %}
-    <!-- Barra superior con buscador (solo móvil, solo tablero) -->
     <div class="pf-nav-movil-wrap pf-solo-movil">
         <div class="pf-nav-movil">
             <a class="pf-logo" href="{{ url_for('dashboard.index') }}" title="PrintFlow Manager"><img src="{{ url_for('static', filename='icono-180.png') }}" alt="Logo"></a>
@@ -513,7 +494,6 @@
     </div>
     {% endif %}
 
-    <!-- Barra inferior (solo móvil) -->
     <nav class="pf-tabbar pf-solo-movil" aria-label="Navegación principal">
         <a class="pf-tab {% if request.blueprint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">
             <i class="bi bi-grid-1x2-fill"></i><span>Tablero</span>
@@ -551,7 +531,6 @@
     </nav>
 
     {% if usuario_actual %}
-    <!-- Notificaciones (móvil) -->
     <div class="modal fade pf-notif" id="pfNotifModal" tabindex="-1" aria-labelledby="pfNotifModalTitulo" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
@@ -575,7 +554,6 @@
     </div>
     {% endif %}
 
-    <!-- Menú de perfil (móvil) -->
     <div class="offcanvas offcanvas-bottom" tabindex="-1" id="pfMenuMovil" aria-labelledby="pfMenuMovilTitulo">
         <div class="offcanvas-header">
             <div>
@@ -625,9 +603,7 @@
         </div>
     </div>
 
-    <!-- Contenedor dinámico -->
     <main class="py-4">
-        <!-- Mensajes Flash -->
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
             <div class="container-fluid px-3">
@@ -648,7 +624,6 @@
     </main>
 
     {% if puede('etiquetas.imprimir') or puede('pedidos.gestionar') %}
-    <!-- Aviso de cola de etiquetas pausada -->
     <div id="avisoColaEtiquetas" class="card border-danger shadow position-fixed bottom-0 end-0 m-3 d-none"
          style="z-index: 1080; max-width: 360px;" role="alert" aria-live="assertive">
         <div class="card-body">
@@ -667,9 +642,8 @@
     {% include '_modal_confirmar.html' %}
 
     <script>
-    // Modo DEBUG (entorno de desarrollo, app en debug, o localStorage.pfDebug = '1' en la consola del navegador):
-    // cuenta cuántas veces corre cada tarea periódica del tablero y lo imprime cada minuto.
-    // Uso en el código: window.pfContar?.('nombre'). Sin DEBUG es una función que no existe (no cuesta nada).
+    // Modo DEBUG (desarrollo o localStorage.pfDebug = '1'): cuenta e imprime cada minuto las tareas
+    // periódicas. Sin DEBUG, window.pfContar no existe.
     (function () {
         let activo = document.body.dataset.debug === '1';
         try { activo = activo || localStorage.getItem('pfDebug') === '1'; } catch (e) { /* sin almacenamiento */ }
@@ -685,11 +659,9 @@
     })();
     </script>
 
-    <!-- Bootstrap JS Bundle (local) -->
     <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script>
-    // Menús reutilizables: posicionamiento fijo para que contenedores con
-    // overflow: hidden no recorten las opciones en móvil o escritorio.
+    // Menús con posición fija para que los contenedores con overflow: hidden no los recorten.
     (function () {
         function configurar(botones) {
             if (!window.bootstrap?.Dropdown) return;
@@ -738,8 +710,7 @@
     {% if cliente_completar %}
     {% with cliente = cliente_completar %}{% include 'clientes/_modal_completar.html' %}{% endwith %}
     <script>
-    // Cliente recién creado desde un pedido: ofrecer completar sus datos.
-    // Si otro modal está abierto (p. ej. el de impresión), espera a que se cierre.
+    // Cliente creado desde un pedido: ofrece completar sus datos cuando no haya otro modal abierto.
     (() => {
         const modal = document.getElementById('completarCliente-{{ cliente_completar.id_cliente }}');
         const form = modal.querySelector('form');
@@ -753,7 +724,6 @@
             bootstrap.Modal.getOrCreateInstance(modal).show();
         }, 300));
 
-        // Guardar sin salir de la pantalla actual (caja / tablero).
         form.addEventListener('submit', async e => {
             e.preventDefault();
             const boton = form.querySelector('[type=submit]');
@@ -820,7 +790,6 @@
         const tituloBase = document.title.replace(/^\(\d+\+?\)\s/, '');
         let anterior = null;   // no_leidas de la consulta previa (null = primera carga)
 
-        // ---- Cambios en el tablero (version_tablero) ----
         const enTablero = document.body.dataset.blueprint === 'dashboard';
         const avisoTablero = document.getElementById('pf-aviso-tablero');
         const CLAVE_TABLERO = 'pf-tablero-estado';
@@ -879,7 +848,7 @@
             if (enTablero) recargarTablero(); else location.reload();
         });
 
-        // Al volver de una recarga automática, restaurar buscador y scroll
+        // Tras una recarga automática se restauran buscador y scroll.
         const estadoGuardado = enTablero && sessionStorage.getItem(CLAVE_TABLERO);
         if (estadoGuardado) {
             sessionStorage.removeItem(CLAVE_TABLERO);
@@ -1017,14 +986,14 @@
         btnReintentar.addEventListener('click', () => accion(urlReintentar));
         btnDescartar.addEventListener('click', () => accion(urlDescartar));
         consultarCola();
-        // Casi no se usa: cada 30 s, y nunca con la pestaña oculta; al volver a verse se consulta de inmediato.
+        // Cada 30 s y nunca con la pestaña oculta; al volver a verse consulta de inmediato.
         setInterval(() => { if (!document.hidden) consultarCola(); }, 30000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) consultarCola(); });
     })();
     </script>
     {% endif %}
     <script>
-    // Imprime una página de ticket en un iframe oculto (sin abrir pestañas).
+    // Imprime el ticket en un iframe oculto, sin abrir pestañas.
     function imprimirTicket(url) {
         let f = document.getElementById('frame-ticket');
         if (!f) {

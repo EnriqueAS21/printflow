@@ -1,13 +1,4 @@
-"""Cola de impresión en memoria para la Phomemo M110.
-
-- Un único trabajador por proceso de PrintFlow.
-- La cola no se persiste: al reiniciar el servidor queda vacía.
-- Ante un error, se pausa automáticamente y conserva los trabajos pendientes.
-- El trabajo fallido NO se reintenta automáticamente para evitar duplicados:
-  se debe llamar a reintentar() o descartar().
-- Si la etiqueta se imprimió pero falla la bitácora, el trabajo queda como
-  impreso y la cola sigue (solo se registra una advertencia).
-"""
+"""Cola en memoria con un solo trabajador; un fallo la pausa y no se reintenta solo, para no duplicar etiquetas."""
 from collections import OrderedDict, deque
 from datetime import datetime
 from types import SimpleNamespace
@@ -38,7 +29,7 @@ def _fecha():
 
 
 def _guardar_historial(trabajo):
-    """Guarda (o actualiza) el trabajo en el historial. Llamar con _condicion tomada."""
+    """Guarda el trabajo en el historial. Llamar con _condicion tomada."""
     _historial[trabajo["id"]] = trabajo
     _historial.move_to_end(trabajo["id"])
     while len(_historial) > _MAX_HISTORIAL:
@@ -46,7 +37,6 @@ def _guardar_historial(trabajo):
 
 
 def _resumen_solicitante(solicitante):
-    """Copia simple y serializable del usuario que pidió la impresión."""
     if solicitante is None and has_request_context():
         solicitante = g.get('usuario')
     if solicitante is None:
@@ -80,7 +70,7 @@ def _asegurar_trabajador(app):
 
 
 def agregar(id_pedido, folio, base_url, app, solicitante=None):
-    """Encola un pedido sin bloquear la solicitud web hasta que imprima."""
+    """Encola un pedido; la impresión ocurre después, en el hilo trabajador."""
     _asegurar_trabajador(app)
     trabajo = {
         "id": uuid.uuid4().hex[:12],
@@ -105,8 +95,7 @@ def agregar(id_pedido, folio, base_url, app, solicitante=None):
 def _imprimir_trabajo(app, trabajo):
     """Imprime la etiqueta. Cualquier excepción aquí cuenta como fallo de impresión."""
     with app.app_context():
-        # Se crea contexto de petición para que _url_pedido() pueda construir
-        # el QR sin modificar el generador de etiquetas.
+        # Contexto de petición para que _url_pedido() pueda construir el QR.
         with app.test_request_context("/", base_url=trabajo["base_url"]):
             from modelos.pedido import Pedido
             from servicios import Etiquetas as etiquetas
@@ -118,7 +107,7 @@ def _imprimir_trabajo(app, trabajo):
 
 
 def _registrar_bitacora(app, trabajo, modo):
-    """Registra la impresión en bitácora. Si falla, solo advierte y hace rollback."""
+    """Si falla, solo advierte y hace rollback: la etiqueta ya se imprimió."""
     try:
         with app.app_context():
             with app.test_request_context("/", base_url=trabajo["base_url"]):
@@ -220,7 +209,6 @@ def _bucle_trabajador():
 
 
 def estado_trabajo(id_trabajo):
-    """Devuelve el estado de un trabajo del historial, o None si no existe."""
     with _condicion:
         trabajo = _historial.get(id_trabajo)
         if trabajo is None:

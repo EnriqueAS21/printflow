@@ -335,8 +335,7 @@
       const fila = input.closest('.proceso-fila');
       try {
         const resultado = await post({ accion: 'editar', id_proceso: Number(fila.dataset.id), nombre: input.value });
-        // El servidor normaliza el nombre (p. ej. mayúsculas): ese es el valor vigente.
-        // Si no se actualiza `original`, cancelarEdicion restaura el nombre viejo en el input
+        // El servidor normaliza el nombre; sin actualizar `original`, cancelar restauraría el viejo
         // y un Enter posterior lo guardaría de vuelta.
         input.value = input.dataset.original = resultado.nombre;
         fila.querySelector('.nombre-texto').textContent = resultado.nombre;

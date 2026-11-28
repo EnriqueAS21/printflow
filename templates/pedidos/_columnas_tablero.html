@@ -1,9 +1,6 @@
-{# Columnas del tablero. Un único menú "Filtrar / Ordenar" por columna: en modo pestañas la cabecera de la
-   columna pierde el título y queda como barra con ese mismo menú (CSS en dashboard.html), de modo que filtros
-   y orden funcionan igual en los dos modos y nunca hay una copia oculta que el JS pueda leer por error.
-   Los filtros dependen del rol: Pago (caja.ver); Fecha entrega y Responsable solo para quien ve todos los
-   pedidos (Producción solo ve los suyos y, para ella, esos filtros no tienen sentido: se evitan las listas de
-   compañeros). Ordenar lo ven todos. #}
+{# Un solo menú Filtrar/Ordenar por columna para ambos modos (sin copias ocultas que el JS pueda leer).
+   Filtros según rol: Pago con caja.ver; Fecha entrega y Responsable solo para quien ve todos los
+   pedidos (Producción no debe recibir nombres de compañeros). Ordenar lo ven todos. #}
 {% macro tablero_columnas(columnas, modo) %}
   {% set titulos_cortos = {'en-proceso': 'En proceso', 'terminado': 'Terminado', 'entregado': 'Entregado', 'vencidos': 'Vencidos', 'hoy': 'Hoy', 'proximos': 'Próximos', 'terminados-hoy': 'Listos'} %}
   {% set iconos = {'en-proceso': 'bi-arrow-repeat', 'terminado': 'bi-clipboard-check', 'entregado': 'bi-box-seam', 'vencidos': 'bi-exclamation-triangle', 'hoy': 'bi-calendar-event', 'proximos': 'bi-calendar-week', 'terminados-hoy': 'bi-clipboard-check'} %}

@@ -61,7 +61,6 @@
     </div>
 
     {% if puede('clientes.crear') %}
-    <!-- Modal: nuevo cliente -->
     <div class="modal fade pf-form" id="nuevoCliente" tabindex="-1" aria-labelledby="nuevoClienteTitulo" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <form class="modal-content" id="formNuevoCliente" method="POST" action="{{ url_for('clientes.nuevo') }}">
@@ -178,7 +177,6 @@
         temporizador = setTimeout(() => buscar(q), 250);
     });
 
-    // ---------- Alta de cliente (AJAX) ----------
     const form = document.getElementById('formNuevoCliente');
     if (!form) return;
     const error = document.getElementById('errorNuevoCliente');

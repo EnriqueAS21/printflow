@@ -5,3 +5,27 @@ __pycache__/
 *.log
 .DS_Store
 venv/
+.pytest_cache/
+
+# Variaciones de .env (el ejemplo sí se versiona)
+.env.*
+!.env.example
+
+# Contenido generado al usar la aplicación
+instance/
+static/uploads/
+etiquetas_prueba/
+
+# Respaldos y paquetes
+*.zip
+*.dump
+
+# Notas y herramientas locales; no forman parte de la instalación
+/docs/
+/.github/copilot-instructions.md
+/preparar_paquete.sh
+/MIGRACIONES.txt
+/PAQUETE.txt
+/VARIABLES.txt
+/base_*.json
+/scripts/medir_consultas.py

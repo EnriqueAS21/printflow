@@ -37,8 +37,6 @@
         };
     }
 
-    // ---------------------------------------------------------------- estado
-
     let estado = cargarEstado();
     let plantillasLista = [];
     let resultado = null;
@@ -149,8 +147,6 @@
         };
     }
 
-    // ---------------------------------------------------------------- utilidades
-
     function esc(texto) {
         return String(texto == null ? '' : texto).replace(/[&<>"']/g, (c) => (
             { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -230,8 +226,6 @@
         return simple ? simple[1].trim() : null;
     }
 
-    // ---------------------------------------------------------------- cálculo
-
     const previewBox = $('#preview-box');
     const previewSvg = $('#preview-svg');
 
@@ -280,8 +274,6 @@
             }
         }
     }
-
-    // ---------------------------------------------------------------- render: controles
 
     function renderControles() {
         $$('input[name="tipo"]').forEach((r) => { r.checked = r.value === estado.tipo; });
@@ -346,8 +338,6 @@
         renderSugerida();
         cambio();
     }
-
-    // ---------------------------------------------------------------- render: diseños
 
     const lista = $('#lista-disenos');
 
@@ -514,8 +504,6 @@
         });
     }
 
-    // ---------------------------------------------------------------- render: resultado
-
     const btnAvisos = $('#btn-avisos');
     const popAvisos = new bootstrap.Popover(btnAvisos, {
         html: true, trigger: 'click', placement: 'bottom', content: 'Sin avisos', customClass: 'popover-avisos',
@@ -641,8 +629,6 @@
         popsAyuda.forEach((p) => p.hide());
     });
 
-    // ---------------------------------------------------------------- descargas
-
     async function descargar(boton) {
         if (boton.disabled) return;
         const original = boton.innerHTML;
@@ -710,8 +696,6 @@
         const botonImprimir = e.target.closest('[data-imprimir]');
         if (botonImprimir) imprimir(botonImprimir);
     });
-
-    // ---------------------------------------------------------------- eventos: controles
 
     $$('input[name="tipo"]').forEach((r) => r.addEventListener('change', () => {
         estado.tipo = r.value;
@@ -790,8 +774,6 @@
             renderVista();
         }
     });
-
-    // ---------------------------------------------------------------- biblioteca
 
     const modalBib = document.getElementById('modal-biblioteca');
     const grid = $('#bib-grid');
@@ -1041,8 +1023,6 @@
         cargarBiblioteca();
     }
 
-    // ---------------------------------------------------------------- plantillas
-
     const modalPl = document.getElementById('modal-plantillas');
     const listaPl = $('#lista-plantillas');
 
@@ -1167,8 +1147,6 @@
     });
 
     modalPl.addEventListener('show.bs.modal', () => recargarPlantillas(false));
-
-    // ---------------------------------------------------------------- inicio
 
     async function validarDisenos() {
         if (!estado.disenos.length) return;

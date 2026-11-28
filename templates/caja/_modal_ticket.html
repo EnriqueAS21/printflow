@@ -27,7 +27,6 @@
   }
 </style>
 
-<!-- MODAL: CREAR TICKET DE MOSTRADOR -->
 <div class="modal fade caja-modal" id="modalTicket" tabindex="-1" aria-labelledby="modalTicketTitulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
         <form id="formTicketMostrador" action="{{ url_for('caja.crear_ticket') }}" method="POST" class="modal-content modal-figma-card shadow-lg"{% if puede('productos.usar') %}
@@ -88,7 +87,6 @@
   </div>
 </div>
 
-<!-- Confirmación posterior al guardado del ticket -->
 <div class="modal fade caja-modal" id="modalImprimirTicket" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 430px;">
     <div class="modal-content modal-figma-card shadow-lg">

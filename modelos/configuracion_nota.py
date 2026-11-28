@@ -1,4 +1,3 @@
-"""Configuración editable del encabezado y políticas de las notas PDF."""
 import json
 from decimal import Decimal, InvalidOperation
 
@@ -33,10 +32,7 @@ class ConfiguracionNota(db.Model):
 
 
 def obtener_configuracion_nota():
-    """Obtiene la única configuración, o la crea con valores iniciales.
-
-    Dentro de una petición se lee una sola vez y se reutiliza desde flask.g.
-    """
+    """Devuelve la fila única de configuración (la crea si falta); se lee una vez por petición."""
     en_contexto_app = has_app_context()
     if en_contexto_app and g.get("_configuracion_nota") is not None:
         return g._configuracion_nota
@@ -72,11 +68,7 @@ def _a_bool(valor):
 
 
 def normalizar_apartados(data):
-    """Limpia y valida los apartados recibidos del formulario.
-
-    Acepta una lista o un string JSON. Descarta apartados sin título y bloques
-    sin subtítulo ni texto; recorta longitudes y cantidades a los máximos.
-    """
+    """Valida los apartados (lista o JSON), descarta los vacíos y recorta a los máximos."""
     if isinstance(data, str):
         try:
             data = json.loads(data)
@@ -141,12 +133,7 @@ def _reemplazar_variables(texto, variables):
 
 
 def apartados_para(destino, pedido=None):
-    """Apartados activos visibles en ``destino`` ("nota", "ticket" o "whatsapp").
-
-    Si se pasa ``pedido`` reemplaza {folio}, {cliente}, {total} y {saldo} en
-    subtítulos y textos (cualquier otra variable se deja tal cual) y omite los
-    apartados con condición "con_saldo" cuando el pedido ya está liquidado.
-    """
+    """Apartados activos del destino; con pedido sustituye {folio}, {cliente}, {total} y {saldo} y aplica "con_saldo"."""
     if destino not in DESTINOS_APARTADOS:
         raise ValueError(f"Destino de apartados inválido: {destino!r}")
 
@@ -179,11 +166,7 @@ def apartados_para(destino, pedido=None):
 
 
 def texto_apartados_whatsapp(pedido):
-    """Apartados de WhatsApp como texto plano; cadena vacía si no hay o si falla.
-
-    Cada apartado va como ``*TÍTULO*`` (negrita en WhatsApp) seguido de sus
-    subtítulos y textos, con una línea en blanco entre apartados.
-    """
+    """Apartados como texto de WhatsApp; devuelve cadena vacía si no hay o si algo falla."""
     try:
         apartados = apartados_para("whatsapp", pedido)
     except Exception:

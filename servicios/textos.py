@@ -20,18 +20,15 @@ def enlazar(texto):
     return Markup(_ENLACES.sub(reemplazo, seguro))
 
 def normalizar_nombre(texto):
-    """Recorta, colapsa espacios y pasa a mayúsculas conservando acentos y Ñ.
-    None si queda vacío."""
+    """Recorta, colapsa espacios y pasa a mayúsculas conservando acentos y Ñ; None si queda vacío."""
     return ' '.join((texto or '').split()).upper() or None
 
 
 def normalizar_rfc(texto):
-    """RFC sin espacios ni guiones, en mayúsculas. None si queda vacío."""
     return re.sub(r'[\s-]', '', texto or '').upper() or None
 
 
 def normalizar_correo(texto):
-    """Correo recortado y en minúsculas. None si queda vacío."""
     return (texto or '').strip().lower() or None
 
 

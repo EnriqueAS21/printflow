@@ -21,7 +21,6 @@ from reportlab.platypus import (
 from config import db
 from modelos.configuracion_nota import apartados_para
 
-# Paleta (misma que la nota de pedidos activos)
 AZUL = colors.HexColor("#2F62E0")
 MARINO = colors.HexColor("#1B2A5E")
 TINTA = colors.HexColor("#1F2937")
@@ -132,11 +131,7 @@ def _caja(etiqueta, valor, ancho, destacada=False):
 
 
 def _apartado(apartado, ancho, media_columna=False, relleno_inferior=0):
-    """Tabla de un apartado personalizado.
-
-    A todo el ancho, 2+ bloques se reparten en dos columnas; a media columna van
-    siempre en una sola.
-    """
+    """A todo el ancho, 2 o más bloques van en dos columnas; a media columna, en una."""
     estilo_texto = ParagraphStyle(
         "ApartadoTextoTicket",
         fontName="Helvetica",
@@ -228,7 +223,7 @@ class _CanvasNumerado(rl_canvas.Canvas):
 
 
 def generar_ticket_pdf(pedido, atendio="", configuracion=None, logo_path=None):
-    """Devuelve la nota de pedido en PDF (en memoria) con el diseño de la nota de pedidos activos."""
+    """Devuelve en memoria la nota de pedido en PDF."""
     nombre_negocio = getattr(configuracion, "nombre_negocio", None) or "AC 628 IMPRENTA"
     lema = getattr(configuracion, "lema", None) or "imprimimos tus ideas"
     direccion = getattr(configuracion, "direccion", None) or "Zaragoza 628 Sur, Centro de Santa Catarina"
@@ -255,7 +250,6 @@ def generar_ticket_pdf(pedido, atendio="", configuracion=None, logo_path=None):
     ancho = doc.width - 12
     historia = []
 
-    # 1. Encabezado: logo + negocio | NOTA DE PEDIDO + folio + fecha de elaboración
     marca = [
         _p(_texto(nombre_negocio), "marca"),
         _p(_texto(lema), "lema") if lema else Spacer(1, 2),
@@ -288,7 +282,6 @@ def generar_ticket_pdf(pedido, atendio="", configuracion=None, logo_path=None):
     ]))
     historia.extend([encabezado, Spacer(1, 10)])
 
-    # 2. Banda con cliente y entrega
     banda = Table([[
         _p(f"Cliente: <font color='#1F2937'><b>{_texto(pedido.nombre_cliente)}</b></font>", "banda"),
         _p(f"Teléfono: <font color='#1F2937'><b>{_texto(pedido.telefono_cliente)}</b></font>", "banda"),
@@ -306,7 +299,6 @@ def generar_ticket_pdf(pedido, atendio="", configuracion=None, logo_path=None):
     ]))
     historia.extend([banda, Spacer(1, 10)])
 
-    # 3. Productos
     filas = [[_p("CANT.", "th"), _p("DESCRIPCIÓN", "th"), _p("P. UNIT.", "th_der"), _p("SUBTOTAL", "th_der")]]
     for detalle in pedido.detalles:
         filas.append([
@@ -338,7 +330,6 @@ def generar_ticket_pdf(pedido, atendio="", configuracion=None, logo_path=None):
 
     factura = getattr(pedido, "factura", None)
 
-    # 4. Subtotal, IVA (si aplica) y total. Sin factura conserva el diseño existente.
     if factura:
         filas_totales = [[_p("Subtotal", "td"), _p(_pesos(pedido.subtotal), "td_der")]]
         if float(pedido.iva or 0) > 0:
@@ -355,7 +346,6 @@ def generar_ticket_pdf(pedido, atendio="", configuracion=None, logo_path=None):
         ]))
         historia.extend([tabla_totales, Spacer(1, 10)])
 
-    # 5. Pagos y comisiones
     hay_comisiones = any(float(pago.comision or 0) > 0 for pago in pedido.pagos)
     if factura or hay_comisiones:
         filas_pagos = [[_p("MÉTODO", "th"), _p("MONTO", "th_der")]]
@@ -387,7 +377,6 @@ def generar_ticket_pdf(pedido, atendio="", configuracion=None, logo_path=None):
         ]))
         historia.extend([tabla_pagos, Spacer(1, 10)])
 
-    # 6. Datos de pago/atención (izquierda) y cajas de totales (derecha)
     metodos = ", ".join(dict.fromkeys(pago.metodo_pago for pago in pedido.pagos if pago.metodo_pago))
     datos = [
         ("Forma de pago", _texto(metodos) or "Pendiente"),
@@ -424,7 +413,6 @@ def generar_ticket_pdf(pedido, atendio="", configuracion=None, logo_path=None):
     resumen.setStyle(_sin_padding([("VALIGN", (0, 0), (0, 0), "MIDDLE")]))
     historia.extend([resumen, Spacer(1, 6)])
 
-    # 7. Datos fiscales y cuenta bancaria, solo si el pedido tiene factura
     if factura:
         filas_factura = [
             [_p("RFC", "dato_etq"), _p(_texto(factura.rfc), "dato_val"),
@@ -458,7 +446,6 @@ def generar_ticket_pdf(pedido, atendio="", configuracion=None, logo_path=None):
             historia.append(_p(f"<b>Transferencias:</b> {transferencia}", "nota"))
         historia.append(Spacer(1, 8))
 
-    # 8. Detalles del pedido (notas), solo si hay
     if (pedido.notas or "").strip():
         detalles = Table(
             [[_p("DETALLES DEL PEDIDO", "seccion")], [_p(_texto(pedido.notas.strip()), "nota")]],
@@ -472,8 +459,7 @@ def generar_ticket_pdf(pedido, atendio="", configuracion=None, logo_path=None):
         ]))
         historia.append(detalles)
 
-    # 5b. Apartados personalizados de la configuración. Se consultan aquí, cuando el
-    # pedido ya está cargado, y un fallo no debe impedir que se genere la nota.
+    # Se consultan con el pedido ya cargado; un fallo no debe impedir generar la nota.
     try:
         apartados = apartados_para("nota", pedido) if configuracion is not None else []
     except Exception:
@@ -513,7 +499,6 @@ def generar_ticket_pdf(pedido, atendio="", configuracion=None, logo_path=None):
             fila = KeepTogether([_apartado(par[0], ancho)])
         historia.extend([fila, Spacer(1, 6)])
 
-    # 6. Términos y políticas
     bloque = [[_p("TÉRMINOS Y POLÍTICAS", "seccion")]]
     bloque.extend([[Paragraph(_texto(t), ESTILOS["politica"], bulletText="•")] for t in politicas])
     terminos = Table(bloque, colWidths=[ancho])
@@ -525,8 +510,7 @@ def generar_ticket_pdf(pedido, atendio="", configuracion=None, logo_path=None):
     ]))
     historia.append(KeepTogether([terminos]))
 
-    # Pie (todas las páginas) y encabezado de continuación (de la 2 en adelante),
-    # alineados con el contenido dentro de los márgenes.
+    # Pie en todas las páginas y encabezado desde la 2.ª, alineados con el contenido.
     x_izq = doc.leftMargin + 6
     x_der = doc.leftMargin + doc.width - 6
     folio = pedido.folio or ""

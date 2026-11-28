@@ -26,8 +26,7 @@ class Bitacora(db.Model):
 
 
 def registrar(accion, entidad=None, id_entidad=None, detalle=None, usuario=None):
-    """Agrega un renglón a la bitácora SIN hacer commit: se guarda junto con
-    el cambio que describe (o ambos se revierten)."""
+    """Agrega a la bitácora sin commit: se confirma o revierte junto con el cambio que describe."""
     if usuario is None and has_request_context():
         usuario = g.get('usuario')
     db.session.add(Bitacora(

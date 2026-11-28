@@ -1,5 +1,5 @@
-// Actualiza el tablero sin recargar: pide a /dashboard/cambios lo que cambió desde
-// la última versión y reemplaza solo esas tarjetas.
+// Actualiza el tablero sin recargar: pide a /dashboard/cambios lo nuevo desde la última versión
+// y reemplaza solo esas tarjetas.
 (function () {
   const urlCambios = document.currentScript.dataset.urlCambios;
   const urlEntregados = document.currentScript.dataset.urlEntregados;
@@ -23,7 +23,6 @@
   const forzadas = new Set();     // pedidos que el propio usuario acaba de cambiar de estado
   let folioPorPintar = null;      // folio sugerido en espera de que se cierre "Crear nota"
 
-  // ------------------------------------------------------------ DOM
   // Solo el tablero: la sección de historial se maneja aparte y sus tarjetas no cambian de lugar.
   const tarjetaPorId = id =>
     document.querySelector(`.columna-kanban .card-pedido[data-id-pedido="${Number(id)}"]`);
@@ -54,10 +53,8 @@
     tarjeta.remove();
   }
 
-  // ------------------------------------------------------------ orden por columna
   const ORDEN_PREDETERMINADO = {
     'en-proceso': 'entrega', terminado: 'espera', entregado: 'reciente',
-    // Tablero de Producción (columnas por fecha)
     vencidos: 'entrega', hoy: 'entrega', proximos: 'entrega', 'terminados-hoy': 'terminado-reciente',
   };
   const clavesOrden = {
@@ -105,7 +102,6 @@
     contenedor.scrollTop = 0;
   }
 
-  // ------------------------------------------------------------ Entregado paginado
   const contenedorEntregados = contenedorDe('entregado');
   const entregados = {
     cursor: null,        // { entregado, id } de la última tarjeta cargada
@@ -239,7 +235,6 @@
     cargarEntregados(true, true);
   }
 
-  // ------------------------------------------------------------ elegir el orden
   function cambiarOrden(columna, valor, guardar) {
     ordenActual[columna] = valor;
     if (guardar) {
@@ -280,9 +275,8 @@
   }
   document.addEventListener('DOMContentLoaded', iniciarOrden);
 
-  // ------------------------------------------------------------ el scroll no se mueve
-  // Una columna con scroll (escritorio) o la página (móvil) conserva lo que el usuario ve:
-  // se ancla a las primeras tarjetas visibles y se corrige el desplazamiento tras los cambios.
+  // Una columna con scroll (escritorio) o la página (móvil) conserva lo que se está viendo: se ancla
+  // a las primeras tarjetas visibles y se corrige el desplazamiento tras los cambios.
   function vistaDe(contenedor) {
     if (!contenedor.offsetParent) return null;   // columna oculta
     const propio = getComputedStyle(contenedor).overflowY === 'auto';
@@ -375,7 +369,6 @@
       && sinEstadoDeInterfaz(actual).isEqualNode(sinEstadoDeInterfaz(recibida));
   }
 
-  // ------------------------------------------------------------ sección de historial
   const CLASE_ESTATUS = {
     'En proceso': 'est-proceso', Terminado: 'est-terminado', Entregado: 'est-entregado', Cancelado: 'est-cancelado',
   };
@@ -495,7 +488,6 @@
     window.aplicarFiltrosTablero?.();   // filtros y chips, una sola vez por lote
   }
 
-  // ------------------------------------------------------------ cambios recibidos
   function aplicarORetener(id, aplicar) {
     const tarjeta = tarjetaPorId(id);
     if (tarjeta && protegida(tarjeta) && !forzadas.has(id)) {
@@ -568,7 +560,6 @@
     });
   }
 
-  // ------------------------------------------------------------ consulta periódica
   function programarSiguiente() {
     clearTimeout(temporizador);
     if (!detenido && !document.hidden) temporizador = setTimeout(consultar, espera);
@@ -625,7 +616,6 @@
     programarSiguiente();
   }
 
-  // ------------------------------------------------------------ cambio de estado propio
   // En captura: se adelanta al guardián de doble envío de base.html, que respeta defaultPrevented.
   document.addEventListener('submit', async evento => {
     const form = evento.target;
@@ -656,7 +646,6 @@
     consultar();
   }, true);
 
-  // ------------------------------------------------------------ arranque
   document.addEventListener('hidden.bs.collapse', aplicarPendientes);
   document.addEventListener('hidden.bs.modal', () => {
     aplicarPendientes();

@@ -17,7 +17,6 @@
      data-url-buscador-productos="{{ url_for('static', filename='productos/buscador_productos.js') }}"{% endif %}
      {% if puede('clientes.ver') %}data-url-buscar-clientes="{{ url_for('clientes.buscar') }}"
      data-url-fiscal-clientes="{{ url_for('clientes.fiscal', id_cliente=0) }}"{% endif %}>
-    <!-- Barra: fecha, hora y folio (ancho completo, sobre formulario y vista previa) -->
     <div class="pf-barra px-4 py-2 text-white d-flex flex-wrap align-items-center gap-2 gap-md-3 fw-bold mb-3 rounded-pill"
          style="background-color: var(--ac-blue, #0088ff);">
         <span>{{ pedido.fecha_creacion_larga if es_edicion else (fecha_larga or '') }}</span>
@@ -46,7 +45,7 @@
     </div>
 
     {% if puede_cancelar %}
-    <!-- Panel de cancelación: formulario independiente, fuera del formulario principal -->
+    <!-- Formulario independiente: no puede ir anidado en el formulario principal. -->
     <div class="collapse mb-4" id="cancelar-{{ uid }}">
         <form action="{{ url_for('pedidos.cancelar_pedido', id_pedido=pedido.id_pedido) }}" method="POST"
               class="form-card border border-danger border-2 mb-0"
@@ -83,7 +82,6 @@
     <div class="row g-4 pf-layout">
         <div class="col-lg-6 pf-col-form">
 
-    <!-- ============ FORMULARIO PRINCIPAL (alta / edición) ============ -->
     <form action="{{ url_for('pedidos.registrar_pedido') }}" method="POST"
           {% if es_edicion %}data-edicion-ajax="1"
           data-url-tarjeta="{{ url_for('pedidos.tarjeta_pedido', id_pedido=pedido.id_pedido) }}"{% endif %}>
@@ -94,7 +92,6 @@
             <div class="alert alert-danger rounded-3 py-2 mb-3" data-edicion-error role="alert" hidden></div>
         {% endif %}
 
-        <!-- Datos del cliente y fecha de entrega -->
         <div class="form-card">
             <h5 class="section-title">Datos del cliente y fecha de entrega</h5>
             {% set cliente_vinculado = pedido.cliente if es_edicion and pedido.id_cliente and modulo_activo('clientes') else none %}
@@ -309,7 +306,6 @@
         </div>
 
 
-        <!-- Productos -->
         <div class="form-card">
             {% set responsables_tabla = namespace(ids=[]) %}
             {% if es_edicion %}
@@ -426,7 +422,6 @@
         </div>
 
 
-        <!-- Pago inicial o nuevo abono -->
         <div class="form-card tarjeta-pago"
              data-pagado="{{ '%.2f'|format(pedido.total_pagado) if es_edicion else '0.00' }}">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -503,7 +498,6 @@
             </div>
         </div>
 
-        <!-- Datos fiscales de facturación -->
         <div class="form-card tarjeta-factura">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="section-title mb-0">Factura</h5>
@@ -576,7 +570,6 @@
                 <div class="alert alert-warning py-2 mt-3 mb-0 d-none" data-fiscal-error role="status"></div>
             </div>
         </div>
-        <!-- Botones finales -->
         <div class="row g-3 d-flex justify-content-between">
             <div class="col-md-6">
                 <button type="submit" name="accion" value="pdf" class="btn btn-custom-send rounded-pill px-5 fw-bold shadow-sm w-100">
@@ -590,7 +583,6 @@
             </div>
         </div>
     </form>
-    <!-- ============ FIN FORMULARIO PRINCIPAL ============ -->
     </div>
 
     <aside class="col-lg-6 d-none d-lg-block nota-preview-panel"

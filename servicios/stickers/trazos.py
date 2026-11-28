@@ -81,7 +81,6 @@ def obtener_trazo(col: Colocacion, ajuste, info, expansion_mm: float = 0.0) -> l
 
 
 def caja_trazo(trazo: list[Comando]) -> tuple[float, float, float, float]:
-    """Caja (x0, y0, x1, y1) de los puntos finales del trazo."""
     xs: list[float] = []
     ys: list[float] = []
     for comando in trazo:

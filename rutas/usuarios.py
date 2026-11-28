@@ -52,7 +52,6 @@ def _subir_foto_perfil(archivo):
     return archivo_final
 
 
-# ---------------------------------------------------------------- utilidades
 def _otros_admins_activos(excluir_id):
     return Usuario.query.filter(
         Usuario.rol == 'Administrador',
@@ -144,7 +143,6 @@ def _formulario(usuario):
     return render_template('usuarios/form.html', usuario=usuario, valores=valores, roles=ROLES)
 
 
-# ------------------------------------------------------------------- usuarios
 @usuarios_bp.route('/', methods=['GET'])
 @permiso_requerido('usuarios.administrar')
 def lista():
@@ -255,7 +253,6 @@ def cambiar_estado(id_usuario):
     return redirect(url_for('usuarios.lista'))
 
 
-# ------------------------------------------------------------------- bitácora
 @bitacora_bp.route('/', methods=['GET'])
 @permiso_requerido('bitacora.ver')
 def index():

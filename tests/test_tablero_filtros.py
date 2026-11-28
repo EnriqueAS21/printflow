@@ -1,4 +1,4 @@
-"""Bloque 1: filtros del tablero por rol (sin nombres de otros operadores a Producción) y operadores activos."""
+"""Filtros del tablero por rol (Producción no ve a otros operadores) y operadores activos."""
 import re
 import unittest
 from datetime import datetime
@@ -91,7 +91,6 @@ class TableroFiltrosTestCase(unittest.TestCase):
         self.assertEqual(respuesta.status_code, 200)
         return respuesta.get_data(as_text=True)
 
-    # ------------------------------------------------------------------ Producción
     def test_produccion_no_recibe_nombres_de_otros_operadores(self):
         html = self._dashboard(self.prod_a)
         self.assertIn("Operador Alfa", html)   # sí ve el suyo (barra de usuario / tarjeta)
@@ -132,7 +131,6 @@ class TableroFiltrosTestCase(unittest.TestCase):
         for ajeno in ("Operador Bravo", "Operador Baja", "Admin Ana", "Recepcion Rosa"):
             self.assertNotIn(ajeno, texto, ajeno)
 
-    # ------------------------------------------------------------- Admin y Recepción
     def test_admin_y_recepcion_conservan_los_filtros_completos(self):
         for usuario_ in (self.admin, self.recepcion):
             html = self._dashboard(usuario_)
@@ -164,7 +162,6 @@ class TableroFiltrosTestCase(unittest.TestCase):
         html = cliente.get(f"/pedidos/{p.id_pedido}/formulario-editar").get_data(as_text=True)
         self.assertNotIn("Operador Baja", html)
 
-    # -------------------------------------------------------------- ancho de columna
     def test_ancho_minimo_de_columna_280_solo_para_produccion(self):
         produccion = self._dashboard(self.prod_a)
         self.assertIn("window.PF_MIN_COLUMNA = 280", produccion)
@@ -178,7 +175,6 @@ class TableroFiltrosTestCase(unittest.TestCase):
         self.assertNotIn("window.PF_MIN_COLUMNA = ", admin)   # base.html usa 310 por omisión
         self.assertIn("minmax(284px, 1fr)", admin)
 
-    # ------------------------------------------------------- títulos y fecha de Vencidos
     def test_columna_terminados_hoy_se_llama_listos_en_todos_los_anchos(self):
         html = self._dashboard(self.prod_a)
         self.assertIn('<h2 class="col-title">Listos</h2>', html)
@@ -194,7 +190,6 @@ class TableroFiltrosTestCase(unittest.TestCase):
         admin = self._dashboard(self.admin)
         self.assertEqual(admin.count('<div class="ip-label">Entrega</div>'), 0)
 
-    # ------------------------------------------------------------------------- JS
     def test_js_filtra_desde_el_objeto_de_estado_no_desde_el_dom(self):
         html = self._dashboard(self.admin)
         self.assertIn("const filtrosDe = clave =>", html)

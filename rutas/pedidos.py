@@ -108,7 +108,6 @@ def terminar_producto(id_pedido, id_detalle):
     return redirect(url_for('pedidos.ficha', folio=pedido.folio))
 
 
-# ---------------------------------------------------------------- utilidades
 def _a_float(valor, default=0.0):
     try:
         return float(valor or default)
@@ -117,7 +116,6 @@ def _a_float(valor, default=0.0):
 
 
 def _redirigir_origen(origen, fallback_endpoint='caja.index', **fallback_args):
-    """Vuelve a la pantalla desde la que se abrió el formulario."""
     if origen == 'dashboard':
         return redirect(url_for('dashboard.index'))
     if origen == 'caja':
@@ -140,7 +138,6 @@ def _id_pedido_solicitado():
         raise ValueError('Identificador de pedido inválido.')
 
 
-# ---------------------------------------------------------- lectura de datos
 def _leer_fecha_entrega(form):
     fecha_str = (form.get('fecha_entrega') or '').strip()
     hora_str = (form.get('hora_entrega') or '').strip()
@@ -171,7 +168,7 @@ def _leer_detalles(form, responsables):
     for indice, (cant, desc, precio) in enumerate(zip(cantidades, descripciones, precios)):
         desc = (desc or '').strip()
         if not (cant or '').strip() and not desc and not (precio or '').strip():
-            continue  # fila completamente vacía
+            continue
         try:
             cantidad = round(float(cant), 2)
             precio_unitario = round(float(precio), 2)
@@ -257,7 +254,6 @@ def _leer_detalles(form, responsables):
 
 
 def _listas_precio_activas():
-    """Devuelve las listas activas normalizadas para el formulario compartido."""
     tabla = next((
         item for item in db.metadata.tables.values()
         if 'lista' in item.name.lower() and 'precio' in item.name.lower()
@@ -505,9 +501,7 @@ def _texto_cobro_terminal(pago):
 
 
 def _resolver_cliente(form, datos):
-    """Cliente a ligar con el pedido: el elegido en el buscador (si está activo) o,
-    con 'Guardar cliente' marcado, el que tenga ese teléfono (lo crea si no existe).
-    Devuelve (cliente o None, creado). Llamar DESPUÉS de reclamar_envio."""
+    """Devuelve (cliente, creado): el elegido o, con "Guardar cliente", el de ese teléfono. Llamar tras reclamar_envio."""
     if not modulo_activo('clientes'):
         return None, False
     try:
@@ -537,9 +531,8 @@ def _resolver_cliente(form, datos):
     return cliente, True
 
 
-# ------------------------------------------------------- creación / edición
 def _actualizar_pedido(pedido, datos):
-    """Actualiza el pedido, conserva folio y registra cualquier nuevo anticipo."""
+    """Actualiza el pedido conservando el folio y registra el nuevo anticipo, si lo hay."""
     if pedido.estatus in (EstadoPedido.ENTREGADO.value, EstadoPedido.CANCELADO.value):
         raise ValueError('Un pedido entregado o cancelado ya no se puede editar.')
     if datos['requiere_factura'] and any(
@@ -571,13 +564,12 @@ def _actualizar_pedido(pedido, datos):
         f"{datos['nombre_cliente']} · entrega {datos['fecha_entrega'].strftime('%d/%m %I:%M %p')}",
         pedido=pedido,
     )
-    pedido.reemplazar_detalles(datos['detalles'])  # recalcula subtotal, IVA y total
+    pedido.reemplazar_detalles(datos['detalles'])
     if datos['anticipo'] > 0:
         pedido.agregar_pago(datos['anticipo'], datos['metodo_pago'])
 
 
 def _crear_pedido(datos):
-    """INSERT de un pedido nuevo con folio consecutivo y anticipo opcional."""
     nuevo = Pedido(
         folio=generar_siguiente_folio(),
         nombre_cliente=datos['nombre_cliente'],
@@ -616,7 +608,6 @@ def _columna_tarjeta(pedido):
     }.get(pedido.estatus, 'en_proceso')
 
 
-# ------------------------------------------------------------------- rutas
 @pedidos_bp.route('/listas-precio', methods=['GET'])
 @permiso_requerido('pedidos.gestionar')
 def listar_listas_precio():

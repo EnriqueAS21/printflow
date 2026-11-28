@@ -1,4 +1,3 @@
-// Impresión de etiquetas desde el tablero y la ficha del pedido.
 // Requiere static/css/etiquetas.css para los avisos.
 
 let avisoEtiquetaActual = null;
@@ -141,7 +140,6 @@ async function imprimirEtiquetaCard(btn) {
           mostrarToastError(`Etiqueta de ${folio} en espera. Hay ${antes} antes.`, 'text-bg-warning');
         }
       } else {
-        // Descartado u otro estado final
         restaurar();
         return;
       }

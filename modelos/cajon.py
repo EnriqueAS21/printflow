@@ -1,4 +1,3 @@
-"""Apertura del cajón de dinero conectado a una impresora."""
 import os
 import sys
 
@@ -6,7 +5,7 @@ from flask import current_app, flash, has_request_context
 
 
 def abrir_cajon() -> bool:
-    """Abre el cajón usando el puerto de la impresora configurada."""
+    """Abre el cajón; sin CAJON_IMPRESORA o fuera de Windows solo simula la apertura."""
     impresora = os.environ.get('CAJON_IMPRESORA', '').strip()
     if not impresora or sys.platform != 'win32':
         current_app.logger.warning('Cajón: apertura simulada')
@@ -48,7 +47,6 @@ def abrir_cajon() -> bool:
 
 
 def abrir_cajon_o_avisar() -> bool:
-    """Intenta abrir el cajón y avisa si no fue posible."""
     resultado = abrir_cajon()
     if not resultado and has_request_context():
         flash(

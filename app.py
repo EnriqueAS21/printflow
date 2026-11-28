@@ -62,7 +62,7 @@ app.config.update(
     SECRET_KEY=secret_key,
     SQLALCHEMY_DATABASE_URI=database_url,
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
-    # Activa los contadores de consola del tablero (base.html); en producción queda apagado.
+    # Contadores de consola del tablero; solo en desarrollo.
     JS_DEBUG=os.environ.get('PRINTFLOW_ENTORNO') == 'desarrollo',
     SQLALCHEMY_ENGINE_OPTIONS={
         'pool_size': HILOS_WAITRESS,
@@ -71,16 +71,16 @@ app.config.update(
         'pool_recycle': 1800,
     },
     MAX_CONTENT_LENGTH=max_content_length,
-    # Estáticos con caché de un año; url_defaults añade ?v=<mtime> para invalidarla al cambiar un archivo.
+    # Caché de un año; versionar_estaticos la invalida cuando cambia un archivo.
     SEND_FILE_MAX_AGE_DEFAULT=timedelta(days=365),
     IMPRESORA_ETIQUETAS=os.environ.get('IMPRESORA_ETIQUETAS', 'Phomemo M110'),
-    # Vacío: Etiquetas usa el host de la petición. Define URL_BASE para un host/IP fijo.
+    # Sin URL_BASE, las etiquetas usan el host de la petición.
     URL_BASE=os.environ.get('URL_BASE', '').rstrip('/'),
-    # Carpeta que vigila SignCut; vacía desactiva el envío directo.
+    # Sin carpeta de SignCut, el envío directo queda desactivado.
     CARPETA_SIGNCUT=os.environ.get('CARPETA_SIGNCUT', ''),
     PERMANENT_SESSION_LIFETIME=timedelta(days=int(os.environ.get('SESION_DIAS', '30'))),
-    # Cookie de sesión: explícita para no depender de los valores por defecto del navegador.
-    # Lax (no Strict) para que el QR de la etiqueta, que abre la ficha desde fuera, conserve la sesión.
+    # Lax y no Strict: el QR de la etiqueta abre la ficha desde fuera
+    # y debe conservar la sesión.
     SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_HTTPONLY=True,
 )
@@ -120,7 +120,6 @@ configurar_compresion(app)
 # Exige sesión en todas las rutas y registra el comando `flask crear-admin`
 registrar_seguridad(app)
 
-# Registrar Blueprints
 app.register_blueprint(usuarios_bp, url_prefix='/usuarios')
 app.register_blueprint(bitacora_bp, url_prefix='/bitacora')
 app.register_blueprint(pedidos_bp, url_prefix='/pedidos')
@@ -156,11 +155,10 @@ def _prohibido(_error):
 
 @app.route('/')
 def index():
-    # Si no hay sesión, la guardia de seguridad lo manda al login.
     return redirect(url_for('dashboard.index'))
 
 
 if __name__ == '__main__':
-    # Sin modo debug: expondría el depurador de Werkzeug (ejecución de código) en la red local.
-    # Para producción se usa servidor.py (Waitress).
+    # Sin modo debug: expondría el depurador de Werkzeug (ejecución de código) en la red.
+    # En producción se usa servidor.py.
     app.run()

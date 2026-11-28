@@ -1,4 +1,3 @@
-"""Administración de la información impresa en notas de pedido."""
 from io import BytesIO
 from pathlib import Path
 import re

@@ -1,4 +1,4 @@
-"""QA del despliegue 2: permisos estrictos (403) y respuestas AJAX sin avisos huérfanos."""
+"""Permisos estrictos (403) y respuestas AJAX sin avisos huérfanos."""
 import unittest
 from unittest.mock import patch
 

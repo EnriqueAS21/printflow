@@ -1,10 +1,4 @@
-"""Agrega pedidos.id_cliente (FK a clientes) y su índice.
-
-Uso (desde la raíz del proyecto):  python scripts/migrar_clientes.py
-
-Solo modifica el esquema: NO crea clientes a partir de los pedidos existentes.
-Es idempotente; puede ejecutarse varias veces.
-"""
+"""Agrega pedidos.id_cliente y su índice; no crea clientes a partir de los pedidos. Idempotente."""
 import os
 import sys
 

@@ -71,7 +71,6 @@ class EstadoLineasTestCase(unittest.TestCase):
         db.drop_all()
         self.app_context.pop()
 
-    # ---------------------------------------------------------- utilidades
     def _crear_usuario(self, nombre, correo, rol):
         u = Usuario(
             nombre=nombre, correo=correo, rol=rol, activo=True,
@@ -131,7 +130,6 @@ class EstadoLineasTestCase(unittest.TestCase):
     def _cambiar(self, p, **form):
         return self.client.post(f"/dashboard/pedidos/{p.id_pedido}/cambiar-estado", data=form)
 
-    # ---------------------------------------------------- terminar_producto
     def test_terminar_producto_marca_linea_sin_cerrar_pedido_si_faltan_otras(self):
         p = self._crear_pedido()
 
@@ -193,7 +191,6 @@ class EstadoLineasTestCase(unittest.TestCase):
         db.session.refresh(p)
         self.assertTrue(p.detalles[0].asignacion.completado)
 
-    # ---------------------------------------------------- cambiar_estado
     def test_cambiar_estado_en_proceso_a_terminado_sin_asignaciones_por_producto(self):
         p = Pedido(
             folio="TEST-SIMPLE", nombre_cliente="Cliente de prueba",
@@ -281,7 +278,6 @@ class EstadoLineasTestCase(unittest.TestCase):
         db.session.refresh(p)
         self.assertEqual(p.estatus, "Terminado")
 
-    # ------------------------------------------------- reemplazar_detalles
     def test_reemplazar_detalles_crea_asignaciones_no_completadas(self):
         p = self._crear_pedido()
 

@@ -1,5 +1,3 @@
-"""Cálculo geométrico de acomodo de stickers, expresado en milímetros."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -31,23 +29,18 @@ class Hoja:
 
     @classmethod
     def carta(cls) -> Hoja:
-        """Crea una hoja carta en orientación vertical."""
         return cls(215.9, 279.4)
 
     @classmethod
     def tabloide_12x18(cls) -> Hoja:
-        """Crea una hoja tabloide de 12 × 18 pulgadas en orientación vertical."""
         return cls(304.8, 457.2)
 
     def girada(self) -> Hoja:
-        """Devuelve una hoja con el ancho y el alto intercambiados."""
         return Hoja(self.alto_mm, self.ancho_mm, self.margen_mm)
 
 
 @dataclass
 class Marcas:
-    """Marcas de registro que deben quedar libres alrededor de los stickers."""
-
     activas: bool = True
     tipo: TipoMarca = "L"
     largo_mm: float = 10.0
@@ -72,8 +65,6 @@ class Marcas:
 
 @dataclass
 class Sticker:
-    """Diseño de sticker y cantidad solicitada."""
-
     id_diseno: str | int
     ancho_mm: float
     alto_mm: float
@@ -117,8 +108,6 @@ class Pliego:
 
 @dataclass
 class ResultadoAcomodo:
-    """Resultado completo de un cálculo de acomodo."""
-
     pliegos: list[Pliego]
     por_pliego_max: int
     total: int
@@ -334,11 +323,7 @@ def acomodar(
 
 
 def firma_pliego(pliego: Pliego) -> str:
-    """Firma geométrica de un pliego, redondeada a 0.01 mm.
-
-    El identificador del diseño se omite: para el archivo de corte solo importan
-    la geometría, la forma y el orden en que se recorren las líneas.
-    """
+    """Firma geométrica del pliego (0.01 mm); omite el diseño porque no afecta al corte."""
     geometria = [
         (
             round(float(colocacion.x_mm), 2),

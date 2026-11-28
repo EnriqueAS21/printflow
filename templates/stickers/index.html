@@ -152,9 +152,7 @@
 {% block content %}
 <div id="stickers-app" class="container-xxl py-4" data-api="{{ url_for('stickers.index') }}api/">
     <div class="row g-4">
-        <!-- Columna izquierda: pasos -->
         <div class="col-lg-5 col-xl-4">
-            <!-- 1. Tipo de trabajo -->
             <div class="st-card mb-4">
                 <div class="paso-titulo"><span class="paso-num">1</span>Tipo de trabajo</div>
                 <div class="row g-2">
@@ -169,7 +167,6 @@
                 </div>
             </div>
 
-            <!-- 2. Hoja -->
             <div class="st-card mb-4">
                 <div class="paso-titulo"><span class="paso-num">2</span>Hoja</div>
 
@@ -293,7 +290,6 @@
                 </div>
             </div>
 
-            <!-- 3. Diseños -->
             <div class="st-card mb-4">
                 <div class="paso-titulo"><span class="paso-num">3</span>Diseños</div>
                 <button type="button" class="btn-pf w-100" id="btn-abrir-biblioteca">
@@ -303,7 +299,6 @@
             </div>
         </div>
 
-        <!-- Columna derecha: vista previa -->
         <div class="col-lg-7 col-xl-8 col-derecha">
             <div class="st-card">
                 <div class="vista-barra">
@@ -358,7 +353,6 @@
     </div>
 </div>
 
-<!-- Modal Biblioteca -->
 <div class="modal fade st-modal" id="modal-biblioteca" tabindex="-1" aria-labelledby="titulo-biblioteca" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
@@ -396,7 +390,6 @@
     </div>
 </div>
 
-<!-- Modal Plantillas -->
 <div class="modal fade st-modal" id="modal-plantillas" tabindex="-1" aria-labelledby="titulo-plantillas" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">

@@ -2,13 +2,11 @@ import re
 
 
 def normalizar_telefono(texto):
-    """Deja solo los dígitos del teléfono ('' si viene vacío)."""
     return re.sub(r'\D', '', texto or '')
 
 
 def whatsapp_url(telefono):
-    """Enlace wa.me al teléfono (asume México +52 si trae 10 dígitos).
-    Devuelve None si el número no se puede interpretar."""
+    """Enlace wa.me (asume +52 con 10 dígitos); None si el número no se puede interpretar."""
     digitos = normalizar_telefono(telefono)
     if digitos.startswith('00'):
         digitos = digitos[2:]

@@ -1,6 +1,5 @@
-{# Modal "Completar datos". Requiere `cliente`. Solo llena campos vacíos (el servidor
-   nunca sobrescribe lo ya capturado). Uso: {% include 'clientes/_modal_completar.html' %}
-   y abrir con data-bs-target="#completarCliente-{{ cliente.id_cliente }}". #}
+{# Requiere `cliente`. Solo llena campos vacíos (el servidor nunca sobrescribe lo ya capturado).
+   Se abre con data-bs-target="#completarCliente-{{ cliente.id_cliente }}". #}
 {% include 'clientes/_estilos.html' %}
 {% set mid = 'completarCliente-' ~ cliente.id_cliente %}
 <div class="modal fade pf-form" id="{{ mid }}" tabindex="-1" aria-labelledby="{{ mid }}-titulo" aria-hidden="true">

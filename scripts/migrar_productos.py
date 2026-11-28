@@ -1,9 +1,4 @@
-"""Crea las tablas de productos y agrega sus referencias a clientes y pedidos.
-
-Uso (desde la raíz del proyecto):  python scripts/migrar_productos.py
-
-Es idempotente; puede ejecutarse varias veces.
-"""
+"""Crea el catálogo de productos e inserta las listas Público y Maquila. Idempotente."""
 import os
 import sys
 
@@ -58,7 +53,6 @@ LISTAS_PRECIO = [
 
 def main():
     with app.app_context():
-        # Crea únicamente las tablas del catálogo de productos y precios.
         db.metadata.create_all(db.engine, tables=TABLAS_PRODUCTOS, checkfirst=True)
         print("OK: tablas listas_precio, productos, presentaciones y presentacion_precios verificadas.")
 

@@ -1,9 +1,4 @@
-"""Crea el esquema base de rutas de producción y completa datos vacíos.
-
-Uso (desde la raíz del proyecto): python scripts/migrar_rutas_produccion.py
-
-Es idempotente; puede ejecutarse varias veces.
-"""
+"""Crea el esquema de rutas, inserta 'Sin clasificar' y asignaciones vacías. Idempotente."""
 import os
 import sys
 

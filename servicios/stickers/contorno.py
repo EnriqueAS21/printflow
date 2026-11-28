@@ -1,5 +1,3 @@
-"""Contorno de corte que sigue la silueta de un PNG transparente, en milímetros."""
-
 from __future__ import annotations
 
 from collections import defaultdict

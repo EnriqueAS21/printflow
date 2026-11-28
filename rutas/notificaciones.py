@@ -17,7 +17,6 @@ ACCIONES_TABLERO = (
 )
 
 
-# ------------------------------------------------------------ utilidades
 def _propias():
     """Consulta base: SIEMPRE limitada al usuario de la sesión."""
     return Notificacion.query.filter(Notificacion.id_usuario == g.usuario.id_usuario)
@@ -51,7 +50,6 @@ def _es_ajax():
     return request.headers.get('X-Requested-With') == 'XMLHttpRequest'
 
 
-# ------------------------------------------------------------ rutas
 @notificaciones_bp.route('/resumen')
 def resumen():
     no_leidas = _propias().filter(Notificacion.leida.is_(False)).count()

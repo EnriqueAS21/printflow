@@ -1,10 +1,4 @@
-"""Agrega pedidos.fecha_entregado y rellena los pedidos ya Entregado.
-
-Uso (desde la raíz del proyecto):  python scripts/migrar_fecha_entregado.py
-
-Relleno: fecha del último registro de bitácora en que el pedido pasó a Entregado;
-si no hay, fecha_entrega. Es idempotente; solo toca filas con fecha_entregado vacía.
-"""
+"""Agrega pedidos.fecha_entregado y la rellena desde la bitácora (o con fecha_entrega). Idempotente."""
 import os
 import sys
 

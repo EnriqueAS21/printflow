@@ -1,8 +1,4 @@
-"""Clasificación de líneas y selección de rutas de producción.
-
-Este módulo solo lee datos y mantiene caché en memoria.  No modifica pedidos ni
-líneas, por lo que puede usarse antes y durante el guardado de pedidos.
-"""
+"""Elige la ruta de cada línea; solo lee y mantiene caché, no modifica pedidos."""
 
 import threading
 
@@ -14,14 +10,13 @@ _cache = None
 
 
 def invalidar():
-    """Vacía toda la caché. Debe llamarse después de guardar rutas o procesos."""
+    """Vacía la caché; llamar después de guardar rutas o procesos."""
     global _cache
     with _cache_lock:
         _cache = None
 
 
 def cargar_cache():
-    """Carga una sola vez todos los datos necesarios para clasificar rutas."""
     global _cache
     with _cache_lock:
         if _cache is not None:
@@ -136,7 +131,6 @@ def _sin_clasificar(id_sin_clasificar):
 
 
 def _ruta_para_datos(cache, id_producto, descripcion):
-    """Decisión pura: solo lee los diccionarios recibidos."""
     procesos = cache["procesos"]
 
     if id_producto is not None:
@@ -170,5 +164,4 @@ def _ruta_para_datos(cache, id_producto, descripcion):
 
 
 def ruta_para(id_producto, descripcion):
-    """Obtiene la caché y delega toda la lógica a la función pura."""
     return _ruta_para_datos(cargar_cache(), id_producto, descripcion)

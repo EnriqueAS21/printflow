@@ -133,7 +133,6 @@ class ModulosDesactivadosTestCase(unittest.TestCase):
         datos.update(cambios)
         return datos
 
-    # ------------------------------------------------------- variable y permisos
     def test_normaliza_la_variable(self):
         self.assertEqual(permisos.leer_modulos_desactivados(" Productos, CLIENTES ,,stickers "), APAGADOS)
         self.assertEqual(permisos.leer_modulos_desactivados(None), set())
@@ -160,7 +159,6 @@ class ModulosDesactivadosTestCase(unittest.TestCase):
                 r = self.client.get(url, headers={"Accept": "application/json"})
                 self.assertEqual(r.get_json(), {"error": "Módulo no disponible"})
 
-    # -------------------------------------------------------------- pantallas
     def test_pantallas_sin_enlaces_con_modulos_apagados(self):
         id_p = self.pedido.id_pedido
         pantallas = {
@@ -209,7 +207,6 @@ class ModulosDesactivadosTestCase(unittest.TestCase):
         self.assertIn('href="/stickers/', html)
         self.assertNotIn('href="/clientes/', html)
 
-    # -------------------------------------------------------------- guardado
     def test_alta_con_fila_libre_ignora_cliente(self):
         self._entrar("Recepcion")
         with self._apagados():

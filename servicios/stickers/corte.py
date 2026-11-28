@@ -1,5 +1,3 @@
-"""Archivos de corte (SVG y PDF) del acomodo de stickers, en milímetros."""
-
 from __future__ import annotations
 
 import io

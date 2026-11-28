@@ -1,9 +1,4 @@
-"""Bloque 0 de la auditoría: renombrado de procesos (A7), caja de prueba de reglas (M12) y SECRET_KEY.
-
-Los scripts de Procesos y Reglas viven en las plantillas y no hay framework de pruebas de JS, así que
-el JS se verifica sobre la página renderizada (que contenga la corrección y no el patrón inseguro) y el
-contrato del servidor en que se apoya cada corrección se prueba por HTTP.
-"""
+"""Renombrado de procesos, caja de prueba de reglas y SECRET_KEY. El JS se revisa en la página renderizada."""
 import os
 import subprocess
 import sys
@@ -76,7 +71,6 @@ class Bloque0TestCase(unittest.TestCase):
     def post(self, ruta, datos):
         return self.client.post(ruta, json=datos, headers=AJAX)
 
-    # --- A7: renombrar un proceso ---
     def test_a7_script_actualiza_el_nombre_original_tras_guardar(self):
         html = self.client.get("/configuracion/procesos").get_data(as_text=True)
         self.assertIn("input.dataset.original = resultado.nombre", html)
@@ -99,7 +93,6 @@ class Bloque0TestCase(unittest.TestCase):
         self.assertEqual(repetida.status_code, 200)
         self.assertEqual(db.session.get(Proceso, self.proceso.id_proceso).nombre, "LAMINADO")
 
-    # --- M12: caja de prueba de reglas ---
     def test_m12_script_no_usa_innerhtml_en_el_resultado(self):
         html = self.client.get("/configuracion/reglas").get_data(as_text=True)
         self.assertNotIn("resultado.innerHTML", html)

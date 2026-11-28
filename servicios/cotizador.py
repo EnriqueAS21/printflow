@@ -1,4 +1,4 @@
-"""Cotización de presentaciones sin dependencias de Flask ni de la base de datos."""
+"""Cotización pura: sin dependencias de Flask ni de la base de datos."""
 from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_HALF_UP
 
 
@@ -48,7 +48,6 @@ def cotizar(
     cobro_rollo="m2_real",
     rollos=None,
 ):
-    """Calcula precio y medidas para una presentación de producto."""
     formas = {"fijo", "paquete", "lineal", "m2", "rollo", "tiempo", "libre"}
     if forma not in formas:
         raise ValueError("Forma de cobro desconocida")
@@ -56,6 +55,7 @@ def cotizar(
     cantidad = _medida_positiva(cantidad, "La cantidad")
 
     def precio_para(filas, base):
+        # Sin precios en la lista elegida se usa la predeterminada; aplica el escalón más alto alcanzado.
         lista_elegida = [fila for fila in (filas or []) if fila.get("id_lista") == lista_id]
         if not lista_elegida:
             lista_elegida = [
@@ -128,6 +128,8 @@ def cotizar(
         if not rollos:
             raise ValueError("No hay rollos disponibles para esta presentación")
 
+        # Lona en rollo: el lado corto va a lo ancho (ancho del rollo menos margen). Si no cabe, se
+        # divide en tramos y cada unión suma cargo_union. Cobra el área real o el ancho completo del rollo.
         corto = min(ancho, alto)
         largo_rollo = max(ancho, alto)
         girada = ancho > alto

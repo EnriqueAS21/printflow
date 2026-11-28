@@ -91,8 +91,6 @@ def con_diseno(cliente):
     return _subir(cliente, (_png(600, 300, dpi=300), 'logo.png')).get_json()['agregados'][0]
 
 
-# --- Biblioteca ------------------------------------------------------------------
-
 def test_subir_diseno_sugiere_medida_por_dpi(con_diseno):
     diseno = con_diseno
     assert re.fullmatch(r'[0-9a-f]{32}', diseno['id'])
@@ -139,8 +137,6 @@ def test_miniatura(cliente, con_diseno):
     assert respuesta.status_code == 200 and respuesta.mimetype == 'image/png'
     assert respuesta.cache_control.max_age == 86400
 
-
-# --- Cálculo y validación ------------------------------------------------------
 
 def test_calcular(cliente, con_diseno):
     diseno = con_diseno
@@ -199,8 +195,6 @@ def test_calcular_sin_json_es_400(cliente):
     assert respuesta.status_code == 400
 
 
-# --- Exportación ---------------------------------------------------------------
-
 def test_exportar_impresion_registra_bitacora(cliente, con_diseno, bitacora):
     diseno = con_diseno
     respuesta = cliente.post('/stickers/api/exportar/impresion', json=_solicitud(diseno['id']))
@@ -249,8 +243,6 @@ def test_fallo_de_bitacora_no_impide_descarga(cliente, con_diseno, bitacora, mon
     assert respuesta.status_code == 200
     assert bitacora.sesion.rollbacks == 1
 
-
-# --- SignCut -------------------------------------------------------------------
 
 def test_signcut_sin_carpeta_configurada(cliente, con_diseno):
     diseno = con_diseno

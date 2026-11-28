@@ -117,7 +117,6 @@ def listar(raiz, buscar: str = "", orden: str = "reciente") -> list[dict]:
 
 
 def leer(raiz, id_diseno: str) -> dict:
-    """Registro completo (json) de un diseño."""
     return _leer(_ruta_json(Path(raiz), id_diseno))
 
 

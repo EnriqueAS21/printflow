@@ -1,4 +1,4 @@
-// Formulario de pedidos: alta y edición. Los datos del servidor llegan como data-* en .pf-form.
+// Los datos del servidor llegan como data-* en .pf-form.
 window.cargarBuscadorProductos ??= function (callback) {
     if (window.BuscadorProductos) { callback(); return; }
     let script = document.getElementById('buscador-productos-script');
@@ -41,7 +41,6 @@ window.cargarBuscadorProductos ??= function (callback) {
         });
     }
 
-    // ---------- Productos ----------
     function agregarFila(btn) {
         const form = btn.closest('form');
         const tbody = form.querySelector('.tabla-productos-dinamica tbody');
@@ -421,7 +420,6 @@ window.cargarBuscadorProductos ??= function (callback) {
         sincronizarAsignarTodos(form);
     }
 
-    // ---------- Fecha y hora de entrega ----------
     function fijarFechaEntrega(btn, dias) {
         const d = new Date();
         d.setDate(d.getDate() + dias);
@@ -437,7 +435,6 @@ window.cargarBuscadorProductos ??= function (callback) {
         campo.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
-    // ---------- Buscador de clientes (nombre_cliente) ----------
     const busquedasCliente = new WeakMap();
     const cacheBusquedasCliente = new Map();
     let listaClienteCompartida = null;
@@ -707,7 +704,6 @@ window.cargarBuscadorProductos ??= function (callback) {
         if (boton) desvincularCliente(boton.closest('form'));
     });
 
-    // ---------- Lista de precios (hidden id_lista_precio) ----------
     let listasPrecio = null;   // promesa compartida por todos los formularios de la página
 
     function obtenerListasPrecio(url) {
@@ -790,7 +786,7 @@ window.cargarBuscadorProductos ??= function (callback) {
         }
     }, true);
 
-    // Exponer para los atributos onclick/oninput
+    // Expuestas para los atributos onclick/oninput.
     Object.assign(window, {
         agregarFila, eliminarFilaProducto, calcularSubtotal,
         fijarFechaEntrega, fijarHoraEntrega,

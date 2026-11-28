@@ -1,5 +1,3 @@
-"""Carga de diseños de sticker y su colocación dentro de la caja de corte, en milímetros."""
-
 from __future__ import annotations
 
 import io
@@ -248,14 +246,12 @@ def colocar(
 
 
 def dpi_efectivo(info: InfoDiseno, ubic: Ubicacion) -> float:
-    """Resolución a la que se imprimirá la imagen con esta ubicación."""
     return info.ancho_px / (ubic.ancho / MM_POR_PULGADA)
 
 
 def aviso_resolucion(
     info: InfoDiseno, ubic: Ubicacion, minimo: float = DPI_MINIMO
 ) -> str | None:
-    """Devuelve un aviso si la resolución efectiva es menor que el mínimo."""
     dpi = dpi_efectivo(info, ubic)
     if dpi >= minimo:
         return None

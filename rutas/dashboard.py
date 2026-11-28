@@ -42,12 +42,12 @@ ORDENES_ENTREGADOS = ('reciente', 'antiguo')   # el primero es el predeterminado
 REPASO_BITACORA = 20
 REPASO_SEGUNDOS = 30
 
-# Tablero de Producción: la columna depende de la fecha de entrega contra hoy (hora local).
+# En Producción la columna depende de la fecha de entrega contra hoy (hora local).
 COLUMNAS_PRODUCCION = (
     ('vencidos', 'Vencidos'),
     ('hoy', 'Para hoy'),
     ('proximos', 'Próximos'),
-    ('terminados-hoy', 'Listos'),   # terminados hoy; un solo título en todos los anchos
+    ('terminados-hoy', 'Listos'),   # terminados hoy
 )
 PLANTILLA_POR_COLUMNA_PRODUCCION = {   # la tarjeta solo distingue en_proceso / terminado
     'vencidos': 'en_proceso', 'hoy': 'en_proceso', 'proximos': 'en_proceso', 'terminados-hoy': 'terminado',
@@ -82,7 +82,7 @@ def _columna_produccion(pedido, hoy):
 
 
 def _filtrar_por_rol(query):
-    """Quien solo opera sus pedidos (Producción) solo ve los pedidos donde es UNO de los responsables."""
+    """Quien solo opera sus pedidos (Producción) ve únicamente aquellos donde es responsable."""
     if solo_sus_pedidos():
         uid = g.usuario.id_usuario
         query = query.filter(or_(
@@ -103,7 +103,7 @@ def _total_entregados():
 
 
 def _por_cobrar_terminados():
-    """Saldo pendiente de los pedidos Terminado (por recoger). Solo se calcula para quien ve caja."""
+    """Saldo pendiente de los Terminado; solo se calcula para quien ve caja."""
     pedidos = _filtrar_por_rol(
         Pedido.query.options(selectinload(Pedido.pagos)).filter_by(estatus=EstadoPedido.TERMINADO.value)
     ).all()
@@ -111,11 +111,7 @@ def _por_cobrar_terminados():
 
 
 def _pagina_entregados(orden, despues=None):
-    """Una página de Entregado en el orden pedido: (pedidos, hay_mas).
-
-    `despues` = (fecha_entregado, id) de la última tarjeta que el cliente ya tiene. Se pagina por
-    posición y no por desplazamiento: los entregados nuevos no repiten ni saltan tarjetas.
-    """
+    """Devuelve (pedidos, hay_mas); pagina por (fecha_entregado, id) para no repetir ni saltar tarjetas."""
     descendente = orden == 'reciente'
     consulta = _consulta_entregados()
     if despues is not None:
@@ -153,12 +149,7 @@ def _contexto_tarjeta():
 
 
 def _contexto_tablero():
-    """Contexto de la página completa.
-
-    Los operadores (menú Responsable y formulario de nota) solo se entregan a quien no se limita a sus
-    pedidos: Producción no debe recibir los nombres de sus compañeros, ni en el HTML ni en /cambios.
-    Solo operadores activos: no se asigna trabajo a quien está dado de baja.
-    """
+    """Los operadores (solo activos) se entregan a quien ve todo: Producción no debe recibir nombres ajenos."""
     contexto = _contexto_tarjeta()
     if not solo_sus_pedidos():
         operadores = Usuario.operadores_asignables()
@@ -167,11 +158,8 @@ def _contexto_tablero():
 
 
 def _renderizar_tarjetas(pedidos, por_fecha=False):
-    """Tarjetas en formato JSON, en el mismo orden que `pedidos`.
-
-    `por_fecha` (tablero de Producción): la columna sale de la fecha; lo que no se muestra se omite.
-    """
-    # Una sola corrida de los context processors, sin importar cuántas tarjetas se rendericen.
+    """Tarjetas en JSON en el orden de `pedidos`; con por_fecha omite las que Producción no muestra."""
+    # Los context processors corren una sola vez para todas las tarjetas.
     contexto = _contexto_tarjeta()
     current_app.update_template_context(contexto)
     plantilla = current_app.jinja_env.get_template('pedidos/_tarjeta_pedido.html')
@@ -272,7 +260,7 @@ def index():
 
     columnas_produccion = None
     if _es_produccion():
-        # Producción: Vencidos · Para hoy · Próximos · Listos (terminados hoy). No ve Entregado (ni su total).
+        # Producción no ve Entregado ni su total.
         hoy = ahora.date()
         terminados_hoy = _filtrar_por_rol(
             con_relaciones_tarjeta(Pedido.query).filter(

@@ -30,8 +30,7 @@ def login():
             session.permanent = request.form.get('recordarme') == 'on'
             registrar('LOGIN', 'usuario', usuario.id_usuario, usuario=usuario)
             db.session.commit()
-            # Este login lee la BD directo; la caché de requests pudo quedarse con el estado anterior
-            # (p. ej. usuario reactivado con `flask crear-admin`, otro proceso): se descarta.
+            # El login lee la BD directo y la caché pudo quedar vieja (p. ej. reactivado con `flask crear-admin`).
             invalidar_usuario(usuario.id_usuario)
             return redirect(_destino_seguro(request.args.get('next')))
 

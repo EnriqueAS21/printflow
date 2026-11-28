@@ -277,7 +277,7 @@ class CajaRoutesTestCase(unittest.TestCase):
         edicion = self.client.get(f'/pedidos/nuevo?editar={pedido.id_pedido}')
 
         self.assertEqual(edicion.status_code, 200)
-        # El registro de pagos ya no es tarjeta aparte; sin pagos no se muestra el botón.
+        # Sin pagos no se muestra el botón del registro de pagos.
         self.assertNotIn(b'card-pagos-resumen', edicion.data)
         self.assertNotIn('Registro de pagos'.encode(), edicion.data)
         self.assertIn(b'data-pf-toggle-preview', edicion.data)
@@ -298,7 +298,6 @@ class CajaRoutesTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Producción de prueba".encode(), response.data)
 
-    # ------------------------------------------------------------ comisión de mostrador
     ITEMS_REDONDEO = (("1", "10.01", "Cuaderno"), ("1", "20.03", "Lápices"), ("1", "33.33", "Tijeras"))
 
     def _post_ticket(self, metodo, items=None, token="a"):

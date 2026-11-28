@@ -174,7 +174,6 @@ class TicketEntregaTestCase(unittest.TestCase):
         self.assertIn('data-destino="ticket"', html)
         self.assertIn("Ticket de entrega", html)
 
-    # ------------------------------------------------------------ conexión con el tablero
     def _boton_ticket(self, html):
         return html[html.index('data-ticket-url'):].split('"')[1]
 

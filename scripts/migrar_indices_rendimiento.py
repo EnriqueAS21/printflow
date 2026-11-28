@@ -1,9 +1,4 @@
-"""Agrega índices para acelerar el tablero, la caja y la bitácora.
-
-Uso (desde la raíz del proyecto):  python scripts/migrar_indices_rendimiento.py
-
-Es idempotente; puede ejecutarse varias veces.
-"""
+"""Agrega índices para el tablero, la caja y la bitácora. Idempotente."""
 import os
 import sys
 

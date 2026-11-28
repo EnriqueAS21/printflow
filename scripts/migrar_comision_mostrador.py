@@ -1,8 +1,4 @@
-"""Agrega la comisión de tarjeta a las ventas de mostrador (movimientos_caja).
-
-Uso (desde la raíz del proyecto): python scripts/migrar_comision_mostrador.py
-La migración es idempotente.
-"""
+"""Agrega movimientos_caja.comision. Idempotente."""
 import os
 import sys
 

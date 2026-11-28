@@ -1,5 +1,3 @@
-"""Exportación del acomodo de stickers a PDF de impresión, en milímetros."""
-
 from __future__ import annotations
 
 import io
@@ -22,8 +20,6 @@ GROSOR_GUIA_PT = 0.25
 
 @dataclass
 class Ajuste:
-    """Ajuste de colocación de un diseño dentro de su caja de corte."""
-
     modo: ModoColocacion = "cubrir"
     sangrado_mm: float = 1.5
     padding_mm: float = 2.0
@@ -33,7 +29,6 @@ class Ajuste:
 
 
 def _reducir_a_300(info: InfoDiseno, ancho_mm: float) -> ImageReader | str:
-    """Reduce la imagen a 300 dpi para el ancho dado si la supera."""
     dpi = info.ancho_px / (ancho_mm / MM_POR_PULGADA)
     if dpi <= DPI_MAXIMO:
         return info.ruta
@@ -76,7 +71,6 @@ def generar_pdf_impresion(
     guia_corte: bool = False,
     comprimir: bool = True,
 ) -> bytes:
-    """Genera el PDF de impresión con una página por pliego."""
     alto_hoja = hoja.alto_mm
     rect_marcas = posiciones_marcas(hoja, marcas)
 

@@ -37,9 +37,8 @@ def _duracion(horas):
     return f'{m} min'
 
 
-# ------------------------------------------------------------ 1. Ventas y flujo
 def reporte_ventas(desde, hasta, metodo=None):
-    # _resumen_periodo usa inicio < fecha <= fin
+    # _resumen_periodo usa inicio < fecha <= fin: se resta 1 µs para incluir las 00:00.
     inicio = datetime.combine(desde, time.min) - timedelta(microseconds=1)
     fin = datetime.combine(hasta, time.max)
     filas = _resumen_periodo(inicio, fin)['historial']
@@ -93,7 +92,6 @@ def reporte_ventas(desde, hasta, metodo=None):
     }
 
 
-# ------------------------------------------------------------ 2. Productividad
 def reporte_productividad(desde, hasta, id_operador=None):
     ini = datetime.combine(desde, time.min)
     fin = datetime.combine(hasta, time.max)
@@ -170,7 +168,6 @@ def reporte_productividad(desde, hasta, id_operador=None):
     return {'filas': filas, 'detalle': detalle, 'totales': cierre({'operador': 'Total', **tot})}
 
 
-# ------------------------------------------------------------ 3. Cartera
 def reporte_cartera(estado_pago=None):
     ahora = datetime.now()
     # Un pedido solo se entrega liquidado, así que los pendientes están en estos dos estados
@@ -188,7 +185,7 @@ def reporte_cartera(estado_pago=None):
         if estado_pago and p.estado_pago != estado_pago:
             continue
         vencido = p.fecha_entrega < ahora
-        # Cartera refleja el saldo del pedido con abonos brutos, IVA incluido.
+        # El saldo de cartera usa los abonos brutos, IVA incluido.
         filas.append({
             'folio': p.folio, 'cliente': p.nombre_cliente, 'telefono': p.telefono_cliente,
             'creacion': p.fecha_creacion, 'entrega': p.fecha_entrega,

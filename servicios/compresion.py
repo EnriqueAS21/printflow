@@ -1,8 +1,4 @@
-"""Compresión gzip de las respuestas (Waitress no comprime por sí solo).
-
-Solo HTML, JSON, CSS y JS de 1 KB o más, con gzip nivel 5. Los PDF, imágenes y descargas
-no se tocan. El tablero completo baja de ~1.7 MB a ~100 KB.
-"""
+"""Gzip para HTML, JSON, CSS y JS de 1 KB o más; Waitress no comprime por sí solo."""
 from flask_compress import Compress
 
 NIVEL_GZIP = 5

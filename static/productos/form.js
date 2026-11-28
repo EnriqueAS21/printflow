@@ -388,7 +388,6 @@
         });
     }
 
-    // ── Ruta de producción ──────────────────────────────────────────────
     const seccionRuta = document.getElementById('seccionRuta');
     // Firma independiente del orden de las claves: el servidor las entrega ordenadas alfabéticamente.
     const firmaRuta = ruta => {

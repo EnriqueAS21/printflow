@@ -1,5 +1,4 @@
-{# Modal "Editar cliente" (solo clientes.editar). Requiere `cliente` y `tipos`.
-   A diferencia de "Completar datos", sobrescribe cualquier campo. #}
+{# Solo con clientes.editar; requiere `cliente` y `tipos`. Puede sobrescribir cualquier campo. #}
 {% set mid = 'editarCliente-' ~ cliente.id_cliente %}
 <div class="modal fade pf-form" id="{{ mid }}" tabindex="-1" aria-labelledby="{{ mid }}-titulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">

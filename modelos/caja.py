@@ -17,8 +17,7 @@ class MovimientoCaja(db.Model):
 
 
 class FondoCaja(db.Model):
-    """Fondo inicial definido manualmente. Vale el último registrado
-    después del último corte; si no hay, se usa el saldo final del corte."""
+    """Fondo manual: vale el último posterior al último corte; si no hay, el saldo final del corte."""
     __tablename__ = 'fondos_caja'
 
     id_fondo = db.Column(db.Integer, primary_key=True)
@@ -27,8 +26,7 @@ class FondoCaja(db.Model):
 
 
 class CorteCaja(db.Model):
-    """Un corte cierra un periodo: (fecha_inicio, fecha_corte].
-    Guarda todo lo necesario para reportes semanales / mensuales."""
+    """Un corte cierra el periodo (fecha_inicio, fecha_corte] y guarda sus totales para reportes."""
     __tablename__ = 'cortes_caja'
 
     id_corte = db.Column(db.Integer, primary_key=True)

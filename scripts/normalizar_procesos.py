@@ -1,9 +1,4 @@
-"""Normaliza los nombres existentes de procesos de producción.
-
-Uso: python scripts/normalizar_procesos.py
-
-Es idempotente y conserva "Sin clasificar" protegido.
-"""
+"""Normaliza los nombres de los procesos de producción. Idempotente."""
 import os
 import sys
 

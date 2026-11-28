@@ -1,5 +1,3 @@
-"""Motor geométrico para el acomodo de stickers en pliegos."""
-
 from .geometria import (
     Colocacion,
     Hoja,

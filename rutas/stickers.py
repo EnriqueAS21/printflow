@@ -1,5 +1,3 @@
-"""Acomodo de stickers en pliegos: biblioteca de diseños, cálculo y exportación."""
-
 import io
 import os
 from datetime import datetime
@@ -73,8 +71,6 @@ def _mm(valor):
 
 
 class _Acomodo:
-    """Solicitud validada y su resultado, compartido por cálculo y exportación."""
-
     def __init__(self, datos):
         self.tipo = solicitud.tipo_trabajo(datos)
         self.disenos = solicitud.resolver_disenos(datos, _raiz())

@@ -77,7 +77,6 @@ class RutaProductoTestCase(unittest.TestCase):
         self.app_context.pop()
         rutas_produccion.invalidar()
 
-    # ── utilidades ──
     def _producto(self, nombre, categoria="Lonas"):
         producto = Producto(nombre=nombre, categoria=categoria)
         db.session.add(producto)
@@ -121,7 +120,6 @@ class RutaProductoTestCase(unittest.TestCase):
             for p in sorted(producto.rutas_produccion, key=lambda x: x.orden)
         ], producto.id_proceso_principal
 
-    # ── guardar y leer ──
     def test_guardar_y_leer_ruta_en_alta_y_edicion(self):
         ruta = self._ruta((self.diseno, True), (self.impresion, False), principal=self.corte)
         respuesta = self._guardar(self._datos(ruta=ruta))
@@ -153,7 +151,6 @@ class RutaProductoTestCase(unittest.TestCase):
         self.assertEqual(self._guardar(datos, f"/productos/{producto.id_producto}/editar").status_code, 302)
         self.assertEqual(self._ruta_guardada(producto.id_producto)[0], [(self.diseno.id_proceso, False)])
 
-    # ── validaciones ──
     def test_validaciones_rechazan_y_no_guardan(self):
         casos = {
             "inactivo": self._ruta((self.inactivo, False)),
@@ -177,7 +174,6 @@ class RutaProductoTestCase(unittest.TestCase):
         ocho = self._ruta(*[(p, False) for p in extra])
         self.assertEqual(self._guardar(self._datos(ruta=ocho)).status_code, 302)
 
-    # ── copiar ──
     def test_copiar_ruta_devuelve_solo_procesos_activos_sin_guardar(self):
         origen = self._producto("Origen")
         db.session.add_all([
@@ -194,7 +190,6 @@ class RutaProductoTestCase(unittest.TestCase):
         self.assertEqual(self._ruta_guardada(otro.id_producto), ([], None))  # copiar no guarda
         self.assertEqual(self.client.get("/productos/9999/ruta").status_code, 404)
 
-    # ── aplicar a categoría ──
     def _escenario_categoria(self):
         fuente = self._producto("Fuente")
         db.session.add_all([
@@ -265,7 +260,6 @@ class RutaProductoTestCase(unittest.TestCase):
         )
         self.assertEqual(respuesta.status_code, 403)
 
-    # ── filtro «Sin ruta» y lista ──
     def test_filtro_sin_ruta_y_resumen(self):
         fuente, sin_ruta, con_pasos, con_principal, _otra = self._escenario_categoria()
         db.session.commit()
@@ -291,7 +285,6 @@ class RutaProductoTestCase(unittest.TestCase):
         rutas = [c for c in consultas if "producto_pasos" in c]
         self.assertLessEqual(len(rutas), 2)
 
-    # ── caché ──
     def test_guardar_ruta_invalida_cache(self):
         producto = self._producto("Lona cache")
         self.assertEqual(rutas_produccion.ruta_para(producto.id_producto, "")[0][1], self.sistema.id_proceso)

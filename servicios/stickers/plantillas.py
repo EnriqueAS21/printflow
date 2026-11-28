@@ -1,5 +1,3 @@
-"""Gestión de plantillas PDF para acomodar diseños sobre áreas imprimibles."""
-
 import json
 import re
 from datetime import datetime
@@ -70,7 +68,6 @@ def _detectar_id_rect(page, area):
 
 
 def posicion_en_hoja(meta, margen_impresora=5.0, libre_inferior=40.0):
-    """Calcula el desplazamiento de la página de plantilla sobre la hoja física."""
     try:
         ancho_fisico, alto_fisico = HOJAS_FISICAS[meta["hoja_fisica"]]
         mx0, my0, mx1, my1 = meta["marcas_bbox"]
@@ -210,7 +207,6 @@ def _completar_gris(carpeta, slug, datos):
 
 
 def listar_plantillas(carpeta) -> list[dict]:
-    """Lee y devuelve los metadatos JSON de las plantillas existentes."""
     carpeta = Path(carpeta)
     if not carpeta.exists():
         return []
@@ -238,7 +234,6 @@ def obtener_plantilla(carpeta, slug) -> dict:
 
 
 def actualizar_area(carpeta, slug, area) -> dict:
-    """Actualiza el área en milímetros validando límites y orden de coordenadas."""
     plantilla = obtener_plantilla(carpeta, slug)
     if not isinstance(area, (list, tuple)) or len(area) != 4:
         raise ValueError("El área debe tener cuatro coordenadas: x0, y0, x1, y1.")
@@ -260,7 +255,6 @@ def actualizar_area(carpeta, slug, area) -> dict:
 
 
 def borrar_plantilla(carpeta, slug) -> None:
-    """Elimina el PDF y los metadatos de una plantilla."""
     ruta_json = _ruta_json(carpeta, slug)
     plantilla = obtener_plantilla(carpeta, slug)
     ruta_json.unlink(missing_ok=True)

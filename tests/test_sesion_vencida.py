@@ -1,4 +1,4 @@
-"""Bloque 2: sesión vencida (401 JSON a código / 302 a navegación), denegar(), next seguro, caché y cookies."""
+"""Sesión vencida (401 JSON a código, 302 a navegación), denegar(), next seguro, caché y cookies."""
 import unittest
 from datetime import datetime
 from unittest.mock import patch
@@ -73,7 +73,6 @@ class SesionVencidaTestCase(unittest.TestCase):
             sesion["usuario_id"] = usuario_.id_usuario
         return cliente
 
-    # --------------------------------------------------------- 401 JSON a código
     def _assert_401_json(self, respuesta):
         self.assertEqual(respuesta.status_code, 401)
         self.assertTrue(respuesta.is_json)
@@ -108,7 +107,6 @@ class SesionVencidaTestCase(unittest.TestCase):
         baja = self._usuario("Baja", "baja@x.test", "Produccion", activo=False)
         self._assert_401_json(self._con_sesion(baja).get("/dashboard/cambios?desde=0", headers=AJAX))
 
-    # ------------------------------------------------------ 302 a navegación normal
     def test_navegacion_sin_sesion_redirige_al_login_con_next(self):
         cliente = self.app.test_client()
         respuesta = cliente.get("/dashboard", headers=NAVEGACION)
@@ -126,7 +124,6 @@ class SesionVencidaTestCase(unittest.TestCase):
         self.assertEqual(respuesta.status_code, 302)
         self.assertEqual(respuesta.headers["Location"], "/auth/login")
 
-    # ------------------------------------------------------------------ denegar()
     def test_denegar_responde_403_json_a_fetch_con_o_sin_cabecera(self):
         cliente = self._con_sesion(self.prod)
         for cabeceras in (AJAX, FETCH_SIN_CABECERAS, {"Accept": "application/json"}):
@@ -144,7 +141,6 @@ class SesionVencidaTestCase(unittest.TestCase):
         self.assertEqual(respuesta.status_code, 403)
         self.assertTrue(respuesta.is_json)
 
-    # --------------------------------------------------------------- next seguro
     def test_destino_seguro_rechaza_externos_y_barras_invertidas(self):
         malos = ["//evil.com", "/\\evil.com", "/\\/evil.com", "\\evil.com", "http://evil.com", "https://evil.com/x",
                  "evil.com", "javascript:alert(1)", "/ok\\malo", "/a\r\nSet-Cookie: x=1", "/\t/evil.com",
@@ -172,7 +168,6 @@ class SesionVencidaTestCase(unittest.TestCase):
                                  data={"correo": "admin@x.test", "password": "clave-123"})
         self.assertEqual(respuesta.headers["Location"], "/dashboard?x=1")
 
-    # ---------------------------------------------------- polls sin Set-Cookie (B2)
     def test_poll_con_sesion_no_manda_set_cookie(self):
         db.session.add(Bitacora(accion="PEDIDO_EDITADO", entidad="pedido", id_entidad=1))
         db.session.commit()
@@ -193,7 +188,6 @@ class SesionVencidaTestCase(unittest.TestCase):
             self.assertIn("usuario_id", sesion)
             self.assertNotIn("usuario_rol", sesion)
 
-    # ------------------------------------------------ caché de usuario en login/logout (M5)
     def test_login_descarta_la_cache_del_usuario(self):
         reactivable = self._usuario("Vuelve", "vuelve@x.test", "Administrador", activo=False)
         cliente = self._con_sesion(reactivable)
@@ -214,8 +208,7 @@ class SesionVencidaTestCase(unittest.TestCase):
         self._assert_401_json(cliente.get("/dashboard/cambios?desde=0", headers=AJAX))
 
 
-    # ----------------------------------------------- cliente: un solo envoltorio de fetch
-    # base.html trae UN envoltorio global y las páginas ya no navegan a respuesta.url.
+    # base.html trae un solo envoltorio global y las páginas no navegan a respuesta.url.
     def test_base_trae_el_envoltorio_antes_de_cualquier_otro_script(self):
         html = self._con_sesion(self.admin).get("/dashboard", headers=NAVEGACION).get_data(as_text=True)
         self.assertIn("window.fetch = function (entrada, opciones)", html)
