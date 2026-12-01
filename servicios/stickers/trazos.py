@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from .contorno import silueta
+import hashlib
+from math import pi
+
+from .contorno import Silueta, calcular_silueta, expandir
 from .geometria import Colocacion
 
 
@@ -12,7 +15,7 @@ Comando = tuple
 
 
 def trazo_forma(
-    col: Colocacion, expansion_mm: float = 0.0, radio_esquina_mm: float = 3.0
+    col: Colocacion, expansion_mm: float = 0.0, radio_esquina_mm: float = 0.0
 ) -> list[Comando]:
     """Devuelve el trazo de la forma, en sentido horario desde arriba-izquierda."""
     e = float(expansion_mm)
@@ -39,7 +42,8 @@ def trazo_forma(
             ("Z",),
         ]
 
-    if col.forma == "redondeado":
+    # Solo el rectángulo usa el radio; con radio 0 sus esquinas son rectas, también al expandir.
+    if col.forma == "rectangulo" and radio_esquina_mm > 0:
         r = max(0.0, min(float(radio_esquina_mm) + e, min(ancho, alto) / 2.0))
         k = r * K_BEZIER
         return [
@@ -65,19 +69,89 @@ def trazo_forma(
     ]
 
 
+def silueta_de(col, ajuste, info) -> Silueta:
+    """Silueta de una colocación (o de un sticker) en forma de silueta."""
+    if info is None:
+        raise ValueError(f"Falta el diseño {col.id_diseno!r}.")
+    return calcular_silueta(
+        info, col.ancho_mm, col.alto_mm, ajuste.ajuste_mm,
+        ajuste.umbral_alfa, ajuste.rellenar_huecos, ajuste.ancla,
+    )
+
+
 def obtener_trazo(col: Colocacion, ajuste, info, expansion_mm: float = 0.0) -> list[Comando]:
-    """Trazo de corte de la colocación; la silueta ignora la expansión."""
+    """Trazo de corte de la colocación, desplazado expansion_mm (negativo: hacia adentro).
+
+    La silueta puede tener varios contornos (y huecos): cada uno es un subtrazo M…Z.
+    Solo admite expansion_mm hacia afuera.
+    """
     if col.forma == "silueta":
-        if info is None:
-            raise ValueError(f"Falta el diseño {col.id_diseno!r}.")
-        puntos, _piezas = silueta(info, col.ancho_mm, col.alto_mm, ajuste.borde_mm)
+        contornos = silueta_de(col, ajuste, info).contornos
+        if expansion_mm > 0:
+            contornos = expandir(contornos, expansion_mm)
         x = float(col.x_mm)
         y = float(col.y_mm)
-        trazo: list[Comando] = [("M", x + puntos[0][0], y + puntos[0][1])]
-        trazo += [("L", x + px, y + py) for px, py in puntos[1:]]
-        trazo.append(("Z",))
+        trazo: list[Comando] = []
+        for contorno in contornos:
+            for anillo in (contorno.exterior, *contorno.huecos):
+                trazo.append(("M", x + anillo[0][0], y + anillo[0][1]))
+                trazo += [("L", x + px, y + py) for px, py in anillo[1:]]
+                trazo.append(("Z",))
         return trazo
     return trazo_forma(col, expansion_mm, ajuste.radio_esquina_mm)
+
+
+def usa_sangrado(ajuste) -> bool:
+    """Si el campo Sangrado tiene efecto: necesita color de fondo y ajuste no negativo."""
+    return bool(ajuste.color_fondo) and ajuste.sangrado_mm > 0 and ajuste.ajuste_mm >= 0
+
+
+def area_de_corte(col: Colocacion, ajuste, info) -> float:
+    """Superficie en mm² encerrada por la línea de corte (los huecos cuentan)."""
+    if col.forma == "silueta":
+        total = 0.0
+        for contorno in silueta_de(col, ajuste, info).contornos:
+            anillo = contorno.exterior
+            total += abs(sum(
+                x0 * y1 - x1 * y0
+                for (x0, y0), (x1, y1) in zip(anillo, (*anillo[1:], anillo[0]))
+            )) / 2.0
+        return total
+    ancho, alto = float(col.ancho_mm), float(col.alto_mm)
+    if col.forma == "circulo":
+        return pi / 4.0 * ancho * alto
+    radio = max(0.0, min(float(ajuste.radio_esquina_mm), ancho / 2.0, alto / 2.0))
+    return ancho * alto - (4.0 - pi) * radio * radio
+
+
+def trazo_fondo(col: Colocacion, ajuste, info) -> list[Comando]:
+    """Área del color de fondo: sale del corte como sangrado."""
+    ajuste_corte = ajuste.ajuste_mm
+    sale = -ajuste_corte if ajuste_corte < 0 else ajuste.sangrado_mm
+    return obtener_trazo(col, ajuste, info, sale)
+
+
+def trazo_recorte(col: Colocacion, ajuste, info) -> list[Comando]:
+    """Límite de la imagen impresa."""
+    if col.forma == "silueta":
+        # El dibujo se imprime completo; solo se descarta el ruido que quede fuera de él.
+        return trazo_forma(col, silueta_de(col, ajuste, info).sobresale)
+    # Con ajuste negativo la imagen sale del corte; con positivo queda dentro.
+    return trazo_forma(col, -ajuste.ajuste_mm, ajuste.radio_esquina_mm)
+
+
+def firma_corte(col, ajuste, info) -> str:
+    """Huella del corte de un sticker (a 0.01 mm), sin importar dónde quede en la hoja.
+
+    Distintos ajustes de corte dan huellas distintas aunque la línea coincida.
+    """
+    en_origen = Colocacion(col.id_diseno, 0.0, 0.0, col.ancho_mm, col.alto_mm, col.forma)
+    comandos = [
+        (comando[0], *(round(v, 2) + 0.0 for v in comando[1:]))
+        for comando in obtener_trazo(en_origen, ajuste, info)
+    ]
+    datos = (round(ajuste.ajuste_mm, 2) + 0.0, comandos)
+    return hashlib.sha1(repr(datos).encode()).hexdigest()
 
 
 def caja_trazo(trazo: list[Comando]) -> tuple[float, float, float, float]:

@@ -182,7 +182,7 @@ def pdf_corte_signmaster(
     ancho_mm, alto_mm = gx1 - gx0, gy1 - gy0
     salida = io.BytesIO()
     lienzo = canvas.Canvas(salida, pagesize=(ancho_mm * mm, alto_mm * mm), pageCompression=1)
-    lienzo.setTitle("Acomodo de stickers - corte SignMaster")
+    lienzo.setTitle("Acomodo de stickers - corte")
     lienzo.saveState()
     lienzo.setStrokeColorRGB(1, 0, 1)
     lienzo.setLineWidth(GROSOR_CORTE_PT)

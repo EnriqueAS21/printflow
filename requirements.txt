@@ -1,4 +1,4 @@
-Flask
+Flask>=3.1
 Flask-SQLAlchemy
 SQLAlchemy
 python-dotenv>=1.0,<2
@@ -10,6 +10,10 @@ reportlab>=4.4,<6
 pymupdf>=1.24,<2
 Pillow>=10,<14
 numpy>=1.26,<3
+shapely>=2.0,<3
+opencv-python-headless>=4.10,<6
+# libvips para imágenes grandes; si no se puede importar se usa Pillow (límite de 100 MP).
+pyvips[binary]>=3.0,<4
 qrcode>=7.4,<9
 waitress
 pywin32; sys_platform == "win32"

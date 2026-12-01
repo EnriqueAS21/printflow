@@ -45,8 +45,8 @@ def test_caja_circulo():
     assert caja_trazo(trazo_forma(col, 2)) == pytest.approx((8, 8, 62, 62))
 
 
-def test_redondeado_radio_grande_se_limita():
-    col = Colocacion("a", 0, 0, 20, 10, "redondeado")
+def test_radio_grande_se_limita():
+    col = Colocacion("a", 0, 0, 20, 10, "rectangulo")
     trazo = trazo_forma(col, 0, radio_esquina_mm=50)
     assert trazo[0] == ("M", 5.0, 0.0)
     assert caja_trazo(trazo) == pytest.approx((0, 0, 20, 10))
@@ -56,7 +56,7 @@ def test_dos_pliegos_carta(tmp_path):
     disenos = {"a": _diseno(tmp_path)}
     pliegos = [
         Pliego(1, [Colocacion("a", 30, 30, 50, 50, "circulo")]),
-        Pliego(2, [Colocacion("a", 30, 30, 50, 50, "redondeado")]),
+        Pliego(2, [Colocacion("a", 30, 30, 50, 50, "rectangulo")]),
     ]
     pdf = generar_pdf_impresion(
         Hoja.carta(), Marcas(), _resultado(pliegos), disenos, {}, comprimir=False

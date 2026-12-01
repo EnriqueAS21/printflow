@@ -86,7 +86,7 @@ def test_hoja_personalizada_admite_dos_diseno_de_tamanos_distintos():
         Marcas(activas=False),
         [
             Sticker("grande", 120, 50, 4, "rectangulo"),
-            Sticker("pequeno", 80, 80, 3, "redondeado"),
+            Sticker("pequeno", 80, 80, 3, "rectangulo"),
         ],
         separacion_mm=5,
     )
@@ -114,7 +114,7 @@ def test_sticker_mayor_que_area_util_se_omite_con_aviso():
     assert resultado.total == 0
     assert resultado.pliegos == []
     assert len(resultado.avisos) == 1
-    assert "120 × 80 mm" in resultado.avisos[0]
+    assert "12.0 × 8.0 cm" in resultado.avisos[0]
     assert "no cabe" in resultado.avisos[0]
 
 

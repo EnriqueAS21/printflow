@@ -25,7 +25,7 @@ def _capa(raiz, nombre):
 def _datos():
     hoja = Hoja.carta()
     marcas = Marcas()
-    stickers = [Sticker("a", 50, 40, 6, "redondeado")]
+    stickers = [Sticker("a", 50, 40, 6, "rectangulo")]
     resultado = acomodar(hoja, marcas, stickers)
     ajustes = {"a": Ajuste(radio_esquina_mm=4.0)}
     return hoja, marcas, resultado, ajustes

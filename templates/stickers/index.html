@@ -4,353 +4,484 @@
 
 {% block styles %}
 <style>
+    /* Pantalla compacta: controles de 32 px, texto de 13 px y tarjetas con poco relleno. */
+    /* Aire bajo el menú superior para que su sombra no toque el contenido. En el modo con
+       barra inferior esta pantalla no tiene menú arriba. */
+    :root { --st-bajo-menu: 32px; }
+    html[data-modo="pestanas"] { --st-bajo-menu: .5rem; }
+    main.py-4 { padding-top: var(--st-bajo-menu) !important; padding-bottom: .5rem !important; }
+    #stickers-app, .st-modal { font-size: .8125rem; }
+    /* Esta pantalla usa todo el ancho de la ventana. */
+    #stickers-app { padding: 0 20px; }
+    @media (max-width: 575.98px) { #stickers-app { padding: 0 16px; } }
     #stickers-app .st-card, .st-modal .modal-content {
-        background: #fff; border: 0; border-radius: 20px;
+        background: #fff; border: 0; border-radius: 14px;
         box-shadow: 0 4px 15px rgba(0, 0, 0, .04);
     }
-    #stickers-app .st-card { padding: 1.25rem; }
+    #stickers-app .st-card { padding: .625rem; }
     #stickers-app .form-control, #stickers-app .form-select,
     .st-modal .form-control, .st-modal .form-select {
+        height: 32px; min-height: 32px; font-size: .8125rem; line-height: 1.2; padding-top: .2rem; padding-bottom: .2rem;
         border-radius: 50px; background-color: #f2f2f2; border: 1px solid transparent;
     }
+    #stickers-app .form-control, .st-modal .form-control { padding-left: .6rem; padding-right: .4rem; }
+    .st-modal input[type="file"].form-control { padding: 0 .6rem 0 0; line-height: 30px; }
+    .st-modal input[type="file"].form-control::file-selector-button { height: 30px; margin: 0 .5rem 0 0; padding: 0 .6rem; }
     #stickers-app .form-control:focus, #stickers-app .form-select:focus,
     .st-modal .form-control:focus, .st-modal .form-select:focus {
         border-color: var(--pf-nav); box-shadow: 0 0 0 .2rem rgba(29, 99, 237, .12); background-color: #fff;
     }
     #stickers-app .form-control:disabled, #stickers-app .form-select:disabled { opacity: .45; }
-    #stickers-app .form-control-color { width: 44px; padding: .2rem; }
-    .st-label { font-size: .78rem; font-weight: 600; color: #6c757d; margin-bottom: .25rem; }
+    #stickers-app .form-control-color { width: 36px; padding: .2rem; }
+    #stickers-app .form-check, #stickers-app .form-switch { min-height: 0; }
+    .st-label { font-size: .75rem; font-weight: 600; color: #6c757d; margin-bottom: .15rem; }
     .min-w-0 { min-width: 0; }
+    .st-modal .modal-header { padding: .6rem .9rem; }
+    .st-modal .modal-body { padding: .5rem .9rem; }
+    .st-modal .modal-footer { padding: .4rem .75rem; }
+    .st-modal .modal-title { font-size: .95rem; }
 
-    .btn-pf { background: var(--pf-nav); color: #fff; border-radius: 50px; border: 0; padding: .5rem 1.1rem; font-weight: 500; }
+    .btn-pf, .btn-suave {
+        display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 .8rem;
+        border: 0; border-radius: 50px; font-size: .8125rem; font-weight: 500; white-space: nowrap;
+    }
+    .btn-pf { background: var(--pf-nav); color: #fff; }
     .btn-pf:hover, .btn-pf:focus { background: #1554d0; color: #fff; }
     .btn-pf:disabled { background: var(--pf-nav); color: #fff; opacity: .45; }
-    .btn-suave { background: #f2f2f2; color: #333; border-radius: 50px; border: 0; padding: .5rem 1.1rem; font-weight: 500; }
+    .btn-suave { background: #f2f2f2; color: #333; }
     .btn-suave:hover, .btn-suave:focus { background: #e6e6e6; color: #111; }
     .btn-suave:disabled { opacity: .45; }
     .btn-icono {
-        width: 34px; height: 34px; border-radius: 50%; border: 0; background: #f2f2f2; color: #444;
+        width: 32px; height: 32px; border-radius: 50%; border: 0; background: #f2f2f2; color: #444;
         display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: 0 0 auto;
     }
     .btn-icono:hover { background: #e6e6e6; }
     .btn-icono.activo { background: var(--pf-nav); color: #fff; }
     .btn-icono:disabled { opacity: .4; }
 
-    .paso-titulo { display: flex; align-items: center; gap: .65rem; font-weight: 600; font-size: 1.05rem; margin-bottom: 1rem; }
+    .st-columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .st-columnas > * { min-width: 0; }
+    @media (min-width: 992px) { .st-columnas { grid-template-columns: 360px minmax(0, 1fr); } }
+    @media (min-width: 1280px) { .st-columnas { grid-template-columns: 400px minmax(0, 1fr); } }
+    .col-izquierda { display: flex; flex-direction: column; gap: .5rem; }
+
+    .trabajo-linea { display: flex; align-items: center; gap: .5rem; }
+    .trabajo-actual { flex: 1 1 auto; min-width: 0; }
+    .trabajo-actual .nombre { font-weight: 700; font-size: .95rem; }
+    .punto-cambios { width: 8px; height: 8px; border-radius: 50%; background: #f0ad4e; flex: 0 0 8px; }
+    .trabajo-linea .dropdown-menu, .grupo-imprimir .dropdown-menu, .pie-corte .dropdown-menu { font-size: .8125rem; }
+    .dropdown-item.sin-permiso, .dropdown-item.sin-permiso:active { color: #adb5bd; background: transparent; cursor: not-allowed; }
+
+    .paso-titulo { display: flex; align-items: center; gap: .45rem; font-weight: 600; font-size: .9375rem; }
     .paso-num {
-        width: 30px; height: 30px; border-radius: 50%; background: var(--pf-nav); color: #fff;
-        display: inline-flex; align-items: center; justify-content: center; font-size: .9rem; font-weight: 700;
+        width: 20px; height: 20px; flex: 0 0 20px; border-radius: 50%; background: var(--pf-nav); color: #fff;
+        display: inline-flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700;
     }
+    .paso-plegable { width: 100%; border: 0; background: none; padding: 0; text-align: left; color: inherit; }
+    .paso-plegable:disabled { color: inherit; cursor: default; }
+    .paso-plegable .titulo-texto { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+    .resumen-hoja { font-weight: 400; font-size: .78rem; color: #6c757d; }
+    .paso-plegable > i { color: #6c757d; font-size: .85rem; }
+    .paso-cabeza { display: flex; align-items: center; gap: .4rem; }
+    .paso-cabeza .paso-titulo { flex: 1 1 auto; }
 
-    .tipo-opcion {
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
-        height: 100%; padding: 1rem .5rem; border: 2px solid #eee; border-radius: 16px; cursor: pointer;
-        text-align: center; font-weight: 500; color: #444; transition: border-color .15s, background .15s;
+    #cuerpo-hoja { display: flex; flex-direction: column; gap: .45rem; margin-top: .5rem; }
+    .linea { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; }
+    .campo { display: flex; align-items: center; gap: .25rem; margin: 0; white-space: nowrap; }
+    .campo .st-label, .campo-linea .st-label { margin: 0; }
+    .con-unidad { position: relative; display: inline-block; }
+    #stickers-app .con-unidad .form-control { width: 60px; padding-right: 20px; -moz-appearance: textfield; }
+    .con-unidad .form-control::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .con-unidad > span { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: .68rem; color: #8a8f98; pointer-events: none; }
+    #hoja-personalizada .con-unidad .form-control { width: 76px; }
+    #grupo-separacion { display: contents; }
+    .campo .form-switch { display: flex; padding: 0; margin: 0; }
+    #stickers-app .campo .form-switch .form-check-input { margin: 0; }
+
+    .lista-plantillas-paso { display: flex; flex-direction: column; gap: .25rem; margin-top: .25rem; }
+    .fila-plantilla {
+        display: flex; align-items: center; gap: .45rem; width: 100%; min-width: 0; height: 34px; padding: 0 .5rem;
+        border: 1px solid #eee; border-radius: 10px; background: #fff; color: #444; text-align: left;
     }
-    .tipo-opcion i { font-size: 1.7rem; }
-    .btn-check:checked + .tipo-opcion { border-color: var(--pf-nav); color: var(--pf-nav); background: #f3f7ff; }
+    .fila-plantilla:not(.no-disponible):hover { border-color: #d6dbe3; }
+    .fila-plantilla.activo, .fila-plantilla.activo:hover { border-color: var(--pf-nav); background: #f3f7ff; color: var(--pf-nav); }
+    .fila-plantilla.no-disponible { background: #fafafa; color: #8a8f98; cursor: default; }
+    .fila-plantilla svg { width: 22px; height: 26px; flex: 0 0 22px; }
+    .fila-plantilla.no-disponible svg { opacity: .4; }
+    .fila-plantilla .hoja { fill: #fff; stroke: #9e9e9e; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .fila-plantilla .area { fill: #dbe7ff; stroke: var(--pf-nav); stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .fila-plantilla .marcas { fill: none; stroke: #000; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .fila-plantilla .titulo { font-weight: 600; white-space: nowrap; }
+    .fila-plantilla .nombre-plantilla { flex: 1 1 auto; min-width: 0; font-size: .72rem; color: #8a8f98; }
+    .fila-plantilla > i { color: #8a6200; }
+    /* En las personalizadas el nombre se recorta y la medida se lee completa. */
+    .fila-plantilla.personalizada .titulo { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .fila-plantilla.personalizada .nombre-plantilla { flex: 1 0 auto; }
+    .nota-paso { font-size: .75rem; color: #8a8f98; }
+    .aviso-paso { background: #fff4d6; color: #8a6200; border-radius: 8px; font-size: .75rem; padding: .3rem .55rem; margin-top: .35rem; }
+    .info-plantilla { display: flex; flex-wrap: wrap; column-gap: .75rem; font-size: .74rem; color: #6c757d; margin-top: .35rem; }
+    .info-plantilla > span { white-space: nowrap; }
+    .info-plantilla b { font-weight: 600; color: #333; }
 
-    .segmentado { display: flex; background: #f2f2f2; border-radius: 50px; padding: 3px; gap: 2px; }
-    .segmentado label {
-        flex: 1 1 0; text-align: center; border-radius: 50px; padding: .4rem .5rem; cursor: pointer;
-        font-size: .9rem; font-weight: 500; color: #555; white-space: nowrap;
+    .segmentado { display: flex; background: #f2f2f2; border-radius: 50px; padding: 2px; gap: 2px; }
+    .segmentado label, .segmentado button {
+        flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; height: 28px;
+        margin: 0; border: 0; background: transparent; border-radius: 50px; padding: 0 .5rem; cursor: pointer;
+        font-size: .8125rem; font-weight: 500; color: #555; white-space: nowrap;
     }
-    .segmentado .btn-check:checked + label { background: var(--pf-nav); color: #fff; }
-    .segmentado button { flex: 1 1 0; border: 0; background: transparent; border-radius: 50px; padding: .35rem .5rem; color: #555; }
-    .segmentado button.activo { background: var(--pf-nav); color: #fff; }
+    .segmentado .btn-check:checked + label, .segmentado button.activo { background: var(--pf-nav); color: #fff; }
+    .segmentado .btn-check:focus-visible + label { outline: 2px solid var(--pf-nav); outline-offset: 1px; }
+    .linea-tamano { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; }
+    .linea-tamano > .tamanos-hoja { flex: 1 1 auto; min-width: 0; }
+    /* Con ancho fijo: Safari encogía el grupo y el segundo botón quedaba fuera. */
+    #orientacion { flex: 0 0 auto; }
+    #orientacion button { flex: 0 0 34px; width: 34px; padding: 0; }
+    .girado { display: inline-block; transform: rotate(90deg); }
 
-    .chip { display: inline-flex; flex-direction: column; background: #f2f2f2; border-radius: 14px; padding: .4rem .75rem; min-width: 0; }
-    .chip small { color: #6c757d; font-size: .72rem; }
-    .chip span { font-weight: 600; font-size: .88rem; white-space: nowrap; }
-
-    .enlace-collapse { color: var(--pf-nav); text-decoration: none; font-weight: 500; font-size: .92rem; }
-    .enlace-collapse .bi-chevron-down { transition: transform .2s; display: inline-block; }
-    .enlace-collapse[aria-expanded="true"] .bi-chevron-down { transform: rotate(180deg); }
-
-    .diseno-fila { border: 1px solid #f0f0f0; border-radius: 16px; padding: .6rem; margin-top: .6rem; }
-    .diseno-fila .mini { width: 48px; height: 48px; object-fit: contain; border-radius: 10px; background: #f6f7f9; flex: 0 0 48px; }
-    .diseno-fila .nombre { font-weight: 600; font-size: .9rem; }
-    .diseno-fila .form-control, .diseno-fila .form-select { padding: .25rem .6rem; font-size: .85rem; }
-    .inp-cant { width: 70px !important; flex: 0 0 70px; }
+    .diseno-fila { border: 1px solid #f0f0f0; border-radius: 12px; padding: .35rem .45rem; margin-top: .4rem; }
+    .diseno-fila .mini { width: 34px; height: 34px; object-fit: contain; border-radius: 8px; background: #f6f7f9; flex: 0 0 34px; }
+    .diseno-fila .nombre { font-weight: 600; }
+    #stickers-app .diseno-fila .form-control { padding-left: .5rem; padding-right: .25rem; }
     .inp-mm { width: 66px !important; flex: 0 0 66px; }
-    .sel-forma { width: auto !important; flex: 0 0 auto; padding-right: 1.8rem !important; }
-    .ajustes-diseno { padding-top: .6rem; }
-    .lista-vacia { color: #8a8f98; font-size: .9rem; text-align: center; padding: 1.25rem .5rem; border: 2px dashed #eee; border-radius: 16px; margin-top: .75rem; }
+    .btn-chico { width: 28px; height: 28px; }
+    .fila-medidas { display: grid; grid-template-columns: 68px minmax(0, 1fr) 28px minmax(0, 1fr); gap: .35rem; align-items: end; margin-top: .3rem; }
+    .fila-medidas label { margin: 0; min-width: 0; }
+    .fila-medidas > .btn-icono { margin-bottom: 2px; }
+    .tamanos-rapidos { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .3rem; font-size: .74rem; }
+    .diseno-fila .segmentado { margin-top: .35rem; }
+    .diseno-fila .segmentado button { font-size: .76rem; }
+    .diseno-fila .segmentado.modos { margin-top: 0; }
+    .segmentado button.no-disponible { opacity: .4; cursor: not-allowed; }
+    .fila-ajuste { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem; margin-top: .35rem; }
+    .mas-ajustes { border-top: 1px solid #f0f0f0; margin-top: .4rem; padding-top: .4rem; }
+    .campos-extra { display: flex; flex-direction: column; gap: .3rem; margin-top: .35rem; }
+    .campo-linea { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 28px; margin: 0; }
+    .inp-extra { width: 90px !important; flex: 0 0 90px; }
+    .ayuda-i { color: #8a8f98; cursor: help; margin-left: .1rem; }
+    .menu-presets { width: 280px; max-width: 80vw; font-size: .8125rem; }
+    .menu-presets [data-accion="preset-guardar"] { white-space: normal; }
+    .fila-preset { display: flex; align-items: center; }
+    .fila-preset .dropdown-item { min-width: 0; }
+    .borrar-preset { margin-right: .5rem; background: transparent; }
+    .acciones-diseno { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+    .acciones-diseno > :not(.d-none) { margin-top: .3rem; }
+    .btn-mini {
+        display: inline-flex; align-items: center; justify-content: center; min-height: 26px; padding: 0 .65rem;
+        background: #f2f2f2; color: #333; border: 0; border-radius: 50px; font-size: .75rem; font-weight: 500;
+    }
+    .btn-mini:hover, .btn-mini:focus { background: #e6e6e6; color: #111; }
+    .btn-mini:disabled { opacity: .45; }
+    .etiqueta-temporal { background: #e8f0ff; color: #1554d0; border-radius: 50px; padding: .15rem .55rem; font-size: .7rem; font-weight: 600; }
+    .grupo-figuras { background: #f3f7ff; border-radius: 12px; padding: .4rem .55rem; margin-top: .5rem; font-size: .78rem; }
+    .grupo-figuras .titulo { font-weight: 600; }
+    #stickers-app .grupo-figuras .form-control { background: #fff; }
+    .grupo-figuras .btn-mini { background: #fff; }
+    .inp-ajuste { width: 84px !important; flex: 0 0 84px; }
+    .ayuda-ajuste { color: #8a8f98; font-size: .72rem; }
+    /* Capa que cubre la pantalla solo mientras se arrastra un archivo. */
+    .capa-soltar {
+        position: fixed; inset: 0; z-index: 1045; display: none; align-items: center; justify-content: center;
+        padding: 1.5rem; pointer-events: none; text-align: center; background: rgba(243, 247, 255, .92);
+        outline: 3px dashed var(--pf-nav); outline-offset: -12px; color: var(--pf-nav); font-size: 1.05rem; font-weight: 600;
+    }
+    #stickers-app.arrastrando-archivos .capa-soltar { display: flex; }
+    .mini-falta { display: flex; align-items: center; justify-content: center; color: #b58105; font-size: 1.1rem; }
+    .aviso-faltante { background: #fff4d6; color: #8a6200; border-radius: 8px; font-size: .74rem; padding: .35rem .55rem; margin-top: .3rem; }
+    .aviso-faltante .btn-mini { background: #fff; }
+    .pista-soltar { margin-top: .2rem; }
+    .pista-soltar .al-soltar, #stickers-app.arrastrando-archivos .pista-soltar .en-reposo { display: none; }
+    #stickers-app.arrastrando-archivos .pista-soltar .al-soltar { display: inline; font-weight: 700; }
+    /* La tarjeta que espera imagen queda por encima de la capa. */
+    #stickers-app.arrastrando-archivos .diseno-fila.faltante { position: relative; z-index: 1046; background: #fff; outline: 2px dashed #f0ad4e; }
+    #stickers-app.arrastrando-archivos .diseno-fila.faltante.encima { background: #deeaff; outline-color: var(--pf-nav); }
+    .aviso-bloqueo { background: #fdecea; color: #a12622; border-radius: 10px; font-size: .78rem; font-weight: 500; padding: .35rem .65rem; margin-top: .4rem; }
+    .info-dibujo { color: #8a8f98; font-size: .72rem; margin-top: .15rem; }
+    .avisos-diseno { background: #fff4d6; color: #8a6200; border-radius: 8px; font-size: .74rem; padding: .25rem .55rem; margin: .3rem 0 0; }
+    .lista-vacia { color: #8a8f98; font-size: .78rem; margin-top: .4rem; }
 
-    .col-derecha { position: sticky; top: 96px; align-self: flex-start; }
-    .vista-barra { height: 44px; display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; }
-    .vista-etiqueta { font-weight: 600; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vista { display: flex; flex-direction: column; }
+    /* En dos columnas la vista previa ocupa el alto de la ventana y la barra queda a la vista. */
+    @media (min-width: 992px) {
+        .col-derecha { position: sticky; top: calc(var(--pf-nav-superior-alto) + var(--st-bajo-menu)); align-self: start; }
+        .vista { height: calc(100dvh - var(--pf-nav-superior-alto) - var(--st-bajo-menu) - 8px); min-height: 440px; }
+        .preview-box { flex: 1 1 0; min-height: 0; }
+    }
+    @media (max-width: 991.98px) { .preview-box { height: 60vh; min-height: 300px; } }
+    /* Los avisos emergentes salen por encima de la barra inferior, sin tapar sus botones. */
+    @media (min-width: 992px) { #st-toasts { bottom: 56px !important; } }
+    .vista-barra { display: flex; align-items: center; gap: .4rem; margin-bottom: .4rem; }
+    .vista-etiqueta { font-weight: 600; font-size: .875rem; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .btn-avisos {
-        border: 0; border-radius: 50px; padding: .3rem .8rem; font-size: .82rem; font-weight: 600;
-        background: #fff4d6; color: #8a6200; white-space: nowrap;
+        display: inline-flex; align-items: center; gap: .3rem; flex: 0 0 auto; height: 32px; min-width: 32px;
+        justify-content: center; border: 0; border-radius: 50px; padding: 0 .55rem; font-size: .78rem; font-weight: 700;
+        background: #fff4d6; color: #8a6200;
     }
     .btn-avisos.sin-avisos { background: #f2f2f2; color: #8a8f98; opacity: .7; }
-    .popover-avisos { max-width: 380px; font-size: .85rem; }
+    .popover-avisos { max-width: 380px; font-size: .8125rem; }
 
-    .preview-box {
-        height: calc(100vh - 300px); min-height: 420px; display: flex; align-items: center; justify-content: center;
-        position: relative; background: #f6f7f9; border-radius: 16px; overflow: hidden;
-    }
-    .preview-svg { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 1rem; transition: opacity .15s; }
+    .preview-box { position: relative; background: #f6f7f9; border-radius: 12px; overflow: hidden; }
+    .preview-svg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: .75rem .75rem 1.9rem; transition: opacity .15s; }
     .preview-svg svg { max-width: 100%; max-height: 100%; width: 100%; height: 100%; }
     .preview-box.cargando .preview-svg { opacity: .45; }
+    .preview-box.a-lo-ancho .preview-svg { display: block; overflow: hidden auto; }
+    .preview-box.a-lo-ancho .preview-svg svg { display: block; height: auto; max-height: none; }
+    .btn-mini.btn-ajustar { position: absolute; top: .5rem; right: .5rem; z-index: 3; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .18); }
     .preview-spinner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .15s; }
     .preview-box.cargando .preview-spinner { opacity: 1; }
     .preview-vacio { color: #8a8f98; text-align: center; }
-    .preview-vacio i { font-size: 2.6rem; display: block; margin-bottom: .5rem; }
+    .preview-vacio i { font-size: 1.8rem; display: block; margin-bottom: .35rem; }
 
-    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin-top: .75rem; }
-    .kpi { height: 64px; background: #f6f7f9; border-radius: 14px; padding: .45rem .75rem; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-    .kpi small { color: #6c757d; font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .kpi .valor { font-weight: 700; font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .kpi .btn-aplicar { border: 0; background: none; color: var(--pf-nav); font-size: .78rem; font-weight: 600; padding: 0 0 0 .4rem; }
-    .kpi .btn-aplicar:disabled { opacity: .35; color: #6c757d; }
+    .preview-svg .pegatina { cursor: pointer; }
+    .preview-svg .pegatina:hover { fill: rgba(29, 99, 237, .14); }
+    .preview-svg .pegatina.resaltada { fill: rgba(29, 99, 237, .28); stroke: var(--pf-nav); stroke-width: 3; vector-effect: non-scaling-stroke; }
+    .tooltip-pegatina {
+        position: absolute; z-index: 4; pointer-events: none; max-width: 240px; background: #212529; color: #fff;
+        border-radius: 8px; font-size: .76rem; line-height: 1.3; padding: .3rem .55rem;
+    }
+    .diseno-fila { transition: box-shadow .2s, border-color .2s; }
+    .diseno-fila.destacada { border-color: var(--pf-nav); box-shadow: 0 0 0 3px rgba(29, 99, 237, .35); }
+    .leyenda {
+        position: absolute; left: .5rem; bottom: .4rem; display: flex; gap: .75rem; pointer-events: none;
+        background: rgba(255, 255, 255, .88); border-radius: 6px; padding: .1rem .5rem; font-size: .72rem; color: #6c757d;
+    }
+    .leyenda i { display: inline-block; vertical-align: middle; margin-right: .3rem; }
+    .muestra-corte { width: 16px; border-top: 2px solid #f0f; }
+    .muestra-sangrado { width: 12px; height: 12px; border: 1px solid #ddd; background: repeating-linear-gradient(45deg, rgba(0, 0, 0, .45) 0 2px, rgba(0, 0, 0, .16) 2px 4px); }
+    .aviso-enlace { border: 0; background: none; padding: 0; text-align: left; color: inherit; }
+    .aviso-enlace:hover, .aviso-enlace:focus-visible { color: var(--pf-nav); text-decoration: underline; }
+    .sugerencia { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; background: #f3f7ff; color: #1554d0; border-radius: 10px; font-size: .78rem; font-weight: 500; padding: .3rem .65rem; margin-top: .4rem; }
+    .sugerencia .btn-mini { background: var(--pf-nav); color: #fff; }
 
-    .pie { display: grid; height: 52px; margin-top: .75rem; }
-    .pie > .pie-set { grid-area: 1 / 1; display: flex; align-items: center; justify-content: flex-end; gap: .5rem; transition: opacity .15s; }
-    .pie > .pie-set.inactivo { visibility: hidden; opacity: 0; pointer-events: none; }
-    .pie-corte { display: flex; gap: .5rem; }
-    .pie-corte .btn-pf, .pie-corte .btn-suave { white-space: nowrap; }
-    .btn-ayuda { background: none; border: 0; color: #8a8f98; font-size: 1.15rem; padding: 0 .25rem; line-height: 1; }
+    .pie { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; margin-top: .45rem; }
+    .resumen { flex: 1 1 auto; display: flex; flex-wrap: wrap; font-size: .78rem; color: #6c757d; }
+    .resumen > span { white-space: nowrap; }
+    .resumen > span:not(:last-child)::after { content: '·'; margin: 0 .35rem; color: #adb5bd; }
+    .resumen b { font-weight: 700; color: #212529; }
+    .acciones-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .4rem; margin-left: auto; }
+    .num-paso { font-size: .95rem; line-height: 1; margin-right: .3rem; }
+    .grupo-imprimir > .btn-pf:first-child { border-radius: 50px 0 0 50px; }
+    .grupo-imprimir > .dropdown-toggle { border-radius: 0 50px 50px 0; padding: 0 .6rem; border-left: 1px solid rgba(255, 255, 255, .4); }
+    .btn-ayuda { background: none; border: 0; color: #8a8f98; font-size: 1.05rem; padding: 0 .15rem; line-height: 1; }
     .btn-ayuda:hover, .btn-ayuda:focus { color: #333; }
+    @media (min-width: 992px) and (max-width: 1199.98px) {
+        .pie .btn-pf > i, .pie .btn-suave > i { display: none; }
+        .pie .btn-pf, .pie .btn-suave { padding-left: .65rem; padding-right: .65rem; }
+    }
+    @media (max-width: 479.98px) {
+        #btn-guardar-trabajo { width: 32px; padding: 0; }
+        #btn-guardar-trabajo > i { margin: 0 !important; }
+        .texto-guardar { display: none; }
+        .pie .btn-pf { padding-left: .65rem; padding-right: .65rem; }
+    }
 
     .zona-subida {
-        border: 2px dashed #d6dbe3; border-radius: 16px; padding: 1.1rem; text-align: center; color: #6c757d;
+        border: 2px dashed #d6dbe3; border-radius: 12px; padding: .6rem; text-align: center; color: #6c757d;
         cursor: pointer; transition: border-color .15s, background .15s;
     }
     .zona-subida.arrastrando, .zona-subida:hover { border-color: var(--pf-nav); background: #f3f7ff; color: var(--pf-nav); }
-    .subida-item { font-size: .82rem; margin-top: .45rem; }
-    .subida-item .progress { height: 6px; border-radius: 50px; }
+    .subida-item { font-size: .76rem; margin-top: .35rem; }
+    .subida-item .progress { height: 5px; border-radius: 50px; }
     .subida-item .progress-bar { background: var(--pf-nav); }
 
-    .bib-grid { display: grid; grid-template-columns: repeat(auto-fill, 140px); gap: .75rem; justify-content: start; }
+    .bib-grid { display: grid; grid-template-columns: repeat(auto-fill, 140px); gap: .6rem; justify-content: start; }
     .bib-card {
-        width: 140px; position: relative; border: 2px solid #f0f0f0; border-radius: 16px; padding: .5rem;
+        width: 140px; position: relative; border: 2px solid #f0f0f0; border-radius: 12px; padding: .35rem;
         cursor: pointer; background: #fff; transition: border-color .15s;
     }
     .bib-card:hover { border-color: #d6dbe3; }
     .bib-card.sel { border-color: var(--pf-nav); background: #f3f7ff; }
     .bib-card.en-trabajo { cursor: default; opacity: .6; }
-    .bib-mini { height: 100px; display: flex; align-items: center; justify-content: center; background: #f6f7f9; border-radius: 10px; overflow: hidden; }
+    .bib-mini { height: 100px; display: flex; align-items: center; justify-content: center; background: #f6f7f9; border-radius: 8px; overflow: hidden; }
     .bib-mini img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .bib-nombre { font-weight: 600; font-size: .82rem; margin-top: .4rem; }
+    .bib-nombre { font-weight: 600; font-size: .76rem; margin-top: .3rem; }
     .bib-check {
-        position: absolute; top: .4rem; left: .4rem; width: 24px; height: 24px; border-radius: 50%;
+        position: absolute; top: .4rem; left: .4rem; width: 22px; height: 22px; border-radius: 50%;
         background: var(--pf-nav); color: #fff; display: flex; align-items: center; justify-content: center;
         opacity: 0; transition: opacity .15s;
     }
     .bib-card.sel .bib-check { opacity: 1; }
     .bib-acciones { position: absolute; top: .4rem; right: .4rem; display: flex; gap: .25rem; }
-    .bib-acciones button { width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .92); color: #444; padding: 0; font-size: .8rem; box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }
+    .bib-acciones button { width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .92); color: #444; padding: 0; font-size: .76rem; box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }
     .bib-acciones button:hover { color: var(--pf-nav); }
     .bib-acciones button.borrar:hover { color: #dc3545; }
 
-    .pl-item { border: 1px solid #f0f0f0; border-radius: 16px; padding: .75rem; margin-bottom: .6rem; }
+    .pl-item { border: 1px solid #f0f0f0; border-radius: 12px; padding: .45rem .6rem; margin-bottom: .4rem; }
+    .st-modal .pl-item .inp-template-id { width: 110px; }
+
+    .trabajo-item { display: flex; align-items: center; gap: .4rem; border: 1px solid #f0f0f0; border-radius: 12px; padding: .25rem .45rem .25rem .25rem; margin-bottom: .35rem; }
+    .trabajo-item:hover { border-color: #d6dbe3; }
+    .trabajo-abrir { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: .6rem; border: 0; background: none; padding: 0; text-align: left; color: inherit; }
+    .trabajo-mini { width: 56px; height: 56px; flex: 0 0 56px; display: flex; align-items: center; justify-content: center; background: #f6f7f9; border-radius: 8px; color: #8a8f98; font-size: 1.2rem; }
+    .trabajo-mini img { max-width: 50px; max-height: 50px; }
+    /* En el teléfono la letra de 16 px evita que se amplíe la pantalla al tocar un campo. */
+    @media (max-width: 575.98px) {
+        #stickers-app .form-control, #stickers-app .form-select,
+        .st-modal .form-control, .st-modal .form-select { font-size: 16px; }
+        #stickers-app .con-unidad .form-control { width: 68px; }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div id="stickers-app" class="container-xxl py-4" data-api="{{ url_for('stickers.index') }}api/">
-    <div class="row g-4">
-        <div class="col-lg-5 col-xl-4">
-            <div class="st-card mb-4">
-                <div class="paso-titulo"><span class="paso-num">1</span>Tipo de trabajo</div>
-                <div class="row g-2">
-                    <div class="col-6">
-                        <input type="radio" class="btn-check" name="tipo" id="tipo-con-corte" value="con_corte" autocomplete="off">
-                        <label class="tipo-opcion" for="tipo-con-corte"><i class="bi bi-scissors"></i>Con corte (plotter)</label>
+<div id="stickers-app" data-api="{{ url_for('stickers.index') }}api/" data-max-bytes="{{ max_bytes }}">
+    <div class="st-columnas">
+        <div class="col-izquierda">
+            <div class="st-card trabajo-linea">
+                <div class="trabajo-actual">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="nombre text-truncate" id="trabajo-nombre">Trabajo sin guardar</div>
+                        <span class="punto-cambios d-none" id="punto-cambios" role="img" aria-label="Cambios sin guardar" title="Cambios sin guardar"></span>
                     </div>
-                    <div class="col-6">
-                        <input type="radio" class="btn-check" name="tipo" id="tipo-sin-corte" value="sin_corte" autocomplete="off">
-                        <label class="tipo-opcion" for="tipo-sin-corte"><i class="bi bi-printer"></i>Solo impresión</label>
-                    </div>
+                    <div class="small text-muted text-truncate d-none" id="trabajo-cliente"></div>
+                </div>
+                <div class="dropdown">
+                    <button type="button" class="btn-suave dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Trabajo</button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><button type="button" class="dropdown-item" id="btn-nuevo-trabajo"><i class="bi bi-file-earmark-plus me-2"></i>Nuevo trabajo</button></li>
+                        <li><button type="button" class="dropdown-item" id="btn-abrir-trabajo"><i class="bi bi-folder2-open me-2"></i>Abrir trabajo</button></li>
+                        <li><button type="button" class="dropdown-item" id="btn-guardar-como" disabled><i class="bi bi-files me-2"></i>Guardar como nuevo</button></li>
+                        <li class="d-none" id="item-renombrar"><button type="button" class="dropdown-item" id="btn-renombrar" data-bs-placement="bottom"><i class="bi bi-pencil me-2"></i>Renombrar</button></li>
+                    </ul>
                 </div>
             </div>
 
-            <div class="st-card mb-4">
-                <div class="paso-titulo"><span class="paso-num">2</span>Hoja</div>
-
-                <div id="grupo-plantilla" class="mb-3">
-                    <div class="st-label">Plantilla</div>
-                    <div class="d-flex gap-2">
-                        <select id="sel-plantilla" class="form-select"></select>
-                        <button type="button" class="btn-icono" style="width:38px;height:38px" data-bs-toggle="modal" data-bs-target="#modal-plantillas" title="Plantillas">
-                            <i class="bi bi-gear"></i>
-                        </button>
-                    </div>
-                    <div id="info-plantilla" class="mt-3">
-                        <div class="d-flex flex-wrap gap-2">
-                            <div class="chip"><small>Hoja física</small><span id="chip-hoja-fisica">—</span></div>
-                            <div class="chip"><small>Área útil</small><span id="chip-area">—</span></div>
-                            <div class="chip"><small>Libre abajo</small><span id="chip-libre">—</span></div>
-                        </div>
-                        <div class="form-check mt-3">
-                            <input class="form-check-input" type="checkbox" id="chk-ocultar-gris" data-estado="ocultar_gris">
-                            <label class="form-check-label" for="chk-ocultar-gris">Ocultar fondo gris</label>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="grupo-hoja" class="mb-3">
-                    <div class="st-label">Tamaño</div>
-                    <div class="segmentado">
-                        <input type="radio" class="btn-check" name="preset" id="preset-carta" value="carta" autocomplete="off">
-                        <label for="preset-carta">Carta</label>
-                        <input type="radio" class="btn-check" name="preset" id="preset-tabloide" value="tabloide" autocomplete="off">
-                        <label for="preset-tabloide">12×18</label>
-                        <input type="radio" class="btn-check" name="preset" id="preset-personalizada" value="personalizada" autocomplete="off">
-                        <label for="preset-personalizada">Personalizada</label>
-                    </div>
-                    <div id="hoja-personalizada" class="row g-2 mt-1">
-                        <div class="col-6">
-                            <div class="st-label">Ancho (mm)</div>
-                            <input type="number" class="form-control" id="hoja-ancho" min="50" max="1300" step="0.1" data-estado="hoja.ancho_mm" data-efecto="personalizada">
-                        </div>
-                        <div class="col-6">
-                            <div class="st-label">Alto (mm)</div>
-                            <input type="number" class="form-control" id="hoja-alto" min="50" max="1300" step="0.1" data-estado="hoja.alto_mm" data-efecto="personalizada">
-                        </div>
-                    </div>
-                    <div class="row g-2 mt-1">
-                        <div class="col-6">
-                            <div class="st-label">Orientación</div>
-                            <div class="segmentado" id="orientacion">
-                                <button type="button" data-orientacion="vertical" title="Vertical"><i class="bi bi-file-earmark"></i></button>
-                                <button type="button" data-orientacion="horizontal" title="Horizontal"><i class="bi bi-file-earmark" style="display:inline-block;transform:rotate(90deg)"></i></button>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="st-label">Margen (mm)</div>
-                            <input type="number" class="form-control" min="0" max="50" step="0.5" data-estado="hoja.margen_mm">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row g-2 align-items-end">
-                    <div class="col-6">
-                        <div class="st-label">Separación (mm)</div>
-                        <input type="number" class="form-control" min="0" max="50" step="0.5" data-estado="separacion_mm">
-                    </div>
-                    <div class="col-6">
-                        <div class="form-check form-switch mb-2">
-                            <input class="form-check-input" type="checkbox" role="switch" id="chk-rellenar" data-estado="rellenar">
-                            <label class="form-check-label" for="chk-rellenar">Rellenar hoja</label>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="grupo-marcas" class="mt-3">
-                    <a class="enlace-collapse" data-bs-toggle="collapse" href="#collapse-marcas" role="button" aria-expanded="false" aria-controls="collapse-marcas">
-                        Marcas (avanzado) <i class="bi bi-chevron-down"></i>
-                    </a>
-                    <div class="collapse" id="collapse-marcas">
-                        <div class="row g-2 pt-3">
-                            <div class="col-6">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="chk-marcas" data-estado="marcas.activas">
-                                    <label class="form-check-label" for="chk-marcas">Marcas activas</label>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="chk-marcas-corte" data-estado="marcas.incluir_corte">
-                                    <label class="form-check-label" for="chk-marcas-corte">En archivos de corte</label>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="st-label">Tipo</div>
-                                <select class="form-select" data-estado="marcas.tipo">
-                                    <option value="L">L (esquinas)</option>
-                                    <option value="cuadro">Cuadro</option>
-                                </select>
-                            </div>
-                            <div class="col-6">
-                                <div class="st-label">Largo (mm)</div>
-                                <input type="number" class="form-control" min="3" max="50" step="0.5" data-estado="marcas.largo_mm">
-                            </div>
-                            <div class="col-6">
-                                <div class="st-label">Grosor (mm)</div>
-                                <input type="number" class="form-control" min="0.1" max="5" step="0.1" data-estado="marcas.grosor_mm">
-                            </div>
-                            <div class="col-6">
-                                <div class="st-label">Distancia al borde (mm)</div>
-                                <input type="number" class="form-control" min="0" max="100" step="0.5" data-estado="marcas.distancia_borde_mm">
-                            </div>
-                            <div class="col-6">
-                                <div class="st-label">Holgura (mm)</div>
-                                <input type="number" class="form-control" min="0" max="50" step="0.5" data-estado="marcas.holgura_mm">
-                            </div>
-                            <div class="col-6">
-                                <div class="st-label">Distancia inferior (mm)</div>
-                                <input type="number" class="form-control" min="40" max="150" step="1" value="40" data-estado="marcas.distancia_inferior_mm">
-                                <div class="form-text">Mínimo 40 mm</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="st-card mb-4">
-                <div class="paso-titulo"><span class="paso-num">3</span>Diseños</div>
-                <button type="button" class="btn-pf w-100" id="btn-abrir-biblioteca">
-                    <i class="bi bi-collection me-1"></i>Agregar desde biblioteca
+            <div class="st-card">
+                <button type="button" class="paso-titulo paso-plegable" id="btn-plegar-hoja" aria-expanded="true" aria-controls="cuerpo-hoja">
+                    <span class="paso-num">1</span>
+                    <span class="titulo-texto">Hoja<span class="resumen-hoja" id="resumen-hoja"></span></span>
+                    <i class="bi bi-chevron-up" id="icono-plegar"></i>
                 </button>
+                <div id="cuerpo-hoja">
+                    <div class="segmentado" role="group" aria-label="Tipo de trabajo">
+                        <input type="radio" class="btn-check" name="tipo" id="tipo-sin-corte" value="sin_corte" autocomplete="off">
+                        <label for="tipo-sin-corte" data-bs-title="Solo se imprime; sin corte en plotter">Solo impresión</label>
+                        <input type="radio" class="btn-check" name="tipo" id="tipo-con-corte" value="con_corte" autocomplete="off">
+                        <label for="tipo-con-corte" data-bs-title="Se imprime y luego el plotter corta el contorno">Con corte</label>
+                    </div>
+
+                    <div id="grupo-plantilla">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="st-label mb-0">Plantilla</div>
+                            <button type="button" class="btn-icono btn-chico" data-bs-toggle="modal" data-bs-target="#modal-plantillas" title="Administrar plantillas" aria-label="Administrar plantillas">
+                                <i class="bi bi-gear"></i>
+                            </button>
+                        </div>
+                        <div class="lista-plantillas-paso" id="tarjetas-plantilla"></div>
+                        <div class="aviso-paso d-none" id="aviso-plantilla">Elige una plantilla para continuar.</div>
+                        <div class="info-plantilla" id="info-plantilla">
+                            <span title="Hoja física">Hoja <b id="chip-hoja-fisica">—</b></span>
+                            <span>Área para acomodar <b id="chip-area">—</b></span>
+                            <span title="Mínimo 4 cm">Margen inferior <b id="chip-margen">—</b></span>
+                        </div>
+                    </div>
+
+                    <div id="grupo-tamano">
+                        <div class="linea-tamano">
+                            <div class="segmentado tamanos-hoja" role="group" aria-label="Tamaño de hoja">
+                                <input type="radio" class="btn-check" name="preset" id="preset-carta" value="carta" autocomplete="off">
+                                <label for="preset-carta">Carta</label>
+                                <input type="radio" class="btn-check" name="preset" id="preset-tabloide" value="tabloide" autocomplete="off">
+                                <label for="preset-tabloide">12×18</label>
+                                <input type="radio" class="btn-check" name="preset" id="preset-personalizada" value="personalizada" autocomplete="off">
+                                <label for="preset-personalizada">Otra</label>
+                            </div>
+                            <div class="segmentado" id="orientacion" role="group" aria-label="Orientación">
+                                <button type="button" data-orientacion="vertical" data-bs-title="Vertical" aria-label="Vertical"><i class="bi bi-file-earmark"></i></button>
+                                <button type="button" data-orientacion="horizontal" data-bs-title="Horizontal" aria-label="Horizontal"><i class="bi bi-file-earmark girado"></i></button>
+                            </div>
+                        </div>
+                        <div id="hoja-personalizada" class="linea mt-2">
+                            <label class="campo"><span class="st-label">Ancho</span><span class="con-unidad"><input type="number" class="form-control" id="hoja-ancho" min="5" max="200" step="0.1" data-cm="1" data-estado="hoja.ancho_mm" data-efecto="personalizada"><span>cm</span></span></label>
+                            <label class="campo"><span class="st-label">Alto</span><span class="con-unidad"><input type="number" class="form-control" id="hoja-alto" min="5" max="200" step="0.1" data-cm="1" data-estado="hoja.alto_mm" data-efecto="personalizada"><span>cm</span></span></label>
+                        </div>
+                    </div>
+
+                    <div class="linea" id="linea-ajustes-hoja">
+                        <div class="campo" id="grupo-margen">
+                            <span class="st-label">Margen<span class="ayuda-i" tabindex="0" role="button" aria-label="Zona sin imprimir en la orilla de la hoja" data-bs-title="Zona sin imprimir en la orilla de la hoja"><i class="bi bi-info-circle"></i></span></span>
+                            <span class="con-unidad"><input type="number" class="form-control" min="0" max="5" step="0.05" data-cm="2" data-estado="hoja.margen_mm" aria-label="Margen en cm"><span>cm</span></span>
+                        </div>
+                        <div id="grupo-separacion">
+                            <div class="campo">
+                                <span class="st-label">Sep.<span class="ayuda-i" tabindex="0" role="button" aria-label="Espacio entre stickers" data-bs-title="Espacio entre stickers"><i class="bi bi-info-circle"></i></span></span>
+                                <span class="con-unidad"><input type="number" class="form-control" min="0" max="5" step="0.05" data-cm="2" data-estado="separacion_mm" aria-label="Separación en cm"><span>cm</span></span>
+                            </div>
+                            <label class="campo" for="chk-rellenar">
+                                <span class="st-label">Rellenar</span>
+                                <span class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="chk-rellenar" data-estado="rellenar" aria-label="Rellenar hoja"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="st-card" id="panel-disenos">
+                <div class="paso-cabeza">
+                    <div class="paso-titulo"><span class="paso-num">2</span>Diseños</div>
+                    <button type="button" class="btn-pf" id="btn-abrir-biblioteca"><i class="bi bi-collection me-1"></i>Biblioteca</button>
+                    <button type="button" class="btn-icono" id="btn-subir-archivo" data-bs-title="Subir archivo — o arrastra archivos a la pantalla" aria-label="Subir archivo"><i class="bi bi-upload"></i></button>
+                </div>
+                <input type="file" id="trabajo-archivos" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" multiple hidden>
+                <input type="file" id="reemplazo-archivo" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" hidden>
+                <div id="subidas-trabajo"></div>
                 <div id="lista-disenos"></div>
             </div>
         </div>
 
-        <div class="col-lg-7 col-xl-8 col-derecha">
-            <div class="st-card">
+        <div class="col-derecha">
+            <div class="st-card vista">
                 <div class="vista-barra">
                     <button type="button" class="btn-icono" id="btn-vista-anterior" title="Anterior"><i class="bi bi-chevron-left"></i></button>
                     <button type="button" class="btn-icono" id="btn-vista-siguiente" title="Siguiente"><i class="bi bi-chevron-right"></i></button>
-                    <div class="vista-etiqueta flex-grow-1" id="vista-etiqueta">Sin hojas</div>
-                    <button type="button" class="btn-avisos sin-avisos" id="btn-avisos">
-                        <i class="bi bi-exclamation-triangle me-1"></i>Avisos (<span class="n">0</span>)
+                    <div class="vista-etiqueta flex-grow-1" id="vista-etiqueta">Vista previa</div>
+                    <button type="button" class="btn-avisos sin-avisos" id="btn-avisos" aria-label="Avisos: 0">
+                        <i class="bi bi-exclamation-triangle"></i><span class="n d-none">0</span>
                     </button>
                 </div>
 
                 <div class="preview-box" id="preview-box">
                     <div class="preview-svg" id="preview-svg">
-                        <div class="preview-vacio"><i class="bi bi-grid-3x3-gap"></i>Agrega diseños para ver el acomodo</div>
                     </div>
+                    <button type="button" class="btn-mini btn-ajustar d-none" id="btn-ajuste-vista" aria-pressed="false">Ajustar al ancho</button>
+                    <div class="leyenda invisible" id="leyenda">
+                        <span><i class="muestra-corte"></i>corte</span>
+                        <span class="d-none" id="leyenda-sangrado"><i class="muestra-sangrado"></i>sangrado</span>
+                    </div>
+                    <div class="tooltip-pegatina d-none" id="tooltip-pegatina" role="tooltip"></div>
                     <div class="preview-spinner"><div class="spinner-border" style="color: var(--pf-nav);" role="status"></div></div>
                 </div>
 
-                <div class="kpis">
-                    <div class="kpi"><small>Total</small><div class="valor" id="kpi-total">—</div></div>
-                    <div class="kpi"><small>Por hoja</small><div class="valor" id="kpi-por-hoja">—</div></div>
-                    <div class="kpi"><small>Hojas</small><div class="valor" id="kpi-hojas">—</div></div>
-                    <div class="kpi">
-                        <small>Orientación sugerida</small>
-                        <div class="d-flex align-items-baseline min-w-0">
-                            <div class="valor" id="kpi-orientacion">—</div>
-                            <button type="button" class="btn-aplicar" id="btn-aplicar-orientacion" disabled>Aplicar</button>
-                        </div>
-                    </div>
+                <div class="sugerencia d-none" id="sugerencia">
+                    <i class="bi bi-lightbulb"></i><span id="sugerencia-texto"></span>
+                    <button type="button" class="btn-mini" id="btn-aplicar-orientacion">Aplicar</button>
                 </div>
 
+                <div class="aviso-bloqueo d-none" id="aviso-bloqueo" role="alert"></div>
+
                 <div class="pie">
-                    <div class="pie-set" data-caso="sin_corte">
-                        <button type="button" class="btn-pf" data-exportar="impresion"><i class="bi bi-file-earmark-pdf me-1"></i>PDF de impresión</button>
-                        <button type="button" class="btn-suave" data-imprimir><i class="bi bi-printer me-1"></i>Imprimir</button>
+                    <div class="resumen">
+                        <span title="Stickers totales">Stickers <b id="kpi-total">0</b></span>
+                        <span title="Caben por hoja" id="resumen-por-hoja">Por hoja <b id="kpi-por-hoja">—</b></span>
+                        <span title="Hojas a imprimir">Hojas <b id="kpi-hojas">—</b></span>
+                        <span title="Aprovechamiento: parte del área para acomodar que ocupan los cortes en la hoja más llena">Aprov. <b id="kpi-aprovechamiento">—</b></span>
                     </div>
-                    <div class="pie-set" data-caso="plantilla">
-                        <button type="button" class="btn-ayuda" data-ayuda aria-label="Cómo cortar"><i class="bi bi-question-circle"></i></button>
-                        <button type="button" class="btn-suave" data-exportar="impresion"><i class="bi bi-file-earmark-pdf me-1"></i>PDF de impresión</button>
-                        <button type="button" class="btn-suave" data-imprimir><i class="bi bi-printer me-1"></i>Imprimir</button>
-                        <div class="pie-corte"></div>
-                    </div>
-                    <div class="pie-set" data-caso="marcas">
-                        <button type="button" class="btn-ayuda" data-ayuda aria-label="Cómo cortar"><i class="bi bi-question-circle"></i></button>
-                        <button type="button" class="btn-suave" data-exportar="impresion"><i class="bi bi-file-earmark-pdf me-1"></i>PDF de impresión</button>
-                        <button type="button" class="btn-suave" data-imprimir><i class="bi bi-printer me-1"></i>Imprimir</button>
-                        <div class="pie-corte"></div>
+                    <div class="acciones-pie">
+                        <button type="button" class="btn-suave" id="btn-guardar-trabajo" title="Guardar (⌘S / Ctrl+S)" aria-label="Guardar" disabled><i class="bi bi-save me-1"></i><span class="texto-guardar">Guardar</span></button>
+                        <div class="btn-group dropup grupo-imprimir">
+                            <button type="button" class="btn-pf" data-imprimir><span class="num-paso solo-corte">①</span><i class="bi bi-printer me-1"></i>Imprimir</button>
+                            <button type="button" class="btn-pf dropdown-toggle" data-bs-toggle="dropdown" data-menu-exportar aria-expanded="false" aria-label="Más opciones de impresión"></button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><button type="button" class="dropdown-item" data-exportar="impresion"><i class="bi bi-file-earmark-pdf me-1"></i>Descargar PDF de impresión</button></li>
+                            </ul>
+                        </div>
+                        <div class="pie-corte solo-corte"></div>
+                        <button type="button" class="btn-ayuda solo-corte" data-ayuda aria-label="Antes de cortar" title="Antes de cortar"><i class="bi bi-question-circle"></i></button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    <div class="capa-soltar" aria-hidden="true"><span>Suelta para agregar al trabajo (no se guarda en la biblioteca)</span></div>
 </div>
 
 <div class="modal fade st-modal" id="modal-biblioteca" tabindex="-1" aria-labelledby="titulo-biblioteca" aria-hidden="true">
@@ -375,7 +506,7 @@
                 </div>
                 <div class="zona-subida mb-2" id="zona-subida" tabindex="0">
                     <i class="bi bi-cloud-arrow-up fs-3 d-block"></i>
-                    Arrastra archivos aquí o haz clic para seleccionarlos (PNG, JPG o PDF)
+                    Arrastra archivos aquí o haz clic para seleccionarlos (PNG, JPG o PDF; hasta {{ max_mb }} MB cada uno)
                     <input type="file" id="bib-archivos" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" multiple hidden>
                 </div>
                 <div id="bib-subidas" class="mb-3"></div>
@@ -394,27 +525,40 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header border-0">
-                <h5 class="modal-title fw-semibold" id="titulo-plantillas">Plantillas SignMaster</h5>
+                <h5 class="modal-title fw-semibold" id="titulo-plantillas">Administrar plantillas</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body pt-0">
                 <form id="form-plantilla" class="row g-2 align-items-end mb-4">
-                    <div class="col-md-5">
+                    <div class="col-md-6">
                         <div class="st-label">Archivo PDF</div>
                         <input type="file" class="form-control" name="archivo" id="pl-archivo" accept=".pdf,application/pdf" required>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-6">
                         <div class="st-label">Nombre</div>
                         <input type="text" class="form-control" name="nombre" id="pl-nombre" required>
                     </div>
-                    <div class="col-md-2">
-                        <div class="st-label">Hoja física</div>
-                        <select class="form-select" name="hoja_fisica">
+                    <div class="col-md-4">
+                        <label class="st-label d-block" for="pl-hoja">Hoja física</label>
+                        <select class="form-select" name="hoja_fisica" id="pl-hoja">
                             <option value="carta">Carta</option>
-                            <option value="tabloide">12×18</option>
+                            <option value="tabloide">Tabloide 12×18</option>
+                            <option value="personalizada">Personalizada</option>
                         </select>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-6 col-md-4 pl-medida d-none">
+                        <label class="st-label d-block" for="pl-ancho">Ancho (cm)</label>
+                        <input type="number" class="form-control" id="pl-ancho" min="5" max="200" step="0.1">
+                    </div>
+                    <div class="col-6 col-md-4 pl-medida d-none">
+                        <label class="st-label d-block" for="pl-alto">Alto (cm)</label>
+                        <input type="number" class="form-control" id="pl-alto" min="5" max="200" step="0.1">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="st-label d-block" for="pl-template-id">Template ID (opcional)</label>
+                        <input type="text" class="form-control" name="template_id" id="pl-template-id" inputmode="numeric" maxlength="10" pattern="[0-9]*" autocomplete="off" title="El número que muestra la plantilla; se imprime en el rótulo">
+                    </div>
+                    <div class="col-md-4">
                         <button type="submit" class="btn-pf w-100" id="btn-subir-plantilla">Subir</button>
                     </div>
                 </form>
@@ -424,9 +568,68 @@
     </div>
 </div>
 
+<div class="modal fade st-modal" id="modal-guardar" tabindex="-1" aria-labelledby="titulo-guardar" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" id="form-guardar" novalidate>
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-semibold" id="titulo-guardar">Guardar trabajo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body pt-0">
+                <label class="st-label" for="guardar-nombre">Nombre del trabajo</label>
+                <input type="text" class="form-control" id="guardar-nombre" maxlength="80" autocomplete="off" required>
+                <div class="invalid-feedback">Escribe un nombre.</div>
+                <label class="st-label mt-3" for="guardar-cliente">Cliente (opcional)</label>
+                <input type="text" class="form-control" id="guardar-cliente" maxlength="80" autocomplete="off">
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn-suave" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn-pf" id="btn-confirmar-guardar">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade st-modal" id="modal-abrir" tabindex="-1" aria-labelledby="titulo-abrir" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-semibold" id="titulo-abrir">Trabajos guardados</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body pt-0">
+                <input type="search" class="form-control mb-3" id="trabajos-buscar" placeholder="Buscar por nombre o cliente…">
+                <div id="trabajos-lista"></div>
+                <div class="text-center text-muted py-4" id="trabajos-vacia" hidden></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade st-modal" id="modal-conflicto" tabindex="-1" aria-labelledby="titulo-conflicto" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-semibold" id="titulo-conflicto">Se guardó desde otro equipo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body pt-0">
+                <p class="mb-2" id="conflicto-texto"></p>
+                <p class="small text-muted mb-0">Si sobrescribes, se pierden esos cambios. Si guardas como nuevo, quedan los dos trabajos.</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn-suave" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn-suave" id="btn-sobrescribir">Sobrescribir</button>
+                <button type="button" class="btn-pf" id="btn-conflicto-nuevo">Guardar como nuevo</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="st-toasts" style="z-index: 1100;"></div>
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='stickers/migracion.js') }}"></script>
 <script src="{{ url_for('static', filename='stickers/stickers.js') }}"></script>
 {% endblock %}

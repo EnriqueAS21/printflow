@@ -1,11 +1,13 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import ceil, floor
 from typing import Literal
 
+from .unidades import cm
 
-FormaSticker = Literal["rectangulo", "redondeado", "circulo", "silueta"]
+
+FormaSticker = Literal["rectangulo", "circulo", "silueta"]
 TipoMarca = Literal["L", "cuadro"]
 Rectangulo = tuple[float, float, float, float]
 
@@ -60,7 +62,7 @@ class Marcas:
         if min(self.largo_mm, self.grosor_mm, self.distancia_borde_mm, self.holgura_mm) < 0:
             raise ValueError("Las dimensiones y distancias de las marcas no pueden ser negativas.")
         if self.distancia_inferior_mm < 40:
-            raise ValueError("Las marcas inferiores deben estar a mínimo 40 mm del borde.")
+            raise ValueError("Las marcas inferiores deben estar a mínimo 4 cm del borde.")
 
 
 @dataclass
@@ -70,13 +72,14 @@ class Sticker:
     alto_mm: float
     cantidad: int
     forma: FormaSticker
+    firma_corte: str = ""  # huella del contorno de corte (ver trazos.firma_corte)
 
     def __post_init__(self) -> None:
         self.ancho_mm = float(self.ancho_mm)
         self.alto_mm = float(self.alto_mm)
-        if self.forma not in ("rectangulo", "redondeado", "circulo", "silueta"):
+        if self.forma not in ("rectangulo", "circulo", "silueta"):
             raise ValueError(
-                'La forma debe ser "rectangulo", "redondeado", "circulo" o "silueta".'
+                'La forma debe ser "rectangulo", "circulo" o "silueta".'
             )
         if self.ancho_mm <= 0 or self.alto_mm <= 0:
             raise ValueError("El ancho y el alto del sticker deben ser mayores que cero.")
@@ -96,6 +99,7 @@ class Colocacion:
     ancho_mm: float
     alto_mm: float
     forma: FormaSticker
+    firma_corte: str = ""
 
 
 @dataclass
@@ -112,6 +116,7 @@ class ResultadoAcomodo:
     por_pliego_max: int
     total: int
     avisos: list[str]
+    no_caben: list = field(default_factory=list)  # diseños omitidos por no caber
 
 
 @dataclass(frozen=True)
@@ -120,6 +125,7 @@ class _Instancia:
     ancho_mm: float
     alto_mm: float
     forma: FormaSticker
+    firma_corte: str = ""
 
 
 def area_util(hoja: Hoja, marcas: Marcas) -> tuple[float, float, float, float]:
@@ -230,6 +236,7 @@ def acomodar(
     ancho_util = max(0.0, x1 - x0)
     alto_util = max(0.0, y1 - y0)
     avisos: list[str] = []
+    no_caben: list = []
 
     cantidad_por_diseno = [sticker.cantidad for sticker in stickers]
     if rellenar and len(stickers) == 1 and stickers[0].cantidad > 0:
@@ -248,9 +255,10 @@ def acomodar(
         if sticker.ancho_mm > ancho_util or sticker.alto_mm > alto_util:
             avisos.append(
                 f"El sticker {sticker.id_diseno!r} de "
-                f"{sticker.ancho_mm:g} × {sticker.alto_mm:g} mm no cabe "
-                f"en el área útil de {ancho_util:g} × {alto_util:g} mm; se omitió."
+                f"{cm(sticker.ancho_mm, 1)} × {cm(sticker.alto_mm, 1)} cm no cabe "
+                f"en el área para acomodar de {cm(ancho_util, 1)} × {cm(alto_util, 1)} cm; se omitió."
             )
+            no_caben.append(sticker.id_diseno)
             continue
 
         instancia = _Instancia(
@@ -258,6 +266,7 @@ def acomodar(
             sticker.ancho_mm,
             sticker.alto_mm,
             sticker.forma,
+            sticker.firma_corte,
         )
         for _ in range(cantidad):
             ancho_siguiente = ancho_fila + (separacion_mm if fila_actual else 0.0) + sticker.ancho_mm
@@ -307,6 +316,7 @@ def acomodar(
                         item.ancho_mm,
                         item.alto_mm,
                         item.forma,
+                        item.firma_corte,
                     )
                 )
                 x += item.ancho_mm + separacion_mm
@@ -319,11 +329,15 @@ def acomodar(
 
     total = sum(len(pliego.colocaciones) for pliego in pliegos)
     por_pliego_max = max((len(pliego.colocaciones) for pliego in pliegos), default=0)
-    return ResultadoAcomodo(pliegos, por_pliego_max, total, avisos)
+    return ResultadoAcomodo(pliegos, por_pliego_max, total, avisos, no_caben)
 
 
 def firma_pliego(pliego: Pliego) -> str:
-    """Firma geométrica del pliego (0.01 mm); omite el diseño porque no afecta al corte."""
+    """Firma del corte del pliego (0.01 mm): posiciones, medidas y contornos.
+
+    El diseño no cuenta si el corte es igual. Una silueta sin huella de contorno
+    se distingue por su diseño.
+    """
     geometria = [
         (
             round(float(colocacion.x_mm), 2),
@@ -331,6 +345,8 @@ def firma_pliego(pliego: Pliego) -> str:
             round(float(colocacion.ancho_mm), 2),
             round(float(colocacion.alto_mm), 2),
             colocacion.forma,
+            colocacion.firma_corte
+            or (str(colocacion.id_diseno) if colocacion.forma == "silueta" else ""),
         )
         for colocacion in pliego.colocaciones
     ]
@@ -343,3 +359,19 @@ def agrupar_pliegos_identicos(resultado: ResultadoAcomodo) -> list[list[int]]:
     for indice, pliego in enumerate(resultado.pliegos, start=1):
         grupos_por_firma.setdefault(firma_pliego(pliego), []).append(indice)
     return list(grupos_por_firma.values())
+
+
+def agrupar_pliegos_impresos(resultado: ResultadoAcomodo) -> list[list[int]]:
+    """Agrupa los pliegos que se imprimen igual: los mismos diseños en el mismo sitio.
+
+    Puede separar pliegos que comparten corte pero llevan diseños distintos.
+    """
+    grupos: dict[tuple, list[int]] = {}
+    for numero, pliego in enumerate(resultado.pliegos, start=1):
+        contenido = tuple(
+            (str(c.id_diseno), round(float(c.x_mm), 2), round(float(c.y_mm), 2),
+             round(float(c.ancho_mm), 2), round(float(c.alto_mm), 2), c.forma)
+            for c in pliego.colocaciones
+        )
+        grupos.setdefault(contenido, []).append(numero)
+    return list(grupos.values())

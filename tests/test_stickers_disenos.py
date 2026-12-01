@@ -53,14 +53,13 @@ def test_png_contenido_px(info_cuadro: InfoDiseno, tmp_path: Path):
 def test_circulo_ajustar_queda_dentro(info_cuadro: InfoDiseno):
     w = 50.0
     ubic = colocar(info_cuadro, w, w, "circulo", "ajustar", padding_mm=2.0)
-    assert ubic.recorte == "forma"
     x0, y0, x1, y1 = info_cuadro.contenido_px
     for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
         tx, ty = _transformar(ubic, info_cuadro, x, y)
         assert hypot(tx - w / 2, ty - w / 2) <= 23.0 + 1e-9
 
 
-def test_cubrir_cubre_sangrado(tmp_path: Path):
+def test_cubrir_hacia_adentro_cubre_lo_que_sobresale(tmp_path: Path):
     imagen = Image.new("RGBA", (400, 200), (0, 0, 0, 0))
     imagen.paste((0, 0, 0, 255), (50, 20, 350, 180))
     salida = io.BytesIO()
@@ -68,8 +67,8 @@ def test_cubrir_cubre_sangrado(tmp_path: Path):
     info = cargar_diseno(salida.getvalue(), "ancho", tmp_path)
 
     w, h, b = 40.0, 40.0, 1.5
-    ubic = colocar(info, w, h, "rectangulo", "cubrir", sangrado_mm=b)
-    assert ubic.recorte == "sangrado"
+    ubic = colocar(info, w, h, "rectangulo", "cubrir", ajuste_mm=-b)
+    assert ubic.dibujo == pytest.approx((w + 2 * b, h + 2 * b))
     x0, y0, x1, y1 = info.contenido_px
     ix0, iy0 = _transformar(ubic, info, x0, y0)
     ix1, iy1 = _transformar(ubic, info, x1, y1)
@@ -79,8 +78,7 @@ def test_cubrir_cubre_sangrado(tmp_path: Path):
 
 def test_estirar_mide_exacto(info_cuadro: InfoDiseno):
     w, h, b = 60.0, 30.0, 1.5
-    ubic = colocar(info_cuadro, w, h, "redondeado", "estirar", sangrado_mm=b)
-    assert ubic.recorte == "sangrado"
+    ubic = colocar(info_cuadro, w, h, "rectangulo", "estirar", ajuste_mm=-b)
     x0, y0, x1, y1 = info_cuadro.contenido_px
     ix0, iy0 = _transformar(ubic, info_cuadro, x0, y0)
     ix1, iy1 = _transformar(ubic, info_cuadro, x1, y1)
@@ -110,5 +108,5 @@ def test_padding_sin_espacio(info_cuadro: InfoDiseno):
 
 def test_dpi_efectivo():
     info = InfoDiseno("x", "x", "x.png", 600, 600, False, None, (0, 0, 600, 600), 0.0)
-    ubic = Ubicacion(0.0, 0.0, 50.8, 50.8, None)
+    ubic = Ubicacion(0.0, 0.0, 50.8, 50.8)
     assert dpi_efectivo(info, ubic) == pytest.approx(300.0)

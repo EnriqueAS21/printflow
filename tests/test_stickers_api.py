@@ -71,11 +71,12 @@ def _subir(cliente, *archivos):
 def _solicitud(id_diseno, **cambios):
     diseno = {
         'id': id_diseno, 'ancho_mm': 50, 'alto_mm': 25, 'cantidad': 10,
-        'forma': 'redondeado', 'modo': 'cubrir', 'sangrado_mm': 1.5,
+        'forma': 'rectangulo', 'modo': 'cubrir', 'sangrado_mm': 1.5,
         'padding_mm': 2, 'radio_esquina_mm': 3, 'color_fondo': None,
     }
     diseno.update(cambios.pop('diseno', {}))
     datos = {
+        'version': 2,
         'hoja': {'ancho_mm': 304.8, 'alto_mm': 457.2, 'margen_mm': 5},
         'marcas': {'activas': True, 'tipo': 'L', 'largo_mm': 10, 'grosor_mm': 0.5,
                    'distancia_borde_mm': 10, 'holgura_mm': 3},
@@ -153,6 +154,20 @@ def test_calcular(cliente, con_diseno):
     assert datos['tipo'] == 'con_corte'
 
 
+def test_calcular_silueta_informa_tamano_del_dibujo(cliente, con_diseno):
+    diseno = con_diseno
+    solicitud = _solicitud(diseno['id'], diseno={'forma': 'silueta', 'ajuste_mm': 2})
+    respuesta = cliente.post('/stickers/api/calcular', json=solicitud)
+    datos = respuesta.get_json()
+    assert respuesta.status_code == 200, datos
+    info = datos['disenos'][diseno['id']]
+    assert info['dibujo_mm'] == pytest.approx([46, 21], abs=0.2)
+    assert info['figuras'] == 1 and info['avisos'] == []
+    assert datos['pliegos'][0]['colocaciones'][0]['ancho_mm'] == 50
+    assert cliente.post('/stickers/api/exportar/impresion', json=solicitud).data.startswith(b'%PDF-')
+    assert cliente.post('/stickers/api/exportar/corte?grupo=0', json=solicitud).data.startswith(b'%PDF-')
+
+
 def test_calcular_aviso_separacion_menor_que_sangrado(cliente, con_diseno):
     diseno = con_diseno
     datos = cliente.post(
@@ -171,16 +186,18 @@ def test_calcular_aviso_resolucion(cliente, con_diseno):
 
 
 @pytest.mark.parametrize('cambios, campo', [
-    ({'hoja': {'ancho_mm': 10, 'alto_mm': 300}}, 'hoja.ancho_mm'),
-    ({'separacion_mm': 60}, 'separacion_mm'),
+    ({'hoja': {'ancho_mm': 10, 'alto_mm': 300}}, 'hoja.ancho'),
+    ({'separacion_mm': 60}, 'separacion debe estar entre 0.00 y 5.00 cm'),
     ({'diseno': {'cantidad': 0}}, 'disenos[0].cantidad'),
-    ({'diseno': {'ancho_mm': 'x'}}, 'disenos[0].ancho_mm'),
+    ({'diseno': {'ancho_mm': 'x'}}, 'disenos[0].ancho'),
     ({'diseno': {'forma': 'estrella'}}, 'disenos[0].forma'),
     ({'diseno': {'modo': 'otro'}}, 'disenos[0].modo'),
-    ({'diseno': {'sangrado_mm': 6}}, 'disenos[0].sangrado_mm'),
+    ({'diseno': {'sangrado_mm': 6}}, 'disenos[0].sangrado'),
     ({'diseno': {'color_fondo': 'rojo'}}, 'disenos[0].color_fondo'),
     ({'diseno': {'id': 'no-existe'}}, 'disenos[0].id'),
     ({'marcas': {'tipo': 'X'}}, 'marcas.tipo'),
+    ({'diseno': {'umbral_alfa': 0}}, 'disenos[0].umbral_alfa'),
+    ({'diseno': {'rellenar_huecos': 'si'}}, 'disenos[0].rellenar_huecos'),
 ])
 def test_calcular_solicitud_invalida(cliente, con_diseno, cambios, campo):
     diseno = con_diseno

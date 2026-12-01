@@ -134,7 +134,7 @@ Respalda juntos:
 
 - La base de datos (`pg_dump`).
 - `static/uploads/`: logos y fotos de perfil.
-- `instance/`: biblioteca y plantillas de stickers.
+- `instance/`: biblioteca y plantillas de stickers, trabajos de acomodo guardados con sus imágenes y presets.
 - `.env`.
 
 ## Actualizar una base existente
@@ -160,10 +160,10 @@ Haz un respaldo y ejecútalos en este orden, con `python scripts/NOMBRE.py`:
 
 ## Pruebas
 
-`pytest` no está en `requirements.txt`:
+`pytest` es una dependencia de desarrollo y no está en `requirements.txt`. Se instala con `requirements-dev.txt`, que incluye también las dependencias de la aplicación:
 
 ```bash
-pip install pytest
+pip install -r requirements-dev.txt
 python -m pytest
 ```
 

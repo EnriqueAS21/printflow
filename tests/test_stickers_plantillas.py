@@ -36,6 +36,15 @@ def _marcas_l(x0, y0, x1, y1):
     return marcas
 
 
+# Las 8 marcas de la plantilla tabloide real (mm, origen arriba).
+MARCAS_TABLOIDE = [
+    (0.5, 0.11, 20.5, 1.11), (0.0, 0.61, 1.0, 20.61),
+    (256.5, 0.11, 276.5, 1.11), (276.0, 0.61, 277.0, 20.61),
+    (0.5, 400.11, 20.5, 401.11), (0.0, 380.61, 1.0, 400.61),
+    (256.5, 400.11, 276.5, 401.11), (276.0, 380.61, 277.0, 400.61),
+]
+
+
 def _pdf_plantilla(con_area=True):
     salida = BytesIO()
     lienzo = canvas.Canvas(salida, pagesize=letter)
@@ -153,6 +162,7 @@ def _acomodo_falso(ruta_plantilla, meta=None, hoja=None):
     return SimpleNamespace(
         tipo="con_corte",
         stickers=[],
+        faltantes=[], nombre_trabajo="Trabajo sin guardar",
         plantilla=meta,
         plantilla_slug=meta["slug"],
         ruta_plantilla=ruta_plantilla,
@@ -267,7 +277,7 @@ def test_plantilla_carta_real_detecta_area_y_marcas(tmp_path):
     assert guardada["area"] == pytest.approx((31, 28.43, 186, 259.85), abs=0.3)
     assert guardada["marcas_bbox"] == pytest.approx((10, 19.35, 207, 260.35), abs=0.3)
     assert guardada["valida"] is False
-    assert "6.6" in guardada["error"]
+    assert "0.66 cm" in guardada["error"]
 
 
 def test_plantilla_tabloide_real_es_valida(tmp_path):
@@ -288,7 +298,7 @@ def test_guardar_plantilla_sin_marcas_l_falla(tmp_path):
     lienzo.rect(20 * MM_PT, 50 * MM_PT, 175 * MM_PT, 200 * MM_PT, fill=1, stroke=0)
     lienzo.save()
 
-    with pytest.raises(ValueError, match="8 marcas en L"):
+    with pytest.raises(ValueError, match="se esperaban 8 en las esquinas"):
         guardar_plantilla(tmp_path, salida.getvalue(), "Sin marcas")
 
 
@@ -306,7 +316,6 @@ def test_api_exportar_impresion_tabloide_traslada_marcas(monkeypatch, tmp_path):
 
     assert respuesta.status_code == 200
     meta = fake.plantilla
-    esperadas = _marcas_l(*meta["marcas_bbox"])
     documento = fitz.open(stream=respuesta.data, filetype="pdf")
     try:
         pagina = documento[0]
@@ -317,7 +326,8 @@ def test_api_exportar_impresion_tabloide_traslada_marcas(monkeypatch, tmp_path):
             for d in pagina.get_drawings()
             if d.get("fill") and all(c <= 0.05 for c in d["fill"]) and len(d["items"]) <= 20
         ]
-        for x0, y0, x1, y1 in esperadas:
+        assert len(negros) == 8  # las marcas, y nada del texto del Template ID
+        for x0, y0, x1, y1 in MARCAS_TABLOIDE:
             trasladada = (x0 + meta["dx"], y0 + meta["dy"], x1 + meta["dx"], y1 + meta["dy"])
             assert any(r == pytest.approx(trasladada, abs=0.3) for r in negros), trasladada
     finally:

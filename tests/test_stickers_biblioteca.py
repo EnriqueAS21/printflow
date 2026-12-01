@@ -74,7 +74,7 @@ def test_mismo_archivo_dos_veces_es_duplicado(tmp_path):
     assert primero['duplicado'] is False
     assert segundo['duplicado'] is True and segundo['id'] == primero['id']
     assert len(list(tmp_path.glob('*.json'))) == 1
-    assert len(list(tmp_path.glob('*.png'))) == 2  # diseño + miniatura
+    assert len(list(tmp_path.glob('*.png'))) == 4  # original, miniatura, vista y máscara
 
 
 def test_listar_busca_sin_acentos(tmp_path):
@@ -95,11 +95,11 @@ def test_obtener_inexistente_es_lookup(tmp_path):
 
 def test_borrar_de_otro_usuario_es_403_y_del_dueno_200(cliente, usuario, raiz):
     diseno = _subir(cliente).get_json()['agregados'][0]
-    assert len(list(raiz.glob(f'{diseno["id"]}*'))) == 3
+    assert len(list(raiz.glob(f'{diseno["id"]}*'))) == 5
 
     usuario.id_usuario, usuario.rol = 2, 'Recepcion'
     assert cliente.delete(f'/stickers/api/biblioteca/{diseno["id"]}').status_code == 403
-    assert len(list(raiz.glob(f'{diseno["id"]}*'))) == 3
+    assert len(list(raiz.glob(f'{diseno["id"]}*'))) == 5
 
     usuario.id_usuario = 1
     assert cliente.delete(f'/stickers/api/biblioteca/{diseno["id"]}').status_code == 200

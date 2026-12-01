@@ -33,7 +33,7 @@ def acomodo(tmp_path):
     info = cargar_diseno(_png(), 'logo.png', tmp_path)
     hoja = Hoja(304.8, 457.2, 5)
     marcas = Marcas()
-    stickers = [Sticker(info.id, 50, 25, 10, 'redondeado')]
+    stickers = [Sticker(info.id, 50, 25, 10, 'rectangulo')]
     ajustes = {info.id: Ajuste(modo='cubrir', sangrado_mm=1.5, radio_esquina_mm=3, color_fondo='#FFEE00')}
     resultado = acomodar(hoja, marcas, stickers, 3, False)
     return SimpleNamespace(hoja=hoja, marcas=marcas, disenos={info.id: info},
@@ -104,4 +104,4 @@ def test_calcular_devuelve_una_vista_si_las_hojas_son_identicas(cliente):
     assert len(datos['vistas']) == 1
     assert datos['vistas'][0]['hojas'] == [1, 2, 3]
     assert datos['vistas'][0]['svg'].count('<image ') == por_hoja
-    assert f'/stickers/api/biblioteca/{diseno["id"]}/miniatura' in datos['vistas'][0]['svg']
+    assert f'/stickers/api/biblioteca/{diseno["id"]}/vista' in datos['vistas'][0]['svg']
