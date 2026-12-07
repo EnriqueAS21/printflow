@@ -89,6 +89,10 @@
     border-radius: 999px; background: #3e8a5a; color: #fff; font-weight: 600;
 }
 .pedido-pago-guardar:disabled { opacity: .5; cursor: not-allowed; }
+/* Con monto excedido el clic debe llegar a la fila: un botón deshabilitado no avisa. */
+.pedido-pago-panel:has(.pedido-pago-monto.is-invalid) .pedido-pago-acciones { cursor: not-allowed; }
+.pedido-pago-panel:has(.pedido-pago-monto.is-invalid) .pedido-pago-guardar { pointer-events: none; }
+.rf-saldo { margin: -4px -6px; padding: 4px 6px; border-radius: 8px; }   /* aire para el destello, sin mover el texto */
 
 .extra-acciones { display: flex; flex-direction: column; gap: 10px; padding: 1rem 0 .5rem; }
 

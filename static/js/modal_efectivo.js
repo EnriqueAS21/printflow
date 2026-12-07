@@ -12,6 +12,7 @@
     const tarjetaCambio = document.getElementById('efectivoTarjetaCambio');
     const etiquetaCambio = document.getElementById('efectivoEtiquetaCambio');
     const botonConfirmar = document.getElementById('efectivoConfirmar');
+    const tarjetaPago = document.getElementById('efectivoTarjetaPago');
 
     // Cobro en curso: { totalCentavos, resolver, foco, listo, resultado }.
     let cobro = null;
@@ -43,6 +44,17 @@
         actualizar();
     }
 
+    // Latido corto de "Pago con" al sumar un billete o moneda.
+    function latir() {
+        if (!window.Motion || Motion.reduced()) return;
+        Motion.animate(textoPagado, [{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }],
+            { dur: 'fast', ease: 'out' });
+    }
+
+    function rechazarInsuficiente() {
+        if (recibidoCentavos() < cobro.totalCentavos) window.Motion?.invalid(tarjetaPago);
+    }
+
     function abrirEdicion() {
         textoPagado.hidden = true;
         campoRecibido.hidden = false;
@@ -57,7 +69,10 @@
         // Bootstrap ignora hide() durante la animación de apertura: se espera a shown.
         if (!cobro?.listo || cobro.resultado) return;
         const recibido = recibidoCentavos();
-        if (recibido < cobro.totalCentavos) return;
+        if (recibido < cobro.totalCentavos) {
+            rechazarInsuficiente();
+            return;
+        }
         cobro.resultado = { recibido: recibido / 100, cambio: (recibido - cobro.totalCentavos) / 100 };
         bootstrap.Modal.getOrCreateInstance(modal).hide();
     }
@@ -65,7 +80,10 @@
     modal.addEventListener('click', evento => {
         if (!cobro) return;
         const billete = evento.target.closest('[data-efectivo-suma]');
-        if (billete) fijarRecibido(recibidoCentavos() + Number(billete.dataset.efectivoSuma) * 100);
+        if (billete) {
+            fijarRecibido(recibidoCentavos() + Number(billete.dataset.efectivoSuma) * 100);
+            latir();
+        }
         else if (evento.target.closest('#efectivoExacto')) fijarRecibido(cobro.totalCentavos);
         else if (evento.target.closest('#efectivoReiniciar')) fijarRecibido(0);
         else if (evento.target.closest('#efectivoConfirmar')) confirmar();
@@ -90,6 +108,7 @@
         if (evento.target === campoRecibido) {
             aplicarEdicion();
             modal.focus({ preventScroll: true });
+            rechazarInsuficiente();
         } else if (!evento.repeat) {
             confirmar();
         }

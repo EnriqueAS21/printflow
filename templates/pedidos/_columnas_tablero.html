@@ -79,10 +79,13 @@
                 <option value="{{ 'terminado-reciente' if col.clave == 'terminados-hoy' else 'espera' }}">Más {{ 'reciente' if col.clave == 'terminados-hoy' else 'días esperando' }}</option>
                 {% elif col.clave == 'entregado' %}
                 <option value="reciente">Más reciente</option>
+                <option value="antiguo">Más antiguo</option>
                 {% else %}
                 <option value="entrega">Entrega más próxima</option>
                 {% endif %}
+                {% if col.clave != 'entregado' %}
                 <option value="folio">Folio</option>
+                {% endif %}
               </select>
             </div>
           </div>

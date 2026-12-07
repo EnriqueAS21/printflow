@@ -8,6 +8,7 @@
   const TIEMPO_LIMITE_MS = 10000;
   const MAX_PAGINAS_SIN_VISIBLES = 5;   // con filtros activos, páginas seguidas que no aportan tarjetas visibles
   const MAX_CAMBIOS_ANIMADOS = 10;   // con más cambios juntos se aplican sin animar
+  const MAX_NUEVAS_ANIMADAS = 30;    // igual que el límite de filtros y orden
   const ESPERA_IMPRESION_MS = 400;   // deja terminar la animación de la tarjeta antes del diálogo
   const CABECERAS = { 'X-Requested-With': 'XMLHttpRequest' };
   const ERROR_CAMBIO_ESTADO = 'No se pudo cambiar el estado. Intenta de nuevo.';
@@ -158,6 +159,13 @@
     if (entregados.hayMas && !entregados.pausado) observadorFinal.observe(entregados.final);
   }
 
+  // ¿Se ve dentro de su columna y de la pantalla?
+  function aLaVista(tarjeta) {
+    const caja = tarjeta.getBoundingClientRect();
+    const columna = tarjeta.parentElement.getBoundingClientRect();
+    return caja.top < Math.min(columna.bottom, window.innerHeight) && caja.bottom > Math.max(columna.top, 0);
+  }
+
   async function cargarEntregados(manual, reiniciar = false) {
     if (!contenedorEntregados || (!reiniciar && (entregados.cargando || !entregados.hayMas))) return;
     if (!manual && !reiniciar && buscador?.value.trim()) {   // con búsqueda, el historial ya cubre todo
@@ -205,6 +213,8 @@
       entregados.cargando = false;
       if (nuevas.length) window.actualizarFechasTarjetas?.(nuevas);
       terminarAplicacion();
+      // Solo entran las nuevas; las que ya estaban no se mueven.
+      if (nuevas.length <= MAX_NUEVAS_ANIMADAS) Motion.stagger(nuevas.filter(t => t.offsetParent && aLaVista(t)));
 
       const hayVisible = nuevas.some(t => t.style.display !== 'none');
       entregados.sinVisibles = hayVisible || !nuevas.length ? 0 : entregados.sinVisibles + 1;
@@ -244,8 +254,13 @@
     }
     if (columna === 'entregado') reiniciarEntregados();
     else {
-      ordenarColumna(columna);
-      window.aplicarFiltrosTablero?.();
+      const aplicar = () => {
+        ordenarColumna(columna);
+        window.aplicarFiltrosTablero?.();
+      };
+      // guardar = lo eligió la persona; al cargar la página no se anima.
+      if (guardar) Motion.reordenar(document.querySelector('.kanban-board'), aplicar);
+      else aplicar();
     }
   }
 
@@ -268,7 +283,13 @@
     document.querySelectorAll('.orden-columna').forEach(select => {
       const columna = select.dataset.col;
       let guardado = null;
-      try { guardado = localStorage.getItem(claveAlmacen(columna)); } catch (e) { /* se usa el predeterminado */ }
+      try {
+        guardado = localStorage.getItem(claveAlmacen(columna));
+        if (columna === 'entregado' && guardado === 'folio') {   // opción retirada: el servidor no la acepta
+          guardado = 'antiguo';
+          localStorage.setItem(claveAlmacen(columna), guardado);
+        }
+      } catch (e) { /* se usa el predeterminado */ }
       const valido = [...select.options].some(o => o.value === guardado);
       select.value = valido ? guardado : ORDEN_PREDETERMINADO[columna];
       select.addEventListener('change', () => cambiarOrden(columna, select.value, true));
@@ -373,6 +394,8 @@
       extra.removeAttribute('style');
     }
     copia.querySelectorAll('.wa-copy-status').forEach(estado => { estado.textContent = ''; });
+    copia.querySelectorAll('.save-check').forEach(el => el.remove());
+    copia.querySelectorAll('.rf-saldo, .pedido-pago-cantidad').forEach(el => el.removeAttribute('style'));
     // El texto y el color de la fecha los calcula el navegador según la hora (actualizarFechasTarjetas);
     // el servidor manda otro valor inicial. No cuentan como cambio de la tarjeta (data-entrega sí).
     copia.querySelectorAll('.pc-fecha').forEach(el => el.classList.remove('pc-vencido', 'pc-hoy', 'pc-gris'));

@@ -11,7 +11,7 @@
      Motion.saved(celdaEl)    Motion.invalid(inputEl)    Motion.rowAdded(filaEl)
      Motion.swap(contenedor, nuevoHTML, 'forward' | 'back' | 'view')
      Motion.toggle(colapsableEl)    Motion.tabs(barra)    Motion.pageTabs({...})
-     Motion.height(el, desdePx, hastaPx)
+     Motion.height(el, desdePx, hastaPx)    Motion.contar(el, desde, hasta)
      Motion.bootstrap()       // modales con data-motion (data-motion="centro": sin hoja ni origen)
    Ajustes: Motion.timeScale = 5 (más lento), Motion.off(), Motion.on().
    ===================================================================== */
@@ -414,6 +414,49 @@
       });
   }
 
+  /* ---------- Contadores ----------
+     Cuenta de `desde` a `hasta` en --dur-med. Si llega otro valor a la mitad, quien llama pasa
+     como `desde` el número que se está viendo. */
+  const counting = new WeakMap();   // elemento -> { hasta, sufijo, raf, timer }
+
+  // Cambia el texto sin reemplazar el nodo: los MutationObserver de hijos no se disparan.
+  function write(el, text) {
+    if (el.childNodes.length === 1 && el.firstChild.nodeType === 3) {
+      if (el.firstChild.data !== text) el.firstChild.data = text;
+    } else el.textContent = text;
+  }
+
+  function contar(el, desde, hasta, { sufijo = '' } = {}) {
+    if (!el) return;
+    const running = counting.get(el);
+    if (running && running.hasta === hasta && running.sufijo === sufijo) return;   // ya va hacia ahí
+    const stopCounting = (state) => {
+      cancelAnimationFrame(state.raf);
+      clearTimeout(state.timer);
+      counting.delete(el);
+    };
+    if (running) stopCounting(running);
+    const final = `${hasta}${sufijo}`;
+    const duration = tokens().dur.med * scale();
+    if (instant() || reduced() || !duration || !Number.isFinite(desde) || desde === hasta) {
+      write(el, final);
+      return;
+    }
+    const state = { hasta, sufijo };
+    const finish = () => { stopCounting(state); write(el, final); };
+    const start = performance.now();
+    const step = (now) => {
+      const p = Math.max(0, Math.min(1, (now - start) / duration));
+      if (p === 1) { finish(); return; }
+      write(el, `${Math.round(desde + (hasta - desde) * (1 - (1 - p) ** 3))}${sufijo}`);
+      state.raf = requestAnimationFrame(step);
+    };
+    counting.set(el, state);
+    write(el, `${desde}${sufijo}`);
+    state.raf = requestAnimationFrame(step);
+    state.timer = setTimeout(finish, duration + 80);   // respaldo si no llegan cuadros
+  }
+
   /* ---------- Acordeones ---------- */
   function toggle(collapsible, force) {
     if (!collapsible) return;
@@ -705,10 +748,18 @@
     setTimeout(done, animation.effect.getComputedTiming().endTime + 80);
   }
 
-  function enterCard(el) {
-    if (reduced()) return light(el, [{ offset: 0, opacity: 0 }], { dur: 'fast' });
+  function enterCard(el, delay = 0) {
     // Sin estado final: termina en la opacidad propia (las entregadas van atenuadas).
-    return light(el, [{ offset: 0, opacity: 0, transform: `translateY(${tokens().move.sm})` }]);
+    const animation = reduced()
+      ? light(el, [{ offset: 0, opacity: 0 }], { dur: 'fast', delay })
+      : light(el, [{ offset: 0, opacity: 0, transform: `translateY(${tokens().move.sm})` }], { delay });
+    if (animation) moving.set(el, animation);
+    return animation;
+  }
+
+  function slide(el, dx, dy) {
+    const move = light(el, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { ease: 'in-out' });
+    if (move) moving.set(el, move);
   }
 
   /* Cruzar de columna: la columna recorta, así que viaja una copia fija. */
@@ -733,7 +784,7 @@
   }
 
   /* Desvanece una copia donde estaba una tarjeta que ya se quitó. */
-  function ghostOut(rect, source) {
+  function ghostOut(rect, source, { zIndex } = {}) {
     if (!rect || !source || instant()) return;
     let node = source;
     if (typeof source === 'string') {
@@ -742,6 +793,7 @@
       node = template.content.firstElementChild;
     }
     const copy = copyOf(node, rect);
+    if (zIndex) copy.style.zIndex = zIndex;
     const out = light(copy, [{ opacity: 0 }], { dur: 'exit', ease: 'in', fill: 'forwards' });
     if (out) whenDone(out, () => copy.remove());
     else copy.remove();
@@ -776,8 +828,56 @@
       const dx = prev.rect.left - rect.left;
       const dy = prev.rect.top - rect.top;
       if (Math.abs(dx) < DESPLAZAMIENTO_MINIMO && Math.abs(dy) < DESPLAZAMIENTO_MINIMO) return;
-      const move = light(el, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { ease: 'in-out' });
-      if (move) moving.set(el, move);
+      slide(el, dx, dy);
+    });
+  }
+
+  /* Filtrar u ordenar: aplica `cambio` al momento y anima después. Las tarjetas ocultas siguen
+     en el DOM (display: none). Con soloEntradas (buscador) solo se funden las que aparecen. */
+  const MAX_REORDENADAS = 30;      // por columna: con más cambios juntos, esa columna no se anima
+  const Z_BAJO_MENUS = '999';      // la copia que sale no debe tapar el menú de filtros (1000)
+
+  function reordenar(root, cambio, { soloEntradas = false } = {}) {
+    if (!root || instant()) { cambio(); return; }
+    const antes = medir(root);
+    cambio();
+    const cards = [...root.querySelectorAll(TARJETAS)];
+    cards.forEach((el) => moving.get(el)?.cancel());
+    const columnas = new Map();   // columna -> { cambian, entran, salen, mueven }
+    cards.forEach((el) => {
+      const col = columnOf(el);
+      if (!columnas.has(col)) columnas.set(col, { cambian: 0, entran: [], salen: [], mueven: [] });
+      const grupo = columnas.get(col);
+      const prev = antes.get(el.dataset.idPedido);
+      const rect = el.getBoundingClientRect();
+      const estaba = !!prev?.rect;
+      const esta = rect.width > 0;
+      if (!estaba && !esta) return;
+      const dx = estaba && esta ? prev.rect.left - rect.left : 0;
+      const dy = estaba && esta ? prev.rect.top - rect.top : 0;
+      const movida = Math.abs(dx) >= DESPLAZAMIENTO_MINIMO || Math.abs(dy) >= DESPLAZAMIENTO_MINIMO;
+      if (estaba && esta && (soloEntradas || !movida)) return;
+      grupo.cambian += 1;
+      const visible = esta && inView(rect, el);
+      if (visible && estaba && prev.visible) grupo.mueven.push([el, dx, dy]);
+      else if (visible) grupo.entran.push(el);
+      else if (estaba && prev.visible) grupo.salen.push(prev);
+    });
+    const animables = [...columnas.values()].filter((g) => g.cambian <= MAX_REORDENADAS);
+    const entran = animables.flatMap((g) => g.entran);
+    if (soloEntradas) {
+      entran.forEach((el) => {
+        const fade = light(el, [{ offset: 0, opacity: 0 }], { dur: 'fast' });
+        if (fade) moving.set(el, fade);
+      });
+      return;
+    }
+    animables.forEach((g) => stagger(g.entran));   // cada columna con su propia cascada
+    // Si las columnas cambian de ancho, las posiciones aún no son finales: solo las entradas.
+    if (antes.columnWidths !== columnWidths(root)) return;
+    animables.forEach(({ salen, mueven }) => {
+      salen.forEach((prev) => ghostOut(prev.rect, prev.el, { zIndex: Z_BAJO_MENUS }));
+      if (!reduced()) mueven.forEach(([el, dx, dy]) => slide(el, dx, dy));
     });
   }
 
@@ -787,8 +887,14 @@
     light(el, [{ offset: 0, backgroundColor: tokens().flash.new }], { dur: 'highlight' });
   }
 
+  /* Las primeras `max` entran una tras otra; el resto, sin retraso. En las tarjetas del
+     tablero no escribe nada (ver arriba) y siempre usan su propia entrada. */
   function stagger(elements, preset = 'rise', { paso = 40, max = 6 } = {}) {
-    return Promise.all([...elements].map((el, i) => play(el, preset, 'enter', { delay: Math.min(i, max - 1) * paso })));
+    return Promise.all([...elements].map((el, i) => {
+      const delay = i < max ? i * paso : 0;
+      if (!el.matches(TARJETAS)) return play(el, preset, 'enter', { delay });
+      return enterCard(el, delay)?.finished.catch(() => {});
+    }));
   }
 
   global.Motion = {
@@ -799,8 +905,8 @@
     get presets() { return presets(); },
     animate, play, release,
     run, enter, leave, show, hide, openModal, closeModal,
-    saved, invalid, rowAdded, swap, toggle, height, tabs, pageTabs, bars,
+    saved, invalid, rowAdded, swap, toggle, height, contar, tabs, pageTabs, bars,
     reduced, isPhone, bootstrap,
-    medir, flip, ghostOut, attention, stagger,
+    medir, flip, ghostOut, reordenar, attention, stagger,
   };
 })(window);

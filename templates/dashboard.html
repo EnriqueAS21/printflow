@@ -49,6 +49,7 @@
   .chip-filtro:hover { border-color: #9aa5b1; }
   .chip-filtro.activo { border-color: var(--ac-blue); box-shadow: 0 0 0 1px var(--ac-blue); }
   .chip-filtro b { font-weight: 700; }
+  .chip-num, .col-badge, .kanban-tab-conteo { font-variant-numeric: tabular-nums; }
   .chip-punto { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .chip-punto.rojo { background: var(--badge-red); }
   .chip-punto.ambar { background: #f59e0b; }
@@ -697,8 +698,8 @@
     <div class="pf-barra px-4 py-2 text-white d-flex align-items-center gap-3 fw-bold mb-3 rounded-pill"
          style="background-color: var(--ac-blue, #0088ff);">
       <span data-esqueleto-titulo role="status">Cargando pedido…</span>
-      <button type="button" class="btn btn-danger btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center ms-auto"
-              data-bs-dismiss="modal" aria-label="Cerrar" style="width: 30px; height: 30px; font-weight: bold;">✕</button>
+      <button type="button" class="btn btn-danger btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center ms-auto pf-cerrar-modal"
+              data-bs-dismiss="modal" aria-label="Cerrar">✕</button>
     </div>
     <div class="row g-4 pf-layout" data-esqueleto-cuerpo aria-hidden="true">
       <div class="col-lg-6 pf-col-form">
@@ -941,6 +942,11 @@
         }
       }
 
+      function rechazarExcedido(panel) {
+        const campo = panel.querySelector('[data-pago-monto]');
+        if (Number(campo.value) > Number(panel.dataset.saldo)) window.Motion?.invalid(campo.closest('.pedido-pago-cantidad'));
+      }
+
       function limpiarMontoPago(campo) {
         let valor = campo.value.replace(/[^\d.]/g, '');
         const punto = valor.indexOf('.');
@@ -951,6 +957,19 @@
       }
 
       const reemplazosLocales = new WeakSet();
+
+      function confirmarCobro(tarjeta) {
+        const saldo = tarjeta.querySelector('.rf-saldo');
+        if (!saldo || !window.Motion) return;
+        const palomita = document.createElement('i');
+        palomita.className = 'bi bi-check-circle-fill text-success save-check ms-1';
+        palomita.setAttribute('aria-hidden', 'true');
+        palomita.hidden = true;
+        saldo.querySelector('.rf-label').append(palomita);
+        Motion.saved(saldo);
+        setTimeout(() => palomita.remove(), PALOMITA_MS);
+      }
+      const PALOMITA_MS = 2000;
 
       function reemplazarTarjeta(idPedido, html) {
         const id = String(idPedido);
@@ -1115,6 +1134,17 @@
           return;
         }
 
+        // El botón deshabilitado deja pasar el clic a su fila (ver tarjeta_pedido.css).
+        const acciones = evento.target.closest('.pedido-pago-acciones');
+        if (acciones && evento.target === acciones) {
+          const caja = acciones.querySelector('[data-pago-guardar]').getBoundingClientRect();
+          if (evento.clientX >= caja.left && evento.clientX <= caja.right
+              && evento.clientY >= caja.top && evento.clientY <= caja.bottom) {
+            rechazarExcedido(acciones.closest('[data-pago-panel]'));
+          }
+          return;
+        }
+
         const guardar = evento.target.closest('[data-pago-guardar]');
         if (!guardar || !contenedorColumnas.contains(guardar) || guardar.disabled) return;
         const card = guardar.closest('.card-pedido');
@@ -1191,6 +1221,7 @@
           )].reduce((total, tarjeta) => total + (Number(tarjeta.dataset.saldo) || 0), 0);
           window.actualizarPorCobrar?.(saldosTerminados);
           window.recalcularContadores?.();
+          confirmarCobro(tarjetaActualizada);
         } catch (error) {
           mostrarErrorPago(panel, error.message || 'No se pudo registrar el cobro.');
         } finally {
@@ -1220,6 +1251,7 @@
           evento.preventDefault();
           const guardar = panel.querySelector('[data-pago-guardar]');
           if (!guardar.disabled) guardar.click();
+          else rechazarExcedido(panel);
         }
       });
     }
@@ -1355,7 +1387,7 @@
       document.getElementById('historialQuitarFiltros').addEventListener('click', () => {
         quitarFiltros();
         contadorActivo = null;
-        aplicarFiltros();
+        aplicarFiltrosAnimando();
       });
 
       function buscarCompleto() {
@@ -1370,6 +1402,14 @@
 
     const contenedorContadores = document.getElementById('contadoresTablero');
     let contadorActivo = null;
+    let animarConteos = false;   // al cargar la página los números se ponen sin contar
+
+    function ponerConteo(el, texto) {
+      const numero = parseInt(texto, 10);
+      if (animarConteos && window.Motion) {
+        Motion.contar(el, parseInt(el.textContent, 10), numero, { sufijo: texto.endsWith('+') ? '+' : '' });
+      } else el.textContent = texto;
+    }
 
     function fechaLocal(d) {
       return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
@@ -1488,8 +1528,9 @@
       });
       columnas.forEach(c => {
         const esActiva = c.dataset.col === siguienteActiva.dataset.tab;
+        const yaEstaba = c.classList.contains('tab-activa');
         c.classList.toggle('tab-activa', esActiva);
-        if (esActiva) {
+        if (esActiva && !yaEstaba) {
           c.classList.remove('columna-cambio');
           void c.offsetWidth;
           c.classList.add('columna-cambio');
@@ -1505,8 +1546,8 @@
       if (!contenedorContadores) return;
       contenedorContadores.querySelectorAll('.chip-filtro').forEach(boton => {
         const clave = boton.dataset.contador;
-        boton.querySelector('.chip-num').textContent =
-          tarjetas.filter(t => cumpleContador(t, clave, ahora)).length;
+        ponerConteo(boton.querySelector('.chip-num'),
+          String(tarjetas.filter(t => cumpleContador(t, clave, ahora)).length));
         boton.classList.toggle('activo', clave === contadorActivo);
         boton.setAttribute('aria-pressed', clave === contadorActivo);
       });
@@ -1526,7 +1567,7 @@
         const boton = evento.target.closest('.chip-filtro');
         if (!boton) return;
         contadorActivo = contadorActivo === boton.dataset.contador ? null : boton.dataset.contador;
-        aplicarFiltros();
+        aplicarFiltrosAnimando();
       });
     }
 
@@ -1534,7 +1575,24 @@
     let temporizadorFiltros = null;
     function aplicarFiltrosDiferido() {
       clearTimeout(temporizadorFiltros);
-      temporizadorFiltros = setTimeout(aplicarFiltros, 150);
+      temporizadorFiltros = setTimeout(aplicarBusqueda, 150);
+    }
+
+    // Buscador: sin deslizamientos; se funden las que aparecen, y no mientras se sigue tecleando.
+    const PAUSA_ENTRE_ANIMACIONES_MS = 400;
+    let ultimaBusqueda = -Infinity;
+    function aplicarBusqueda() {
+      const ahora = performance.now();
+      const tecleando = ahora - ultimaBusqueda < PAUSA_ENTRE_ANIMACIONES_MS;
+      ultimaBusqueda = ahora;
+      if (tecleando || !window.Motion) aplicarFiltros();
+      else Motion.reordenar(tableroPrincipal, aplicarFiltros, { soloEntradas: true });
+    }
+
+    // Filtros elegidos por la persona (la sincronización llama a aplicarFiltros y anima por su cuenta).
+    function aplicarFiltrosAnimando() {
+      if (window.Motion) Motion.reordenar(tableroPrincipal, aplicarFiltros);
+      else aplicarFiltros();
     }
 
     function aplicarFiltros() {
@@ -1599,9 +1657,9 @@
           textoConteo = filtrado ? tarjetasVisibles + (hayMas ? '+' : '') : (contenedor.dataset.total || '0');
         }
         const badge = columna.querySelector('.col-badge');
-        if (badge) badge.textContent = textoConteo;
+        if (badge) ponerConteo(badge, textoConteo);
         const conteoTab = document.querySelector(`.kanban-tab[data-tab="${columna.dataset.col}"] .kanban-tab-conteo`);
-        if (conteoTab) conteoTab.textContent = textoConteo;
+        if (conteoTab) ponerConteo(conteoTab, textoConteo);
         if (tarjetasVisibles > 0) hayVisibles = true;
 
         let aviso = columna.querySelector('.mensaje-sin-coincidencias');
@@ -1634,7 +1692,7 @@
       const columna = select && select.closest('.columna-kanban');
       if (!columna) return;
       filtrosDe(columna.dataset.col)[select.dataset.filtro] = select.value;
-      aplicarFiltros();
+      aplicarFiltrosAnimando();
     });
     // Fecha compacta según urgencia; se recalcula tras cada sincronización y cada minuto
     function hm(d) {
@@ -1715,6 +1773,7 @@
     programarMinuto();
 
     aplicarFiltros();   // badges iniciales (también recalcula los chips)
+    animarConteos = true;
 
     // Modo columnas: los avisos de historial van bajo la navbar (cabecera fija); en pestañas, sobre los resultados.
     (function () {

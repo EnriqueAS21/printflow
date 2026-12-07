@@ -48,6 +48,14 @@
 
 .modal .pf-form .pf-barra { position: sticky; top: 0; z-index: 5; }
 .pf-form .pf-barra .btn { white-space: nowrap; }
+/* ✕ siempre redonda: en pantallas táctiles base.html pone min-height: 44px a los .btn.
+   El área de toque sigue siendo de 44px (::after). */
+.pf-form .pf-barra .pf-cerrar-modal {
+    position: relative;
+    width: 30px; height: 30px; min-width: 0; min-height: 0;
+    aspect-ratio: 1; flex-shrink: 0; padding: 0; font-weight: bold;
+}
+.pf-form .pf-barra .pf-cerrar-modal::after { content: ""; position: absolute; inset: -7px; }
 .pf-form.pf-sin-preview .nota-preview-panel { display: none !important; }
 .pf-form.pf-sin-preview .pf-col-form { flex: 0 0 100%; max-width: 100%; }
 .pf-form .pf-fila-cliente {

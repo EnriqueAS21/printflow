@@ -107,7 +107,7 @@
         <div class="resumen-finanzas">
           <div><div class="rf-label">Total</div><div class="rf-monto">${{ '%.2f'|format(pedido.total_float) }}</div></div>
           <div><div class="rf-label">Pagado</div><div class="rf-monto">${{ '%.2f'|format(pedido.total_pagado) }}</div></div>
-          <div><div class="rf-label">Saldo</div>
+          <div class="rf-saldo"><div class="rf-label">Saldo</div>
             <div class="rf-monto{% if pedido.saldo_restante > 0 %} rf-pendiente{% endif %}">${{ '%.2f'|format(pedido.saldo_restante) }}</div></div>
         </div>
         {% if pedido.requiere_factura %}<div class="rf-factura"><i class="bi bi-receipt me-1"></i>Requiere factura</div>{% endif %}
