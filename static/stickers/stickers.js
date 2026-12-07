@@ -244,19 +244,7 @@
         return redondear(cm * 10, 3);
     }
 
-    function toast(mensaje, tipo = 'danger') {
-        const iconos = { danger: 'x-circle', warning: 'exclamation-triangle', success: 'check-circle', info: 'info-circle' };
-        const el = document.createElement('div');
-        el.className = `toast align-items-center text-bg-${tipo} border-0`;
-        el.setAttribute('role', 'alert');
-        el.setAttribute('aria-live', 'assertive');
-        el.setAttribute('aria-atomic', 'true');
-        el.innerHTML = `<div class="d-flex"><div class="toast-body"><i class="bi bi-${iconos[tipo] || 'info-circle'} me-2"></i>${esc(mensaje)}</div>`
-            + '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button></div>';
-        $('#st-toasts').appendChild(el);
-        el.addEventListener('hidden.bs.toast', () => el.remove());
-        bootstrap.Toast.getOrCreateInstance(el, { delay: tipo === 'danger' ? 6000 : 4500 }).show();
-    }
+    const toast = (mensaje, tipo = 'error') => window.mostrarAviso(mensaje, tipo);
 
     async function errorDe(respuesta) {
         let mensaje = respuesta.status === 413 ? 'El archivo supera el límite de subida' : `Error ${respuesta.status}`;

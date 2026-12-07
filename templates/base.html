@@ -12,6 +12,7 @@
     <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/motion.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/avisos.css') }}" rel="stylesheet">
     <style>
         :root {
             --pf-nav: #1d63ed;
@@ -252,7 +253,7 @@
             var ahora = Date.now();
             if (avisos[mensaje] && ahora - avisos[mensaje] < 8000) return;
             avisos[mensaje] = ahora;
-            if (window.pfAvisar) window.pfAvisar(mensaje);
+            if (window.mostrarAviso) window.mostrarAviso(mensaje, 'error');
         }
         var SIN_PERMISO = 'No tienes permiso para realizar esta acción.';
         window.pfIrAlLogin = irAlLogin;
@@ -610,21 +611,6 @@
     </div>
 
     <main class="py-4">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}
-            <div class="container-fluid px-3">
-              <div style="max-width: 1150px; margin: 0 auto 1rem auto;">
-                {% for category, message in messages %}
-                  <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-                  </div>
-                {% endfor %}
-              </div>
-            </div>
-          {% endif %}
-        {% endwith %}
-
         {% block content %}
         {% endblock %}
     </main>
@@ -667,6 +653,12 @@
 
     <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ url_for('static', filename='js/motion.js') }}"></script>
+    <div id="pfAvisos" class="pf-avisos" aria-live="polite">
+        {%- for category, message in get_flashed_messages(with_categories=true) %}
+        <template data-aviso="{{ category }}">{{ message }}</template>
+        {%- endfor %}
+    </div>
+    <script src="{{ url_for('static', filename='js/avisos.js') }}"></script>
     <script>Motion.bootstrap();</script>
     <script>
     // Menús con posición fija para que los contenedores con overflow: hidden no los recorten.
@@ -745,7 +737,7 @@
                 if (!datos || !datos.success) throw new Error((datos && datos.error) || 'No se pudieron guardar los datos del cliente.');
                 bootstrap.Modal.getOrCreateInstance(modal).hide();
             } catch (err) {
-                alert(err.message || 'No se pudieron guardar los datos del cliente.');
+                mostrarAviso(err.message || 'No se pudieron guardar los datos del cliente.', 'error');
                 boton.disabled = false;
             }
         });

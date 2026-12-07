@@ -1,67 +1,5 @@
-// Requiere static/css/etiquetas.css para los avisos.
-
-let avisoEtiquetaActual = null;
-let avisoEtiquetaTimer = null;
-
-function cerrarAvisoEtiqueta(aviso) {
-  if (avisoEtiquetaActual === aviso) {
-    clearTimeout(avisoEtiquetaTimer);
-    avisoEtiquetaActual = null;
-  }
-  Motion.play(aviso, 'drop', 'leave', { hold: true }).then(() => aviso.remove());
-}
-
-function mostrarToastError(mensaje, clase = 'text-bg-danger', accion = null) {
-  let contenedor = document.getElementById('toastsEtiquetas');
-  if (!contenedor) {
-    contenedor = document.createElement('div');
-    contenedor.id = 'toastsEtiquetas';
-    contenedor.className = 'toast-container position-fixed top-0 end-0 p-3';
-    contenedor.style.zIndex = '1090';
-    document.body.appendChild(contenedor);
-  }
-
-  // Solo un aviso a la vez: el anterior se quita al instante
-  clearTimeout(avisoEtiquetaTimer);
-  if (avisoEtiquetaActual) avisoEtiquetaActual.remove();
-
-  const colores = {
-    'text-bg-primary': 'azul',
-    'text-bg-warning': 'amarillo',
-    'text-bg-success': 'verde',
-    'text-bg-secondary': 'gris',
-    'text-bg-danger': 'rojo'
-  };
-  const color = colores[clase] || 'rojo';
-
-  const aviso = document.createElement('div');
-  aviso.className = `aviso-etiqueta aviso-etiqueta--${color}`;
-  aviso.setAttribute('role', 'alert');
-  aviso.setAttribute('aria-live', 'assertive');
-  aviso.setAttribute('aria-atomic', 'true');
-  aviso.innerHTML =
-    '<div class="aviso-etiqueta__texto"></div>' +
-    `<button type="button" class="btn-close${color === 'amarillo' ? '' : ' btn-close-white'}" aria-label="Cerrar"></button>`;
-  aviso.querySelector('.aviso-etiqueta__texto').textContent = mensaje;
-  aviso.querySelector('.btn-close').addEventListener('click', () => cerrarAvisoEtiqueta(aviso));
-  if (accion) {
-    const boton = document.createElement('button');
-    boton.type = 'button';
-    boton.className = 'btn btn-sm btn-light';
-    boton.textContent = accion.texto;
-    boton.addEventListener('click', () => {
-      cerrarAvisoEtiqueta(aviso);
-      accion.alPulsar();
-    });
-    aviso.querySelector('.btn-close').before(boton);
-  }
-
-  contenedor.appendChild(aviso);
-  Motion.play(aviso, 'drop', 'enter');   // baja desde arriba y regresa ahí al cerrarse
-
-  avisoEtiquetaActual = aviso;
-  avisoEtiquetaTimer = setTimeout(() => cerrarAvisoEtiqueta(aviso), 30000);
-}
+// Cada aviso de etiqueta reemplaza al anterior.
+const avisoEtiqueta = (mensaje, tipo = 'error') => mostrarAviso(mensaje, tipo, { clave: 'etiqueta' });
 
 async function imprimirEtiquetaCard(btn) {
   const textoOriginal = btn.innerHTML;
@@ -80,7 +18,7 @@ async function imprimirEtiquetaCard(btn) {
   btn.innerHTML = spinner('Enviando…');
 
   let folio = btn.dataset.folio || 'este pedido';
-  mostrarToastError(`Enviando etiqueta de ${folio} a la impresora…`, 'text-bg-primary');
+  avisoEtiqueta(`Enviando etiqueta de ${folio} a la impresora…`, 'info');
   let avisoEspera = false;
   try {
     const respuesta = await fetch(btn.dataset.url, {
@@ -124,10 +62,10 @@ async function imprimirEtiquetaCard(btn) {
         btn.style.color = '#fff';
         if (trabajo.modo === 'prueba') {
           btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Lista';
-          mostrarToastError(`Etiqueta de ${folio} lista (la impresora no está activada).`, 'text-bg-secondary');
+          avisoEtiqueta(`Etiqueta de ${folio} lista (la impresora no está activada).`, 'info');
         } else {
           btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Impresa ✓';
-          mostrarToastError(`Etiqueta de ${folio} impresa ✓`, 'text-bg-success');
+          avisoEtiqueta(`Etiqueta de ${folio} impresa ✓`, 'exito');
         }
         await esperar(3000);
         restaurar();
@@ -135,7 +73,7 @@ async function imprimirEtiquetaCard(btn) {
       } else if (trabajo.estado === 'Error') {
         restaurar();
         console.error('Error al imprimir etiqueta', folio, trabajo.mensaje);
-        mostrarToastError(
+        avisoEtiqueta(
           `No se pudo imprimir la etiqueta de ${folio}. Revisa que la impresora esté encendida y vuelve a intentar.`
         );
         return;
@@ -146,7 +84,7 @@ async function imprimirEtiquetaCard(btn) {
         const antes = (trabajo.posicion || 1) - 1;
         if (!avisoEspera && antes > 0) {
           avisoEspera = true;
-          mostrarToastError(`Etiqueta de ${folio} en espera. Hay ${antes} antes.`, 'text-bg-warning');
+          avisoEtiqueta(`Etiqueta de ${folio} en espera. Hay ${antes} antes.`, 'advertencia');
         }
       } else {
         restaurar();
@@ -156,14 +94,14 @@ async function imprimirEtiquetaCard(btn) {
 
     restaurar();
     console.error('Etiqueta sin confirmar después de 90 s', folio);
-    mostrarToastError(
+    avisoEtiqueta(
       `La etiqueta de ${folio} está tardando. Revisa si salió antes de volver a mandarla.`,
-      'text-bg-warning'
+      'advertencia'
     );
   } catch (error) {
     restaurar();
     console.error('Error al imprimir etiqueta', folio, error);
-    mostrarToastError(
+    avisoEtiqueta(
       error instanceof TypeError
         ? 'No se pudo conectar con el sistema. Intenta de nuevo.'
         : `No se pudo imprimir la etiqueta de ${folio}. Revisa que la impresora esté encendida y vuelve a intentar.`

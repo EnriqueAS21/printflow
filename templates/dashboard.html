@@ -3,7 +3,6 @@
 {% block title %}Área Creativa - Dashboard de Pedidos{% endblock %}
 
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/etiquetas.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/info_produccion.css') }}">
 {# base.html decide columnas o pestañas con este dato antes del primer pintado. #}
 {% if columnas_produccion %}
@@ -737,7 +736,7 @@
         }
         if (!respuesta.ok) {
           const datos = await respuesta.json().catch(() => null);
-          alert(datos?.error || ERROR_CARGA);
+          mostrarAviso(datos?.error || ERROR_CARGA, 'error');
           return;
         }
         contenido.innerHTML = await respuesta.text();
@@ -754,7 +753,7 @@
         window.inicializarEdicionPedidoAjax?.(formulario);
         bootstrap.Modal.getOrCreateInstance(modal).show(boton);
       } catch (error) {
-        if (error.name !== 'AbortError') alert(ERROR_CARGA);
+        if (error.name !== 'AbortError') mostrarAviso(ERROR_CARGA, 'error');
       } finally {
         mostrarCarga(boton, false);
         if (solicitud === controlador) solicitud = null;

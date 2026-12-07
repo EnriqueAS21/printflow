@@ -174,7 +174,7 @@
   async function guardarOrden() {
     const orden = bloques().map(bloque => Number(bloque.dataset.id));
     try { await post({accion:'reordenar', orden}); }
-    catch (error) { pfAvisar(error.message); setTimeout(() => window.location.reload(), 1500); }
+    catch (error) { mostrarAviso(error.message, 'error'); setTimeout(() => window.location.reload(), 1500); }
   }
 
   formNueva.addEventListener('submit', async evento => {
@@ -190,7 +190,7 @@
         ruta:{pasos:[], id_proceso_principal:null},
       });
       window.location.reload();
-    } catch (error) { pfAvisar(error.message); boton.disabled = false; }
+    } catch (error) { mostrarAviso(error.message, 'error'); boton.disabled = false; }
   });
 
   function inicializarEditor(bloque) {
@@ -220,7 +220,7 @@
       const panel = bloque.querySelector('.regla-panel');
       const editor = inicializarEditor(bloque);
       const errores = editor.validar();
-      if (errores.length) { pfAvisar(errores.join(' ')); return; }
+      if (errores.length) { mostrarAviso(errores.join(' '), 'error'); return; }
       try {
         await post({
           accion:'editar',
@@ -231,7 +231,7 @@
           ruta:editor.obtener(),
         });
         window.location.reload();
-      } catch (error) { pfAvisar(error.message); }
+      } catch (error) { mostrarAviso(error.message, 'error'); }
       return;
     }
 
@@ -260,7 +260,7 @@
       const activos = bloques().filter(item => item.dataset.activo === '1');
       const inactivos = bloques().filter(item => item.dataset.activo === '0');
       [...activos, ...inactivos].forEach(item => lista.appendChild(item));
-    } catch (error) { interruptor.checked = !interruptor.checked; pfAvisar(error.message); }
+    } catch (error) { interruptor.checked = !interruptor.checked; mostrarAviso(error.message, 'error'); }
   });
 
   const prueba = document.getElementById('descripcionPrueba');

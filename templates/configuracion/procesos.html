@@ -264,7 +264,7 @@
     normalizarGrupos();
     const orden = [...filasEditables(), sistemaFila()].filter(Boolean).map(fila => Number(fila.dataset.id));
     try { await post({ accion: 'reordenar', orden }); }
-    catch (error) { pfAvisar(error.message); setTimeout(() => window.location.reload(), 1500); }
+    catch (error) { mostrarAviso(error.message, 'error'); setTimeout(() => window.location.reload(), 1500); }
   }
 
   formNuevo.addEventListener('submit', async evento => {
@@ -275,7 +275,7 @@
       await post({ accion: 'crear', nombre: formNuevo.elements.nombre.value });
       window.location.reload();
     } catch (error) {
-      pfAvisar(error.message);
+      mostrarAviso(error.message, 'error');
       boton.disabled = false;
     }
   });
@@ -345,7 +345,7 @@
         if (menu) menu.setAttribute('aria-label', `Acciones para ${resultado.nombre}`);
         cancelarEdicion(input);
       } catch (error) {
-        pfAvisar(error.message);
+        mostrarAviso(error.message, 'error');
         input.focus();
       }
     }
@@ -374,7 +374,7 @@
       conteo.textContent = String(filasEditables().length);
     } catch (error) {
       interruptor.checked = !interruptor.checked;
-      pfAvisar(error.message);
+      mostrarAviso(error.message, 'error');
     }
   });
 

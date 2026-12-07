@@ -120,16 +120,6 @@
                         return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
                     }
 
-                    function mostrarToast(mensaje) {
-                        const toast = document.getElementById('pf-notif-toast');
-                        const texto = document.getElementById('pf-notif-toast-texto');
-                        if (!toast || !texto) return;
-                        const titulo = toast.querySelector('.toast-header strong');
-                        if (titulo) titulo.textContent = 'Pedido actualizado';
-                        texto.textContent = mensaje;
-                        bootstrap.Toast.getOrCreateInstance(toast).show();
-                    }
-
                     function cerrarModal(form) {
                         const modal = form.closest('.modal');
                         if (modal) bootstrap.Modal.getOrCreateInstance(modal).hide();
@@ -219,7 +209,7 @@
 
                                 if (resultado?.duplicado) {
                                     cerrarModal(form);
-                                    mostrarToast(resultado.mensaje);
+                                    mostrarAviso(resultado.mensaje, 'info');
                                     try {
                                         await refrescarTarjeta(form, idPedido);
                                     } catch (errorRefresco) {
@@ -233,7 +223,7 @@
 
                                 cerrarModal(form);
                                 if (resultado.recargar) {
-                                    mostrarToast(resultado.mensaje);
+                                    mostrarAviso(resultado.mensaje, 'exito');
                                     if (resultado.url_pdf) descargarPdf(resultado.url_pdf);
                                     setTimeout(() => window.location.reload(), resultado.url_pdf ? 300 : 0);
                                     return;
@@ -246,7 +236,7 @@
                                         actualizarContadores();
                                     }
                                 }
-                                mostrarToast(resultado.mensaje);
+                                mostrarAviso(resultado.mensaje, 'exito');
                                 if (resultado.url_pdf) descargarPdf(resultado.url_pdf);
                             } catch (errorGuardado) {
                                 if (error) {

@@ -667,8 +667,10 @@
   // Va después de mover la tarjeta y en otra tarea: print() detiene el JavaScript mientras
   // el diálogo está abierto, y un fallo aquí no debe afectar al tablero.
   function imprimirEntrega(url) {
-    const avisar = () => mostrarToastError('No se pudo imprimir el ticket de entrega', 'text-bg-secondary',
-      { texto: 'Reintentar', alPulsar: () => imprimirEntrega(url) });
+    const avisar = () => mostrarAviso('No se pudo imprimir el ticket de entrega', 'advertencia', {
+      accion: { texto: 'Reintentar', alPulsar: () => imprimirEntrega(url) },
+      duracion: 30000,   // da tiempo de reintentar
+    });
     setTimeout(async () => {
       try {
         await window.imprimirTicket(url);
@@ -699,9 +701,9 @@
         aplicarCambioLocal(datos.pedido_id, datos.tarjeta);
         if (datos.url_ticket_entrega) imprimirEntrega(datos.url_ticket_entrega);
       }
-      else mostrarToastError(datos.error || ERROR_CAMBIO_ESTADO);
+      else mostrarAviso(datos.error || ERROR_CAMBIO_ESTADO, 'error');
     } catch (error) {
-      mostrarToastError(ERROR_CAMBIO_ESTADO);
+      mostrarAviso(ERROR_CAMBIO_ESTADO, 'error');
     }
     delete form.dataset.enviando;
     botones.forEach(boton => { boton.disabled = false; });

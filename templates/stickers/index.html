@@ -208,7 +208,7 @@
     }
     @media (max-width: 991.98px) { .preview-box { height: 60vh; min-height: 300px; } }
     /* Los avisos emergentes salen por encima de la barra inferior, sin tapar sus botones. */
-    @media (min-width: 992px) { #st-toasts { bottom: 56px !important; } }
+    @media (min-width: 992px) { .pf-avisos { bottom: 56px; } }
     .vista-barra { display: flex; align-items: center; gap: .4rem; margin-bottom: .4rem; }
     .vista-etiqueta { font-weight: 600; font-size: .875rem; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .btn-avisos {
@@ -625,8 +625,6 @@
         </div>
     </div>
 </div>
-
-<div class="toast-container position-fixed bottom-0 end-0 p-3" id="st-toasts" style="z-index: 1100;"></div>
 {% endblock %}
 
 {% block scripts %}
