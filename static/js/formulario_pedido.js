@@ -364,6 +364,10 @@ window.cargarBuscadorProductos ??= function (callback) {
             requestAnimationFrame(ajustarAnchoIframe);
         });
         form.closest('.modal')?.addEventListener('shown.bs.modal', cargarVistaPrevia, { signal: limpieza.signal });
+        // Edición con esqueleto: si el modal ya terminó de abrirse, "shown" no vuelve a llegar.
+        // (_isShown y _isTransitioning son internos de Bootstrap 5.3.)
+        const abierto = form.closest('.modal') && bootstrap.Modal.getInstance(form.closest('.modal'));
+        if (abierto?._isShown && !abierto._isTransitioning) cargarVistaPrevia();
         modal.addEventListener('hidden.bs.modal', () => {
             hogar.appendChild(contenido);
             requestAnimationFrame(ajustarAnchoIframe);

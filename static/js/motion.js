@@ -11,6 +11,7 @@
      Motion.saved(celdaEl)    Motion.invalid(inputEl)    Motion.rowAdded(filaEl)
      Motion.swap(contenedor, nuevoHTML, 'forward' | 'back' | 'view')
      Motion.toggle(colapsableEl)    Motion.tabs(barra)    Motion.pageTabs({...})
+     Motion.height(el, desdePx, hastaPx)
      Motion.bootstrap()       // modales con data-motion (data-motion="centro": sin hoja ni origen)
    Ajustes: Motion.timeScale = 5 (más lento), Motion.off(), Motion.on().
    ===================================================================== */
@@ -394,6 +395,23 @@
               : direction === 'back'    ? 'm-nav-back'
               : 'm-view-enter';
     return run(container, cls);
+  }
+
+  /* ---------- Alto ----------
+     Única excepción a transform/opacity: para contenido que cambia de golpe dentro de un
+     diálogo. No usar en el tablero. Al terminar el elemento vuelve a su alto automático. */
+  function height(el, from, to) {
+    if (!el || instant() || reduced() || Math.abs(to - from) < 1) return Promise.resolve('done');
+    if (el._motionOverflow === undefined) el._motionOverflow = el.style.overflow;
+    el.style.overflow = 'hidden';
+    return animate(el, [{ height: `${from}px` }, { height: `${to}px` }], { dur: 'med', ease: 'in-out' })
+      .then((result) => {
+        if (result === 'done') {
+          el.style.overflow = el._motionOverflow;
+          delete el._motionOverflow;
+        }
+        return result;
+      });
   }
 
   /* ---------- Acordeones ---------- */
@@ -781,7 +799,7 @@
     get presets() { return presets(); },
     animate, play, release,
     run, enter, leave, show, hide, openModal, closeModal,
-    saved, invalid, rowAdded, swap, toggle, tabs, pageTabs, bars,
+    saved, invalid, rowAdded, swap, toggle, height, tabs, pageTabs, bars,
     reduced, isPhone, bootstrap,
     medir, flip, ghostOut, attention, stagger,
   };

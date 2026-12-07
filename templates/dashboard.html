@@ -690,6 +690,58 @@
     </div>
   </div>
 </div>
+
+{# Se ve mientras llega el formulario de edición; solo si tarda más de 150 ms (.pf-esqueleto). #}
+<template id="esqueletoEditarPedido">
+  <div class="container-fluid mt-4 mb-5 pf-form pf-esqueleto">
+    <div class="pf-barra px-4 py-2 text-white d-flex align-items-center gap-3 fw-bold mb-3 rounded-pill"
+         style="background-color: var(--ac-blue, #0088ff);">
+      <span data-esqueleto-titulo role="status">Cargando pedido…</span>
+      <button type="button" class="btn btn-danger btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center ms-auto"
+              data-bs-dismiss="modal" aria-label="Cerrar" style="width: 30px; height: 30px; font-weight: bold;">✕</button>
+    </div>
+    <div class="row g-4 pf-layout" data-esqueleto-cuerpo aria-hidden="true">
+      <div class="col-lg-6 pf-col-form">
+        <div class="form-card">
+          <div class="skeleton mb-3" style="width: 55%; height: 20px;"></div>
+          <div class="pf-fila-cliente">
+            {% for _ in range(4) %}<div class="skeleton rounded-pill" style="height: 38px;"></div>{% endfor %}
+          </div>
+        </div>
+        <div class="form-card">
+          <div class="skeleton mb-3" style="width: 25%; height: 20px;"></div>
+          {% for _ in range(3) %}
+          <div class="d-flex gap-2 mb-2">
+            <div class="skeleton rounded-pill" style="flex: 1; height: 38px;"></div>
+            <div class="skeleton rounded-pill" style="flex: 4; height: 38px;"></div>
+            <div class="skeleton rounded-pill" style="flex: 2; height: 38px;"></div>
+            <div class="skeleton rounded-pill" style="flex: 2; height: 38px;"></div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="form-card">
+          <div class="skeleton mb-3" style="width: 15%; height: 20px;"></div>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            {% for _ in range(3) %}<div class="skeleton rounded-pill" style="width: 110px; height: 38px;"></div>{% endfor %}
+            <div class="skeleton rounded-pill ms-auto" style="width: 130px; height: 38px;"></div>
+          </div>
+          <div class="skeleton" style="width: 60%; height: 16px;"></div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-block nota-preview-panel">
+        <div class="form-card">
+          <div class="skeleton mb-3" style="width: 45%; height: 20px;"></div>
+          <div class="skeleton" style="height: 420px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-card text-center" data-esqueleto-error role="alert" hidden>
+      <p class="fw-semibold mb-3" data-esqueleto-mensaje></p>
+      <button type="button" class="btn btn-primary rounded-pill px-4" data-esqueleto-reintentar>Reintentar</button>
+      <button type="button" class="btn btn-outline-secondary rounded-pill px-4 ms-2" data-bs-dismiss="modal">Cerrar</button>
+    </div>
+  </div>
+</template>
 {% endif %}
 
 {% if puede_crear_ticket %}
@@ -712,19 +764,68 @@
     const modal = document.getElementById('modalEditarPedido');
     if (!modal) return;
     const contenido = document.getElementById('modalEditarPedidoContenido');
-    const ERROR_CARGA = 'No se pudo abrir el pedido. Intenta de nuevo.';
+    const plantilla = document.getElementById('esqueletoEditarPedido');
+    const ERROR_CARGA = 'No se pudo cargar el pedido';
+    const ESPERA_ESQUELETO = 150;   // ms; el mismo retraso que .pf-esqueleto
     let solicitud = null;
 
-    function mostrarCarga(boton, cargando) {
-      boton.disabled = cargando;
-      boton.querySelector('i').className = cargando ? 'spinner-border spinner-border-sm' : 'bi bi-pencil-square';
+    function vaciar() {
+      const form = contenido.querySelector('.tabla-productos-dinamica')?.closest('form');
+      if (form) window.destruirFormularioPedido(form);
+      contenido.innerHTML = '';
     }
 
-    async function abrirEdicion(boton) {
+    function ponerEsqueleto() {
+      vaciar();
+      contenido.appendChild(plantilla.content.cloneNode(true));
+      let sinVistaPrevia = false;
+      try { sinVistaPrevia = localStorage.getItem('pf_vista_previa_oculta') === '1'; } catch (_e) { /* sin almacenamiento */ }
+      contenido.firstElementChild.classList.toggle('pf-sin-preview', sinVistaPrevia);
+    }
+
+    // Sin reintento: el servidor respondió que ese pedido no se puede editar.
+    function mostrarError(boton, mensaje, reintentable) {
+      ponerEsqueleto();
+      const caja = contenido.firstElementChild;
+      caja.classList.remove('pf-esqueleto');
+      caja.querySelector('[data-esqueleto-titulo]').textContent = 'Editar pedido';
+      caja.querySelector('[data-esqueleto-cuerpo]').remove();
+      caja.querySelector('[data-esqueleto-error]').hidden = false;
+      caja.querySelector('[data-esqueleto-mensaje]').textContent = mensaje;
+      const reintentar = caja.querySelector('[data-esqueleto-reintentar]');
+      reintentar.hidden = !reintentable;
+      reintentar.addEventListener('click', () => cargar(boton));
+    }
+
+    function ponerFormulario(html, conTransicion) {
+      const altoAntes = contenido.offsetHeight;
+      vaciar();
+      contenido.innerHTML = html;
+      contenido.querySelectorAll('script').forEach(script => {
+        const ejecutable = document.createElement('script');
+        [...script.attributes].forEach(atributo => {
+          ejecutable.setAttribute(atributo.name, atributo.value);
+        });
+        ejecutable.textContent = script.textContent;
+        script.replaceWith(ejecutable);
+      });
+      const formulario = contenido.querySelector('.tabla-productos-dinamica').closest('form');
+      window.inicializarFormularioPedido(formulario);
+      window.inicializarEdicionPedidoAjax?.(formulario);
+      if (!conTransicion || !window.Motion) return;
+      Motion.play(contenido, 'fade', 'enter', { dur: 'fast' });
+      // En pantalla angosta el modal es de pantalla completa. Lo que queda bajo el borde no se ve.
+      if (window.matchMedia('(min-width: 992px)').matches) {
+        Motion.height(contenido, altoAntes, Math.min(contenido.offsetHeight, window.innerHeight));
+      }
+    }
+
+    async function cargar(boton) {
       solicitud?.abort();
       const controlador = new AbortController();
       solicitud = controlador;
-      mostrarCarga(boton, true);
+      ponerEsqueleto();
+      const inicio = performance.now();
       try {
         const respuesta = await fetch(boton.dataset.editarUrl, {
           headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -736,43 +837,38 @@
         }
         if (!respuesta.ok) {
           const datos = await respuesta.json().catch(() => null);
-          mostrarAviso(datos?.error || ERROR_CARGA, 'error');
+          if (controlador.signal.aborted) return;
+          mostrarError(boton, datos?.error || ERROR_CARGA, !(respuesta.status < 500 && datos?.error));
           return;
         }
-        contenido.innerHTML = await respuesta.text();
-        contenido.querySelectorAll('script').forEach(script => {
-          const ejecutable = document.createElement('script');
-          [...script.attributes].forEach(atributo => {
-            ejecutable.setAttribute(atributo.name, atributo.value);
-          });
-          ejecutable.textContent = script.textContent;
-          script.replaceWith(ejecutable);
-        });
-        const formulario = contenido.querySelector('.tabla-productos-dinamica').closest('form');
-        window.inicializarFormularioPedido(formulario);
-        window.inicializarEdicionPedidoAjax?.(formulario);
-        bootstrap.Modal.getOrCreateInstance(modal).show(boton);
+        const html = await respuesta.text();
+        if (controlador.signal.aborted) return;
+        ponerFormulario(html, performance.now() - inicio > ESPERA_ESQUELETO);
       } catch (error) {
-        if (error.name !== 'AbortError') mostrarAviso(ERROR_CARGA, 'error');
+        if (!controlador.signal.aborted) {
+          console.error(error);
+          mostrarError(boton, ERROR_CARGA, true);
+        }
       } finally {
-        mostrarCarga(boton, false);
         if (solicitud === controlador) solicitud = null;
       }
     }
 
     document.addEventListener('click', evento => {
       const boton = evento.target.closest('[data-editar-url]');
-      if (boton) abrirEdicion(boton);
+      if (!boton) return;
+      cargar(boton);
+      bootstrap.Modal.getOrCreateInstance(modal).show(boton);
     });
 
+    // Los eventos del modal de la nota (anidado) burbujean hasta aquí.
+    modal.addEventListener('hide.bs.modal', evento => {
+      if (evento.target === modal) solicitud?.abort();
+    });
     modal.addEventListener('hidden.bs.modal', evento => {
-      if (evento.target !== modal) return;   // el modal de la nota va anidado y su evento burbujea
+      if (evento.target !== modal) return;
       // Después del evento: los buscadores cierran sus sugerencias mirando el input aún en el DOM.
-      setTimeout(() => {
-        const form = contenido.querySelector('.tabla-productos-dinamica')?.closest('form');
-        if (form) window.destruirFormularioPedido(form);
-        contenido.innerHTML = '';
-      });
+      setTimeout(vaciar);
     });
   })();
 

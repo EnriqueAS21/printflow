@@ -1,4 +1,6 @@
 .modal-pedido { width: 95vw; max-width: 1600px; }
+/* Esqueleto de editar pedido: aparece solo si la respuesta tarda. */
+.pf-esqueleto { animation: m-fade-in var(--dur-fast) var(--ease-out) 150ms both; }
 @media (max-width: 991.98px) {
     .modal-pedido.modal-fullscreen-lg-down { width: 100%; max-width: none; margin: 0; }
 }

@@ -93,7 +93,7 @@
 @keyframes m-flash-error   { from { background-color: var(--flash-error) }   to { background-color: transparent } }
 @keyframes m-flash-new     { from { background-color: var(--flash-new) }     to { background-color: transparent } }
 
-@keyframes m-shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+@keyframes m-shimmer { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
 
 /* ---------- 3. Clases de entrada / salida (las pone motion.js) ---------- */
 
@@ -221,11 +221,19 @@
 
 /* ---------- 6. Carga (útil con internet lento) ---------- */
 .skeleton {
-  background: linear-gradient(90deg, #eceef1 25%, #f5f6f8 50%, #eceef1 75%);
-  background-size: 200% 100%;
-  animation: m-shimmer var(--dur-shimmer) linear infinite;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;   /* Safari: recorta el brillo en las esquinas redondeadas */
+  background-color: #eceef1;
   border-radius: 6px;
   color: transparent !important;
+}
+.skeleton::after {   /* el brillo se mueve con transform */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #f8f9fa, transparent);
+  animation: m-shimmer var(--dur-shimmer) linear infinite;
 }
 
 /* ---------- 7. Modales de Bootstrap con data-motion (Motion.bootstrap) ---------- */
@@ -272,5 +280,5 @@
   .m-bar-grow { animation: m-fade-in var(--dur-fast) var(--ease-out) both; }
   .tab-indicator, .m-bar-fill, .m-chevron, .card-hover, .m-collapse, .m-collapse.is-open { transition: none; }
   .card-hover:hover, .btn:where(:not(.m-no-press)):active { transform: none; }
-  .skeleton { animation: none; }
+  .skeleton::after { content: none; }
 }
