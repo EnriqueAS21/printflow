@@ -41,7 +41,7 @@
     display: flex; flex-direction: column; gap: 10px;
     max-height: 0; overflow: hidden; opacity: 0; padding: 0 12px;
     border: 1px solid #e5e7eb; border-radius: 16px; background: #f7f8fa;
-    transition: max-height 150ms ease, opacity 150ms ease, padding 150ms ease;
+    transition: max-height var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), padding var(--dur-fast) var(--ease-out);
 }
 .pedido-pago-panel.abierto { max-height: 420px; opacity: 1; padding: 12px; }
 .pedido-pago-panel[hidden] { display: none; }

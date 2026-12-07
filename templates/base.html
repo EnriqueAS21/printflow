@@ -79,7 +79,7 @@
         .pf-links { gap: .25rem; }
         .pf-links .nav-link {
             color: #fff; font-weight: 500; font-size: 1.05rem; padding: .55rem 1.15rem;
-            border-radius: 999px; transition: background .15s;
+            border-radius: 999px; transition: background var(--dur-fast) var(--ease-out);
         }
         .pf-links .nav-link:hover { background: rgba(255, 255, 255, .14); color: #fff; }
         .pf-links .nav-link.active { background: rgba(255, 255, 255, .24); color: #fff; }
@@ -532,7 +532,7 @@
     </nav>
 
     {% if usuario_actual %}
-    <div class="modal fade pf-notif" id="pfNotifModal" tabindex="-1" aria-labelledby="pfNotifModalTitulo" aria-hidden="true">
+    <div class="modal fade pf-notif" data-motion="centro" id="pfNotifModal" tabindex="-1" aria-labelledby="pfNotifModalTitulo" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">

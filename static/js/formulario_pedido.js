@@ -368,7 +368,8 @@ window.cargarBuscadorProductos ??= function (callback) {
             hogar.appendChild(contenido);
             requestAnimationFrame(ajustarAnchoIframe);
         });
-        const observadorPreview = new ResizeObserver(ajustarAnchoIframe);
+        // Ajustar cambia el tamaño de lo observado: se hace en el siguiente cuadro.
+        const observadorPreview = new ResizeObserver(() => requestAnimationFrame(ajustarAnchoIframe));
         observadorPreview.observe(contenido);
         observadorPreview.observe(modalHost);
         window.addEventListener('resize', ajustarAnchoIframe, { signal: limpieza.signal });

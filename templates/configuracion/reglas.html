@@ -292,7 +292,7 @@
   });
 
   if (window.Sortable) new Sortable(lista, {
-    animation:150, handle:'.regla-arrastre', draggable:'.regla-bloque', onEnd:guardarOrden,
+    animation: Motion.tokens.dur.fast, easing: Motion.tokens.ease['in-out'], handle:'.regla-arrastre', draggable:'.regla-bloque', onEnd:guardarOrden,
   });
 })();
 </script>

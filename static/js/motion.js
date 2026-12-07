@@ -11,7 +11,7 @@
      Motion.saved(celdaEl)    Motion.invalid(inputEl)    Motion.rowAdded(filaEl)
      Motion.swap(contenedor, nuevoHTML, 'forward' | 'back' | 'view')
      Motion.toggle(colapsableEl)    Motion.tabs(barra)    Motion.pageTabs({...})
-     Motion.bootstrap()       // modales de Bootstrap marcados con data-motion
+     Motion.bootstrap()       // modales con data-motion (data-motion="centro": sin hoja ni origen)
    Ajustes: Motion.timeScale = 5 (más lento), Motion.off(), Motion.on().
    ===================================================================== */
 (function (global) {
@@ -172,6 +172,7 @@
       scale: pair({ opacity: 0, transform: `scale(${t.scaleFrom})` }, { opacity: 1, transform: 'none' }),
       rise: pair({ opacity: 0, transform: `translateY(${t.move.sm})` }, { opacity: 1, transform: 'none' }),
       up: pair({ opacity: 0, transform: `translateY(${t.move.md})` }, { opacity: 1, transform: 'none' }),
+      drop: pair({ opacity: 0, transform: `translateY(-${t.move.sm})` }, { opacity: 1, transform: 'none' }),
       sheet: pair({ transform: 'translateY(100%)' }, { transform: 'none' }),
       panelRight: pair({ transform: 'translateX(100%)' }, { transform: 'none' }),
       panelLeft: pair({ transform: 'translateX(-100%)' }, { transform: 'none' }),
@@ -559,8 +560,10 @@
     document.addEventListener('show.bs.modal', (e) => {
       const modal = e.target;
       if (!modal.matches(MODAL) || e.defaultPrevented) return;
-      modal.classList.toggle('m-sheet', isPhone());
-      const trigger = resolveTrigger(e.relatedTarget);
+      // data-motion="centro": crece desde el centro, también en el teléfono.
+      const centered = modal.dataset.motion === 'centro';
+      modal.classList.toggle('m-sheet', !centered && isPhone());
+      const trigger = centered ? null : resolveTrigger(e.relatedTarget);
       modal._motionObserver?.disconnect();
       // Se anima en cuanto Bootstrap pone .show: antes del primer pintado.
       modal._motionObserver = new MutationObserver(() => {

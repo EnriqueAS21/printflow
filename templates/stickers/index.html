@@ -220,13 +220,13 @@
     .popover-avisos { max-width: 380px; font-size: .8125rem; }
 
     .preview-box { position: relative; background: #f6f7f9; border-radius: 12px; overflow: hidden; }
-    .preview-svg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: .75rem .75rem 1.9rem; transition: opacity .15s; }
+    .preview-svg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: .75rem .75rem 1.9rem; transition: opacity var(--dur-fast) var(--ease-out); }
     .preview-svg svg { max-width: 100%; max-height: 100%; width: 100%; height: 100%; }
     .preview-box.cargando .preview-svg { opacity: .45; }
     .preview-box.a-lo-ancho .preview-svg { display: block; overflow: hidden auto; }
     .preview-box.a-lo-ancho .preview-svg svg { display: block; height: auto; max-height: none; }
     .btn-mini.btn-ajustar { position: absolute; top: .5rem; right: .5rem; z-index: 3; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .18); }
-    .preview-spinner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .15s; }
+    .preview-spinner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity var(--dur-fast) var(--ease-out); }
     .preview-box.cargando .preview-spinner { opacity: 1; }
     .preview-vacio { color: #8a8f98; text-align: center; }
     .preview-vacio i { font-size: 1.8rem; display: block; margin-bottom: .35rem; }
@@ -238,7 +238,7 @@
         position: absolute; z-index: 4; pointer-events: none; max-width: 240px; background: #212529; color: #fff;
         border-radius: 8px; font-size: .76rem; line-height: 1.3; padding: .3rem .55rem;
     }
-    .diseno-fila { transition: box-shadow .2s, border-color .2s; }
+    .diseno-fila { transition: box-shadow var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
     .diseno-fila.destacada { border-color: var(--pf-nav); box-shadow: 0 0 0 3px rgba(29, 99, 237, .35); }
     .leyenda {
         position: absolute; left: .5rem; bottom: .4rem; display: flex; gap: .75rem; pointer-events: none;
@@ -276,7 +276,7 @@
 
     .zona-subida {
         border: 2px dashed #d6dbe3; border-radius: 12px; padding: .6rem; text-align: center; color: #6c757d;
-        cursor: pointer; transition: border-color .15s, background .15s;
+        cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
     }
     .zona-subida.arrastrando, .zona-subida:hover { border-color: var(--pf-nav); background: #f3f7ff; color: var(--pf-nav); }
     .subida-item { font-size: .76rem; margin-top: .35rem; }
@@ -286,7 +286,7 @@
     .bib-grid { display: grid; grid-template-columns: repeat(auto-fill, 140px); gap: .6rem; justify-content: start; }
     .bib-card {
         width: 140px; position: relative; border: 2px solid #f0f0f0; border-radius: 12px; padding: .35rem;
-        cursor: pointer; background: #fff; transition: border-color .15s;
+        cursor: pointer; background: #fff; transition: border-color var(--dur-fast) var(--ease-out);
     }
     .bib-card:hover { border-color: #d6dbe3; }
     .bib-card.sel { border-color: var(--pf-nav); background: #f3f7ff; }
@@ -297,7 +297,7 @@
     .bib-check {
         position: absolute; top: .4rem; left: .4rem; width: 22px; height: 22px; border-radius: 50%;
         background: var(--pf-nav); color: #fff; display: flex; align-items: center; justify-content: center;
-        opacity: 0; transition: opacity .15s;
+        opacity: 0; transition: opacity var(--dur-fast) var(--ease-out);
     }
     .bib-card.sel .bib-check { opacity: 1; }
     .bib-acciones { position: absolute; top: .4rem; right: .4rem; display: flex; gap: .25rem; }

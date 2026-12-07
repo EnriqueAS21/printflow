@@ -18,7 +18,7 @@
 .pf-form .form-control, .pf-form .form-select { border-radius: 50px; background-color: #F2F2F2; }
 .pf-form .factura-mayusculas { text-transform: uppercase; }
 .pf-form textarea.form-control { border-radius: 16px; }
-.pf-form .panel-desplegable-animado { transition: all 0.3s ease-in-out; }
+.pf-form .panel-desplegable-animado { transition: all var(--dur-med) var(--ease-in-out); }
 .pf-cliente-sugerencias {
     position: fixed; z-index: 1060;
     max-height: 280px; overflow-y: auto; border-radius: 16px;

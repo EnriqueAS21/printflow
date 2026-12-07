@@ -45,7 +45,7 @@
     flex: none; display: inline-flex; align-items: center; gap: .35rem;
     background: #fff; border: 1px solid #ced4da; border-radius: 999px;
     padding: 6px 14px; font-size: .85rem; line-height: 1.4; color: #212529; cursor: pointer;
-    transition: border-color .15s, box-shadow .15s;
+    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
   .chip-filtro:hover { border-color: #9aa5b1; }
   .chip-filtro.activo { border-color: var(--ac-blue); box-shadow: 0 0 0 1px var(--ac-blue); }
@@ -126,7 +126,7 @@
     font-size: 0.85rem;
     font-weight: 500;
     cursor: pointer;
-    transition: opacity 0.2s;
+    transition: opacity var(--dur-fast) var(--ease-out);
   }
   .btn-filter-pill:hover {
     opacity: 0.85;
@@ -150,7 +150,7 @@
     margin-bottom: 1.25rem;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
     position: relative;
-    transition: transform 0.15s ease;
+    transition: transform var(--dur-fast) var(--ease-out);
   }
   .pedido-card:hover {
     transform: translateY(-2px);
@@ -280,7 +280,7 @@
     justify-content: center;
     align-items: center;
     gap: 0.4rem;
-    transition: filter 0.2s;
+    transition: filter var(--dur-fast) var(--ease-out);
   }
   .btn-status-transition:hover {
     filter: brightness(0.95);
@@ -314,12 +314,16 @@
   .btn-expandir { display: block; width: 100%; background: none; border: none; color: #adb5bd;
                   padding: 0; line-height: 1; font-size: .8rem; margin-top: .1rem; }
   .btn-expandir:hover { color: var(--ac-blue); }
-  .btn-expandir i { display: inline-block; transition: transform .2s; }
+  .btn-expandir i { display: inline-block; transition: transform var(--dur-med) var(--ease-in-out); }
   .btn-expandir[aria-expanded="true"] i { transform: rotate(180deg); }
 
 .modal-backdrop {
   background-color: rgba(15, 23, 42, 0.45) !important;
-  transition: opacity 0.2s linear !important;
+  transition: opacity var(--dur-exit-fast) var(--ease-in) !important;
+}
+
+.modal-backdrop.fade.show:not(.m-backdrop) {
+  transition: opacity var(--dur-fast) var(--ease-out) !important;
 }
 
 .modal-backdrop.show:not(.m-backdrop) {
@@ -338,8 +342,11 @@
 }
 
 /* El diálogo desaparece al mismo tiempo que el fondo. */
-.modal.fade .modal-dialog {
-  transition: transform 0.2s ease-out, opacity 0.2s ease-out !important;
+.modal.fade:not([data-motion]) .modal-dialog {
+  transition: transform var(--dur-exit) var(--ease-in), opacity var(--dur-exit) var(--ease-in) !important;
+}
+.modal.fade.show:not([data-motion]) .modal-dialog {
+  transition: transform var(--dur-med) var(--ease-out), opacity var(--dur-med) var(--ease-out) !important;
 }
 
   .btn-whatsapp { display: inline-flex; align-items: center; gap: .4rem; background: #25d366; color: #fff;
@@ -348,10 +355,10 @@
 
   /* Producción en columnas: las vacías se ocultan (siguen en el DOM para que la sincronización pueda
      insertar) y las visibles se reparten el ancho. La clase la alterna columnasProduccion. */
-  html[data-modo="columnas"] .kanban-produccion { display: grid; grid-template-columns: var(--cols, repeat(4, minmax(280px, 1fr))); transition: grid-template-columns .2s ease; overflow-x: auto; }
+  html[data-modo="columnas"] .kanban-produccion { display: grid; grid-template-columns: var(--cols, repeat(4, minmax(280px, 1fr))); transition: grid-template-columns var(--dur-med) var(--ease-in-out); overflow-x: auto; }
   html[data-modo="columnas"] .kanban-produccion > .columna-kanban {
     width: auto; max-width: none; min-width: 0; overflow: hidden;
-    transition: opacity .2s ease, padding .2s ease, visibility .2s;
+    transition: opacity var(--dur-med) var(--ease-in-out), padding var(--dur-med) var(--ease-in-out), visibility var(--dur-med);
   }
   html[data-modo="columnas"] .kanban-produccion > .columna-kanban.columna-oculta {
     opacity: 0; visibility: hidden; pointer-events: none; padding-left: 0; padding-right: 0;
@@ -396,7 +403,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform .2s, background-color .2s;
+    transition: transform var(--dur-med) var(--ease-in-out), background-color var(--dur-fast) var(--ease-out);
   }
   .dashboard-quick-trigger:hover { background: #0070da; }
   .dashboard-quick-actions.is-open .dashboard-quick-trigger { transform: rotate(45deg); }
@@ -503,7 +510,7 @@
     color: #697586;
     padding: .42rem .28rem;
     transform: translateY(4px);
-    transition: background-color .2s ease, color .2s ease, transform .2s ease;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-in-out);
   }
   html[data-modo="pestanas"] .kanban-tab.active {
     min-height: 46px;
@@ -526,8 +533,8 @@
   html[data-modo="pestanas"] .kanban-tab[data-tab="vencidos"] .kanban-tab-conteo { background: #dc3545; }
   html[data-modo="pestanas"] .kanban-tab[data-tab="proximos"] .kanban-tab-conteo { background: #6c7a96; }
   html[data-modo="pestanas"] .kanban-tab.active .kanban-tab-conteo { color: #fff; }
-  html[data-modo="pestanas"] .kanban-board { transition: opacity .2s ease, transform .2s ease; }
-  html[data-modo="pestanas"] .kanban-board > .columna-kanban.columna-cambio { animation: kanban-pestana-cambio .2s ease; }
+  html[data-modo="pestanas"] .kanban-board { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+  html[data-modo="pestanas"] .kanban-board > .columna-kanban.columna-cambio { animation: kanban-pestana-cambio var(--dur-med) var(--ease-out); }
   @keyframes kanban-pestana-cambio {
     from { opacity: 0; transform: translateY(4px); }
     to { opacity: 1; transform: translateY(0); }
@@ -1698,7 +1705,8 @@
       window.addEventListener('load', medir);
       window.addEventListener('resize', medir);
       window.addEventListener('pfmodo', medir);
-      if ('ResizeObserver' in window) new ResizeObserver(medir).observe(cabecera);
+      // medir cambia el alto de <main>, que tiene su propio observador: va en el siguiente cuadro.
+      if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(medir)).observe(cabecera);
       medir();
     })();
 

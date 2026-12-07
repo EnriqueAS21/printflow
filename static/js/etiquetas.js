@@ -8,8 +8,7 @@ function cerrarAvisoEtiqueta(aviso) {
     clearTimeout(avisoEtiquetaTimer);
     avisoEtiquetaActual = null;
   }
-  aviso.classList.remove('visible');
-  setTimeout(() => aviso.remove(), 200);
+  Motion.play(aviso, 'drop', 'leave', { hold: true }).then(() => aviso.remove());
 }
 
 function mostrarToastError(mensaje, clase = 'text-bg-danger') {
@@ -47,8 +46,7 @@ function mostrarToastError(mensaje, clase = 'text-bg-danger') {
   aviso.querySelector('.btn-close').addEventListener('click', () => cerrarAvisoEtiqueta(aviso));
 
   contenedor.appendChild(aviso);
-  void aviso.offsetHeight;   // forzar reflow para que corra la transición de entrada
-  aviso.classList.add('visible');
+  Motion.play(aviso, 'drop', 'enter');   // baja desde arriba y regresa ahí al cerrarse
 
   avisoEtiquetaActual = aviso;
   avisoEtiquetaTimer = setTimeout(() => cerrarAvisoEtiqueta(aviso), 30000);

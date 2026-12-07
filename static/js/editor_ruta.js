@@ -163,7 +163,7 @@
             }
         });
         if (window.Sortable) {
-            new Sortable(lista, { animation: 150, handle: '.er-arrastre', draggable: '.er-fila', onEnd: () => refrescar() });
+            new Sortable(lista, { animation: Motion.tokens.dur.fast, easing: Motion.tokens.ease['in-out'], handle: '.er-arrastre', draggable: '.er-fila', onEnd: () => refrescar() });
         }
 
         establecer(opciones.datos);

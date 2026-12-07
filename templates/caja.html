@@ -109,15 +109,17 @@
   }
   .modal-backdrop {
     background-color: rgba(15, 23, 42, 0.45) !important;
-    transition: opacity 0.2s linear !important;
+    transition: opacity var(--dur-exit-fast) var(--ease-in) !important;
   }
+  .modal-backdrop.fade.show:not(.m-backdrop) { transition: opacity var(--dur-fast) var(--ease-out) !important; }
   .modal-backdrop.show:not(.m-backdrop) { opacity: 1 !important; }
   .modal-backdrop.show {
     backdrop-filter: blur(8px) !important;
     -webkit-backdrop-filter: blur(8px) !important;
   }
   .modal { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-  .modal.fade .modal-dialog { transition: transform 0.2s ease-out, opacity 0.2s ease-out !important; }
+  .modal.fade:not([data-motion]) .modal-dialog { transition: transform var(--dur-exit) var(--ease-in), opacity var(--dur-exit) var(--ease-in) !important; }
+  .modal.fade.show:not([data-motion]) .modal-dialog { transition: transform var(--dur-med) var(--ease-out), opacity var(--dur-med) var(--ease-out) !important; }
 
   .filtro-input {
     background-color: var(--ac-gray-input) !important;
