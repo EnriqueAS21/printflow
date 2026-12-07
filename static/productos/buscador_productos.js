@@ -73,6 +73,10 @@
         lista.style.left = `${caja.left}px`;
         lista.style.top = `${caja.bottom + 4}px`;
         lista.style.width = `${caja.width}px`;
+        // Dentro de un modal desenfocado, "fixed" cuenta desde el modal y su scroll: se corrige lo que falte.
+        const real = lista.getBoundingClientRect();
+        lista.style.left = `${2 * caja.left - real.left}px`;
+        lista.style.top = `${2 * (caja.bottom + 4) - real.top}px`;
     }
 
     function instalarEventosGlobales() {

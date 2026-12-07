@@ -472,6 +472,10 @@ window.cargarBuscadorProductos ??= function (callback) {
         lista.style.left = `${rect.left}px`;
         lista.style.top = `${rect.bottom + 4}px`;
         lista.style.width = `${rect.width}px`;
+        // Dentro de un modal desenfocado, "fixed" cuenta desde el modal y su scroll: se corrige lo que falte.
+        const real = lista.getBoundingClientRect();
+        lista.style.left = `${2 * rect.left - real.left}px`;
+        lista.style.top = `${2 * (rect.bottom + 4) - real.top}px`;
     }
 
     function inputClienteDentroDeVista(input, rect) {

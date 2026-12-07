@@ -330,16 +330,7 @@
   opacity: 1 !important;
 }
 
-.modal-backdrop.show {
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-}
-
-/* Sin backdrop-filter en .modal: se superpondría al del fondo. */
-.modal {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
+:root { --pf-desenfoque-modal: 8px; }
 
 /* El diálogo desaparece al mismo tiempo que el fondo. */
 .modal.fade:not([data-motion]) .modal-dialog {

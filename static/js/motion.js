@@ -535,6 +535,17 @@
     modal.classList.remove('m-sheet');
   }
 
+  /* Con modales apilados (ticket + cobro, nota + vista previa) solo desenfoca el de arriba:
+     el de mayor z-index y, a igualdad, el que va después en el documento. */
+  function blurOnlyTop() {
+    const z = (m) => Number(getComputedStyle(m).zIndex) || 0;
+    const open = [...document.querySelectorAll('.modal.show')];
+    const top = open.reduce((best, m) => (!best || z(m) >= z(best) ? m : best), null);
+    document.querySelectorAll('.modal').forEach((m) => {
+      m.classList.toggle('m-sin-desenfoque', m !== top && m.classList.contains('show'));
+    });
+  }
+
   function bootstrap() {
     const Modal = global.bootstrap && global.bootstrap.Modal;
     if (!Modal || patched) return;
@@ -556,6 +567,10 @@
       release(backdrop);
       play(backdrop, 'fade', 'enter');
     };
+
+    // Todos los modales, lleven o no data-motion.
+    document.addEventListener('shown.bs.modal', blurOnlyTop);
+    document.addEventListener('hidden.bs.modal', blurOnlyTop);
 
     document.addEventListener('show.bs.modal', (e) => {
       const modal = e.target;

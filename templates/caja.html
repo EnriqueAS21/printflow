@@ -113,11 +113,7 @@
   }
   .modal-backdrop.fade.show:not(.m-backdrop) { transition: opacity var(--dur-fast) var(--ease-out) !important; }
   .modal-backdrop.show:not(.m-backdrop) { opacity: 1 !important; }
-  .modal-backdrop.show {
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-  }
-  .modal { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  :root { --pf-desenfoque-modal: 8px; }
   .modal.fade:not([data-motion]) .modal-dialog { transition: transform var(--dur-exit) var(--ease-in), opacity var(--dur-exit) var(--ease-in) !important; }
   .modal.fade.show:not([data-motion]) .modal-dialog { transition: transform var(--dur-med) var(--ease-out), opacity var(--dur-med) var(--ease-out) !important; }
 

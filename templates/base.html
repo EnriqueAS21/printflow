@@ -171,9 +171,13 @@
             .btn, .nav-link, .dropdown-item { min-height: 44px; }
         }
 
-        .modal-backdrop.show, .offcanvas-backdrop.show {
-            opacity: 1; background: rgba(15, 23, 42, .35);
-            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        .modal-backdrop.show, .offcanvas-backdrop.show { opacity: 1; background: rgba(15, 23, 42, .35); }
+        .offcanvas-backdrop.show { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+        /* El fondo del modal solo oscurece: con backdrop-filter, Safari pinta un rectángulo negro detrás.
+           El desenfoque va en el modal abierto, y solo en el de arriba (motion.js marca los demás). */
+        .modal.show:not(.m-sin-desenfoque) {
+            -webkit-backdrop-filter: blur(var(--pf-desenfoque-modal, 6px));
+            backdrop-filter: blur(var(--pf-desenfoque-modal, 6px));
         }
 
         .pf-tabbar {
@@ -323,7 +327,8 @@
         document.addEventListener('DOMContentLoaded', function () {
             window.addEventListener('resize', reevaluar);
             var contenedor = document.querySelector('main');
-            if ('ResizeObserver' in window && contenedor) new ResizeObserver(reevaluar).observe(contenedor);
+            // Cambiar de modo cambia el tamaño de <main>: se hace en el siguiente cuadro.
+            if ('ResizeObserver' in window && contenedor) new ResizeObserver(function () { requestAnimationFrame(reevaluar); }).observe(contenedor);
 
             var raizEstilo = document.documentElement.style;
             function medirNavegacion() {
