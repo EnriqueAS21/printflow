@@ -11,7 +11,7 @@ function cerrarAvisoEtiqueta(aviso) {
   Motion.play(aviso, 'drop', 'leave', { hold: true }).then(() => aviso.remove());
 }
 
-function mostrarToastError(mensaje, clase = 'text-bg-danger') {
+function mostrarToastError(mensaje, clase = 'text-bg-danger', accion = null) {
   let contenedor = document.getElementById('toastsEtiquetas');
   if (!contenedor) {
     contenedor = document.createElement('div');
@@ -44,6 +44,17 @@ function mostrarToastError(mensaje, clase = 'text-bg-danger') {
     `<button type="button" class="btn-close${color === 'amarillo' ? '' : ' btn-close-white'}" aria-label="Cerrar"></button>`;
   aviso.querySelector('.aviso-etiqueta__texto').textContent = mensaje;
   aviso.querySelector('.btn-close').addEventListener('click', () => cerrarAvisoEtiqueta(aviso));
+  if (accion) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'btn btn-sm btn-light';
+    boton.textContent = accion.texto;
+    boton.addEventListener('click', () => {
+      cerrarAvisoEtiqueta(aviso);
+      accion.alPulsar();
+    });
+    aviso.querySelector('.btn-close').before(boton);
+  }
 
   contenedor.appendChild(aviso);
   Motion.play(aviso, 'drop', 'enter');   // baja desde arriba y regresa ahí al cerrarse

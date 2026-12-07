@@ -445,6 +445,19 @@ def cambiar_estado(pedido_id):
         flash(msg, 'danger')
         return volver()
 
+    def tarjeta_actual():
+        tarjetas = _renderizar_tarjetas([pedido], por_fecha=_es_produccion())
+        return tarjetas[0] if tarjetas else None
+
+    # Repetir una entrega no es un error: el tablero solo tiene la tarjeta atrasada.
+    entregado = EstadoPedido.ENTREGADO.value
+    if pedido.estatus == entregado == nuevo and tiene_permiso(PERMISO_POR_ESTADO[nuevo]):
+        if ajax:
+            return jsonify({"success": False, "ya_entregado": True, "pedido_id": pedido.id_pedido,
+                            "tarjeta": tarjeta_actual()}), 409
+        flash('El pedido ya estaba entregado.', 'info')
+        return volver()
+
     if TRANSICIONES.get(pedido.estatus) != nuevo:
         return error('Cambio de estado no válido.')
     if not tiene_permiso(PERMISO_POR_ESTADO[nuevo]):
@@ -473,7 +486,8 @@ def cambiar_estado(pedido_id):
 
     imprimir_entrega = nuevo == EstadoPedido.ENTREGADO.value and tiene_permiso('pedidos.imprimir')
     if ajax:
-        respuesta = {"success": True, "nuevo_estado": pedido.estatus, "pedido_id": pedido.id_pedido}
+        respuesta = {"success": True, "nuevo_estado": pedido.estatus, "pedido_id": pedido.id_pedido,
+                     "tarjeta": tarjeta_actual()}
         if imprimir_entrega:
             respuesta["url_ticket_entrega"] = url_for('pedidos.ticket_entrega', id_pedido=pedido.id_pedido)
         return jsonify(respuesta)

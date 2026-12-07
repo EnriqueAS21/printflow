@@ -856,21 +856,6 @@
       }
 
       const reemplazosLocales = new WeakSet();
-      let ultimoPedidoActualizadoEnEsteNavegador = null;
-      function ignorarEcoPedido(idPedido, tarjeta) {
-        const reciente = {
-          idPedido: String(idPedido),
-          hora: Date.now(),
-          tarjeta: tarjeta.cloneNode(true),
-        };
-        ultimoPedidoActualizadoEnEsteNavegador = reciente;
-        setTimeout(() => {
-          if (ultimoPedidoActualizadoEnEsteNavegador === reciente) {
-            ultimoPedidoActualizadoEnEsteNavegador = null;
-          }
-        }, 3000);
-      }
-      window.ignorarEcoPedido = ignorarEcoPedido;
 
       function reemplazarTarjeta(idPedido, html) {
         const id = String(idPedido);
@@ -962,15 +947,6 @@
           if (anterior?.querySelector('[data-pago-panel]:not([hidden])')) {
             reemplazarTarjeta(idPedido, anterior.outerHTML);
             return;
-          }
-
-          const cobroReciente = ultimoPedidoActualizadoEnEsteNavegador;
-          if (
-            cobroReciente
-            && cobroReciente.idPedido === idPedido
-            && Date.now() - cobroReciente.hora < 3000
-          ) {
-            reemplazarTarjeta(idPedido, cobroReciente.tarjeta.outerHTML);
           }
         });
         recalcularContadores();
@@ -1110,7 +1086,7 @@
             mostrarErrorPago(panel, 'No se pudo reemplazar la tarjeta actualizada.');
             return;
           }
-          ignorarEcoPedido(card.dataset.idPedido, tarjetaActualizada);
+          window.marcarCambioLocal?.(card.dataset.idPedido);
           window.actualizarFechasTarjetas?.([tarjetaActualizada]);
           if (window.aplicarFiltrosTablero) window.aplicarFiltrosTablero();
           else window.recalcularContadores?.();

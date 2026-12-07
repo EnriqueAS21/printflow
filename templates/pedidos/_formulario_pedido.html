@@ -165,7 +165,7 @@
                         if (!respuesta.ok || !datos?.ok || !datos.html_tarjeta) return;
                         const tarjeta = window.reemplazarTarjeta(idPedido, datos.html_tarjeta);
                         if (!tarjeta) return;
-                        window.ignorarEcoPedido?.(idPedido, tarjeta);
+                        window.marcarCambioLocal?.(idPedido);
                         actualizarContadores();
                     }
 
@@ -242,7 +242,7 @@
                                 if (resultado.html_tarjeta && typeof window.reemplazarTarjeta === 'function') {
                                     const tarjeta = window.reemplazarTarjeta(idPedido, resultado.html_tarjeta);
                                     if (tarjeta) {
-                                        window.ignorarEcoPedido?.(idPedido, tarjeta);
+                                        window.marcarCambioLocal?.(idPedido);
                                         actualizarContadores();
                                     }
                                 }

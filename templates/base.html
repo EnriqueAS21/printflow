@@ -1002,6 +1002,7 @@
     {% endif %}
     <script>
     // Imprime el ticket en un iframe oculto, sin abrir pestañas.
+    // La promesa se rechaza si el ticket no carga o no se puede imprimir.
     function imprimirTicket(url) {
         let f = document.getElementById('frame-ticket');
         if (!f) {
@@ -1010,12 +1011,26 @@
             f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
             document.body.appendChild(f);
         }
-        f.onload = () => {
-            if (f.contentWindow.location.href === 'about:blank') return;
-            f.contentWindow.focus();
-            f.contentWindow.print();
-        };
+        const resultado = new Promise((resolver, rechazar) => {
+            const limite = setTimeout(() => rechazar(new Error('El ticket no cargó.')), 15000);
+            f.onload = () => {
+                try {
+                    if (f.contentWindow.location.href === 'about:blank') return;
+                    clearTimeout(limite);
+                    // Un error o una redirección también cargan, pero sin ticket.
+                    if (!f.contentDocument.querySelector('.ticket')) throw new Error('No llegó el ticket.');
+                    f.contentWindow.focus();
+                    f.contentWindow.print();
+                    resolver();
+                } catch (error) {
+                    clearTimeout(limite);
+                    rechazar(error);
+                }
+            };
+        });
+        resultado.catch(() => {});   // quien no necesita avisar puede ignorarla
         f.src = url;
+        return resultado;
     }
     window.imprimirTicket = imprimirTicket;
     </script>

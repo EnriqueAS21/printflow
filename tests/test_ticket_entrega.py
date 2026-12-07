@@ -210,6 +210,20 @@ class TicketEntregaTestCase(unittest.TestCase):
         with self.client.session_transaction() as sesion:
             self.assertNotIn("imprimir_ticket_entrega", sesion)
 
+    def test_cambiar_estado_ya_entregado_devuelve_la_tarjeta_sin_error(self):
+        p = self._pedido("Entregado", folio="C-YA")
+        r = self.client.post(f"/dashboard/pedidos/{p.id_pedido}/cambiar-estado",
+                             data={"nuevo_estado": "Entregado"},
+                             headers={"X-Requested-With": "XMLHttpRequest"})
+        self.assertEqual(r.status_code, 409)
+        datos = r.get_json()
+        self.assertTrue(datos["ya_entregado"])
+        self.assertNotIn("error", datos)
+        self.assertNotIn("url_ticket_entrega", datos)
+        self.assertEqual(datos["tarjeta"]["columna"], "entregado")
+        self.assertIn('data-estatus="Entregado"', datos["tarjeta"]["html"])
+        self.assertEqual(Bitacora.query.filter_by(accion="PEDIDO_ESTADO").count(), 0)
+
     def test_cambiar_estado_ajax_a_terminado_no_trae_url(self):
         p = self._pedido("En proceso", folio="C-TER")
         datos = self.client.post(f"/dashboard/pedidos/{p.id_pedido}/cambiar-estado",

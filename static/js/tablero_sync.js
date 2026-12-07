@@ -8,6 +8,7 @@
   const TIEMPO_LIMITE_MS = 10000;
   const MAX_PAGINAS_SIN_VISIBLES = 5;   // con filtros activos, páginas seguidas que no aportan tarjetas visibles
   const MAX_CAMBIOS_ANIMADOS = 10;   // con más cambios juntos se aplican sin animar
+  const ESPERA_IMPRESION_MS = 400;   // deja terminar la animación de la tarjeta antes del diálogo
   const CABECERAS = { 'X-Requested-With': 'XMLHttpRequest' };
   const ERROR_CAMBIO_ESTADO = 'No se pudo cambiar el estado. Intenta de nuevo.';
 
@@ -20,7 +21,7 @@
 
   const pendientes = new Map();   // id de pedido -> función que aplica su último cambio retenido
   const pendientesHistorial = new Map();   // igual, para las tarjetas de la sección de historial
-  const forzadas = new Set();     // pedidos que el propio usuario acaba de cambiar de estado
+  const cambiosLocales = new Map();   // id de pedido -> momento de su último cambio hecho aquí
   let folioPorPintar = null;      // folio sugerido en espera de que se cierre "Crear nota"
   let lote = null;                // cambios del lote en curso: id -> 'local' | 'remoto'
 
@@ -350,9 +351,6 @@
     });
   }
 
-  // Es propio lo que el usuario acaba de pedir; se lee antes de consumir la marca.
-  const origenDe = id => (forzadas.has(id) ? 'local' : 'remoto');
-
   function tarjetaDesdeHtml(html) {
     const plantilla = document.createElement('template');
     plantilla.innerHTML = html;
@@ -442,12 +440,12 @@
   }
 
   function retenerEnHistorial(id, tarjeta, aplicar) {
-    if (protegida(tarjeta) && !forzadas.has(id)) {
+    if (protegida(tarjeta)) {
       pendientesHistorial.set(id, aplicar);
       return;
     }
     pendientesHistorial.delete(id);
-    aplicar(origenDe(id));
+    aplicar();
   }
 
   // El pedido se actualiza donde está; nunca entra ni sale de la sección por un cambio ajeno.
@@ -512,15 +510,34 @@
 
   function aplicarORetener(id, aplicar) {
     const tarjeta = tarjetaPorId(id);
-    if (tarjeta && protegida(tarjeta) && !forzadas.has(id)) {
+    if (tarjeta && protegida(tarjeta)) {
       pendientes.set(id, aplicar);
       return false;
     }
-    const origen = origenDe(id);
-    forzadas.delete(id);
     pendientes.delete(id);
-    aplicar(origen);
+    aplicar();
     return true;
+  }
+
+  // La tarjeta ya refleja un cambio hecho aquí: lo retenido y lo que traigan las consultas
+  // pedidas antes de este momento es más viejo y no debe reponerla.
+  function marcarCambioLocal(id) {
+    cambiosLocales.set(Number(id), performance.now());
+    pendientes.delete(Number(id));
+    pendientesHistorial.delete(Number(id));
+  }
+  window.marcarCambioLocal = marcarCambioLocal;
+
+  // Pone la tarjeta que devolvió el servidor a una acción propia, aunque esté expandida (llega cerrada).
+  function aplicarCambioLocal(id, tarjeta) {
+    marcarCambioLocal(id);
+    const enHistorial = tarjeta && tarjetaParaHistorial(tarjeta.html);
+    if (enHistorial) aplicarEnHistorial(id, enHistorial, 'local');
+    animandoLote(() => conservandoScroll(() => {
+      if (tarjeta) aplicarTarjeta(tarjeta, 'local');
+      else quitarTarjeta(id);   // ya no le toca verla
+      terminarAplicacion();
+    }));
   }
 
   function aplicarPendientes() {
@@ -544,8 +561,12 @@
     }));
   }
 
-  function recibirCambios(datos) {
+  function recibirCambios(datos, pedidoEn) {
     version = datos.version;
+    const vigente = id => !(cambiosLocales.get(id) >= pedidoEn);
+    datos.tarjetas = datos.tarjetas.filter(t => vigente(t.id));
+    datos.quitar = datos.quitar.filter(vigente);
+    datos.canceladas = (datos.canceladas || []).filter(t => vigente(t.id));
     // Ciclo vacío (lo normal): no hay nada que aplicar, ni recorrer el DOM ni recalcular chips.
     // Las fechas y el chip "Vencido" dependen de la hora y los refresca el temporizador de 60 s.
     if (!datos.tarjetas.length && !datos.quitar.length && !(datos.canceladas || []).length
@@ -560,8 +581,7 @@
       pintarFolioSugerido();
     }
 
-    // Antes que el tablero: aplicarORetener consume la marca de `forzadas`.
-    const canceladas = datos.canceladas || [];
+    const canceladas = datos.canceladas;
     const conHtml = new Set(canceladas.map(t => t.id));
     [...datos.tarjetas, ...canceladas].forEach(actualizarEnHistorial);
     datos.quitar.filter(id => !conHtml.has(id)).forEach(quitarDeHistorial);
@@ -570,7 +590,7 @@
     const aplicarLote = () => conservandoScroll(() => {
       datos.tarjetas.forEach(t => {
         if (tarjetaSinCambios(t)) pendientes.delete(t.id);   // repaso: ya la tiene igual
-        else if (aplicarORetener(t.id, origen => aplicarTarjeta(t, origen))) aplicados = true;
+        else if (aplicarORetener(t.id, () => aplicarTarjeta(t))) aplicados = true;
       });
       datos.quitar.forEach(id => {
         if (tarjetaPorId(id) && aplicarORetener(id, () => quitarTarjeta(id))) aplicados = true;
@@ -597,6 +617,7 @@
     const controlador = new AbortController();
     const limite = setTimeout(() => controlador.abort(), TIEMPO_LIMITE_MS);
     try {
+      const pedidoEn = performance.now();
       const respuesta = await fetch(`${urlCambios}?desde=${version}`, {
         headers: CABECERAS, cache: 'no-store', signal: controlador.signal,
       });
@@ -616,7 +637,7 @@
         window.pedirRecargaTablero();
         return;
       }
-      recibirCambios(datos);
+      recibirCambios(datos, pedidoEn);
       espera = INTERVALO_MS;
     } catch (error) {
       espera = Math.min(espera * 2, ESPERA_MAXIMA_MS);   // sin avisar: se reintenta solo
@@ -643,6 +664,20 @@
     programarSiguiente();
   }
 
+  // Va después de mover la tarjeta y en otra tarea: print() detiene el JavaScript mientras
+  // el diálogo está abierto, y un fallo aquí no debe afectar al tablero.
+  function imprimirEntrega(url) {
+    const avisar = () => mostrarToastError('No se pudo imprimir el ticket de entrega', 'text-bg-secondary',
+      { texto: 'Reintentar', alPulsar: () => imprimirEntrega(url) });
+    setTimeout(async () => {
+      try {
+        await window.imprimirTicket(url);
+      } catch (error) {
+        avisar();
+      }
+    }, ESPERA_IMPRESION_MS);
+  }
+
   // En captura: se adelanta al guardián de doble envío de base.html, que respeta defaultPrevented.
   document.addEventListener('submit', async evento => {
     const form = evento.target;
@@ -660,9 +695,9 @@
         return;
       }
       const datos = await respuesta.json().catch(() => ({}));
-      if (datos.success) {
-        forzadas.add(datos.pedido_id);   // está expandida, pero su dueño pidió moverla
-        if (datos.url_ticket_entrega && window.imprimirTicket) window.imprimirTicket(datos.url_ticket_entrega);
+      if (datos.success || datos.ya_entregado) {
+        aplicarCambioLocal(datos.pedido_id, datos.tarjeta);
+        if (datos.url_ticket_entrega) imprimirEntrega(datos.url_ticket_entrega);
       }
       else mostrarToastError(datos.error || ERROR_CAMBIO_ESTADO);
     } catch (error) {
