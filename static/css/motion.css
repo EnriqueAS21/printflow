@@ -1,0 +1,276 @@
+/* =====================================================================
+   motion.css — tokens y clases del motor de animaciones (con motion.js)
+   ---------------------------------------------------------------------
+   REGLAS
+   1. Lo que ENTRA usa ease-out  (arranca rápido, frena al final).
+   2. Lo que SALE usa ease-in    (arranca lento, se va rápido).
+   3. Lo que YA ESTÁ en pantalla y se mueve usa ease-in-out.
+   4. Las salidas duran ~70% de las entradas.
+   5. Todo sale de su origen y regresa a él.
+   6. Solo se animan transform y opacity (excepción: acordeones).
+   7. Rebote solo en elementos chicos. Nunca en paneles ni modales.
+   8. Nunca animar tablas completas fila por fila.
+   9. Se respeta prefers-reduced-motion (quedan fundidos).
+   10. Ninguna duración escrita a mano: siempre un token --dur-*.
+   ===================================================================== */
+
+:root {
+  /* Curvas */
+  --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);    /* entradas */
+  --ease-in:     cubic-bezier(0.55, 0, 1, 0.45);    /* salidas */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);    /* movimiento en pantalla */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* rebote ligero (solo cosas chicas) */
+
+  /* Duraciones */
+  --dur-instant: 100ms;  /* presionar botón */
+  --dur-fast:    150ms;  /* hover, toggles, menús */
+  --dur-med:     300ms;  /* modales, paneles, toasts */
+  --dur-slow:    450ms;  /* cambio de vista / pestaña grande */
+  --dur-exit-fast: 120ms;
+  --dur-exit:      200ms;
+  --dur-shake:     320ms;  /* sacudida de error */
+  --dur-flash:     900ms;  /* destello de celda guardada */
+  --dur-highlight: 1200ms; /* resaltado de fila nueva */
+  --dur-shimmer:   1400ms; /* skeleton de carga */
+
+  /* Distancias */
+  --move-sm: 12px;   /* contenido que aparece */
+  --move-md: 24px;   /* toasts, navegación */
+  --move-lg: 56px;   /* deslizamiento entre pestañas */
+  --scale-from: 0.92;
+
+  /* Colores de retroalimentación (ajusta a tu paleta) */
+  --flash-success: rgba(22, 163, 74, 0.16);
+  --flash-error:   rgba(220, 38, 38, 0.16);
+  --flash-new:     rgba(37, 99, 235, 0.12);
+}
+
+/* ---------- 1. Micro-interacciones ---------- */
+/* Bootstrap ya trae sus transiciones de .btn; aquí solo el gesto de presionar. */
+.btn:where(:not(.m-no-press)):active {
+  transform: scale(0.97);
+}
+.card-hover {
+  transition: transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+}
+.card-hover:hover { transform: translateY(-2px); }
+
+/* ---------- 2. Keyframes ---------- */
+@keyframes m-fade-in   { from { opacity: 0 } to { opacity: 1 } }
+@keyframes m-fade-out  { from { opacity: 1 } to { opacity: 0 } }
+
+@keyframes m-scale-in  { from { opacity: 0; transform: scale(var(--scale-from)) } to { opacity: 1; transform: none } }
+@keyframes m-scale-out { from { opacity: 1; transform: none } to { opacity: 0; transform: scale(var(--scale-from)) } }
+
+@keyframes m-up-in     { from { opacity: 0; transform: translateY(var(--move-md)) } to { opacity: 1; transform: none } }
+@keyframes m-down-out  { from { opacity: 1; transform: none } to { opacity: 0; transform: translateY(var(--move-md)) } }
+
+@keyframes m-rise-in   { from { opacity: 0; transform: translateY(var(--move-sm)) } to { opacity: 1; transform: none } }
+
+@keyframes m-right-in  { from { transform: translateX(100%) } to { transform: none } }
+@keyframes m-right-out { from { transform: none } to { transform: translateX(100%) } }
+@keyframes m-left-in   { from { transform: translateX(-100%) } to { transform: none } }
+@keyframes m-left-out  { from { transform: none } to { transform: translateX(-100%) } }
+
+@keyframes m-sheet-in  { from { transform: translateY(100%) } to { transform: none } }
+@keyframes m-sheet-out { from { transform: none } to { transform: translateY(100%) } }
+
+/* Pestañas: el contenido se desliza según la dirección */
+@keyframes m-slide-from-right { from { opacity: 0; transform: translateX(var(--move-lg)) } to { opacity: 1; transform: none } }
+@keyframes m-slide-from-left  { from { opacity: 0; transform: translateX(calc(var(--move-lg) * -1)) } to { opacity: 1; transform: none } }
+@keyframes m-slide-to-left    { from { opacity: 1; transform: none } to { opacity: 0; transform: translateX(calc(var(--move-lg) * -0.5)) } }
+@keyframes m-slide-to-right   { from { opacity: 1; transform: none } to { opacity: 0; transform: translateX(calc(var(--move-lg) * 0.5)) } }
+
+/* Navegación: avanzar entra desde la derecha, regresar desde la izquierda */
+@keyframes m-nav-forward { from { opacity: 0; transform: translateX(var(--move-md)) } to { opacity: 1; transform: none } }
+@keyframes m-nav-back    { from { opacity: 0; transform: translateX(calc(var(--move-md) * -1)) } to { opacity: 1; transform: none } }
+
+@keyframes m-pop   { 0% { transform: scale(0.6); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+@keyframes m-shake { 0%,100% { transform: none } 20% { transform: translateX(-4px) } 40% { transform: translateX(4px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } }
+
+@keyframes m-flash-success { from { background-color: var(--flash-success) } to { background-color: transparent } }
+@keyframes m-flash-error   { from { background-color: var(--flash-error) }   to { background-color: transparent } }
+@keyframes m-flash-new     { from { background-color: var(--flash-new) }     to { background-color: transparent } }
+
+@keyframes m-shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+
+/* ---------- 3. Clases de entrada / salida (las pone motion.js) ---------- */
+
+/* Fondo de modal / overlay */
+.m-backdrop-enter { animation: m-fade-in  var(--dur-med)  var(--ease-out) both; }
+.m-backdrop-leave { animation: m-fade-out var(--dur-exit) var(--ease-in)  both; }
+
+/* Modal: crece desde su botón (motion.js pone transform-origin) */
+.m-modal-enter { animation: m-scale-in  var(--dur-med)  var(--ease-out) both; }
+.m-modal-leave { animation: m-scale-out var(--dur-exit) var(--ease-in)  both; }
+
+/* Menús / dropdowns: rápidos, desde el disparador */
+.m-menu-enter { animation: m-scale-in  var(--dur-fast)      var(--ease-out) both; transform-origin: var(--menu-origin, top right); }
+.m-origin-left { --menu-origin: top left; }   /* menús alineados a la izquierda */
+.m-menu-leave { animation: m-fade-out  var(--dur-exit-fast) var(--ease-in)  both; }
+
+/* Paneles laterales (ajustes, filtros, detalle de estudiante) */
+.m-panel-right-enter { animation: m-right-in  var(--dur-med)  var(--ease-out) both; }
+.m-panel-right-leave { animation: m-right-out var(--dur-exit) var(--ease-in)  both; }
+.m-panel-left-enter  { animation: m-left-in   var(--dur-med)  var(--ease-out) both; }
+.m-panel-left-leave  { animation: m-left-out  var(--dur-exit) var(--ease-in)  both; }
+
+/* Toasts / avisos */
+.m-toast-enter { animation: m-up-in    var(--dur-med)  var(--ease-out) both; }
+.m-toast-leave { animation: m-down-out var(--dur-exit) var(--ease-in)  both; }
+
+/* Contenido nuevo de una vista o pestaña cargada sin recargar */
+.m-view-enter    { animation: m-rise-in     var(--dur-slow) var(--ease-out) both; }
+.m-nav-forward   { animation: m-nav-forward var(--dur-med)  var(--ease-out) both; }
+.m-nav-back      { animation: m-nav-back    var(--dur-med)  var(--ease-out) both; }
+
+/* Pestañas (Calificaciones, Equipos, Desempeño, Tareas…) */
+.m-tab-in-right  { animation: m-slide-from-right var(--dur-slow) var(--ease-out) both; }
+.m-tab-in-left   { animation: m-slide-from-left  var(--dur-slow) var(--ease-out) both; }
+.m-tab-out-left  { animation: m-slide-to-left    var(--dur-exit) var(--ease-in)  both; }
+.m-tab-out-right { animation: m-slide-to-right   var(--dur-exit) var(--ease-in)  both; }
+/* Las tarjetas de resumen entran escalonadas (máx. 6, nunca filas de tabla) */
+.m-stagger > * { animation: m-rise-in var(--dur-slow) var(--ease-out) both; }
+.m-stagger > :nth-child(2) { animation-delay: 40ms; }
+.m-stagger > :nth-child(3) { animation-delay: 80ms; }
+.m-stagger > :nth-child(4) { animation-delay: 120ms; }
+.m-stagger > :nth-child(5) { animation-delay: 160ms; }
+.m-stagger > :nth-child(6) { animation-delay: 200ms; }
+.tab-indicator.no-transition { transition: none; }
+
+/* Retroalimentación */
+.m-pop           { animation: m-pop   var(--dur-med) var(--ease-spring) both; }   /* check de guardado */
+.m-shake         { animation: m-shake var(--dur-shake) var(--ease-in-out); }            /* valor inválido */
+.m-flash-success { animation: m-flash-success var(--dur-flash) var(--ease-out); }       /* celda guardada */
+.m-flash-error   { animation: m-flash-error   var(--dur-flash) var(--ease-out); }
+/* Juntas: una sola declaración; si no, la segunda reemplaza a la primera. */
+.m-shake.m-flash-error {
+  animation: m-shake var(--dur-shake) var(--ease-in-out),
+             m-flash-error var(--dur-flash) var(--ease-out);
+}
+.m-row-new       { animation: m-rise-in var(--dur-med) var(--ease-out) both,
+                              m-flash-new var(--dur-highlight) var(--ease-out); }       /* fila agregada */
+.m-row-remove    { animation: m-fade-out var(--dur-exit) var(--ease-in) both; }         /* fila eliminada */
+
+/* ---------- 4. Teléfono: el modal se vuelve hoja inferior ---------- */
+@media (max-width: 767px) {
+  /* Coloca el modal como hoja inferior (motion.js pone .is-sheet) */
+  .is-sheet {
+    position: fixed !important;
+    left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
+    width: 100% !important; max-width: none !important;
+    max-height: 90vh; overflow-y: auto;
+    margin: 0 !important;
+    border-radius: 16px 16px 0 0;
+    transform: none;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .m-modal-enter.is-sheet,
+  .m-sheet-enter { animation: m-sheet-in  var(--dur-med)  var(--ease-out) both; transform-origin: bottom center; }
+  .m-modal-leave.is-sheet,
+  .m-sheet-leave { animation: m-sheet-out var(--dur-exit) var(--ease-in)  both; }
+}
+
+/* ---------- 5. Movimiento en pantalla (ease-in-out) ---------- */
+
+/* Indicador deslizante de pestañas: mide 1px y se escala (solo transform) */
+.tab-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 1px;
+  transform-origin: left center;
+  transform: translateX(var(--tab-x, 0)) scaleX(var(--tab-w, 0));
+  transition: transform var(--dur-med) var(--ease-in-out);
+}
+
+/* Acordeón / desplegables ("Cómo leer la tabla") */
+.m-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--dur-exit) var(--ease-in),
+              opacity            var(--dur-exit) var(--ease-in);
+}
+.m-collapse > * { overflow: hidden; min-height: 0; }
+.m-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows var(--dur-med) var(--ease-out),
+              opacity            var(--dur-med) var(--ease-out);
+}
+.m-chevron { transition: transform var(--dur-med) var(--ease-in-out); }
+.is-open > .m-chevron, [aria-expanded="true"] .m-chevron { transform: rotate(180deg); }
+
+/* Barra con varios segmentos (p. ej. aprobados + reprobados con width):
+   se anima el contenedor completo, los segmentos conservan su width */
+.m-bar-grow {
+  transform-origin: left center;
+  animation: m-bar-grow var(--dur-slow) var(--ease-out) both;
+}
+@keyframes m-bar-grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+
+/* Barra de un solo segmento */
+.m-bar-fill {
+  transform-origin: left center;
+  transform: scaleX(var(--value, 0));
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+/* ---------- 6. Carga (útil con internet lento) ---------- */
+.skeleton {
+  background: linear-gradient(90deg, #eceef1 25%, #f5f6f8 50%, #eceef1 75%);
+  background-size: 200% 100%;
+  animation: m-shimmer var(--dur-shimmer) linear infinite;
+  border-radius: 6px;
+  color: transparent !important;
+}
+
+/* ---------- 7. Modales de Bootstrap con data-motion (Motion.bootstrap) ---------- */
+/* La animación la pone motion.js. !important porque dashboard.html y caja.html fijan
+   transiciones de modal con !important. */
+.modal[data-motion].fade { transition: none !important; }
+.modal[data-motion].fade > .modal-dialog { transition: none !important; }
+.modal-backdrop.m-backdrop.fade { transition: none !important; }
+
+/* Teléfono: hoja inferior */
+@media (max-width: 767px) {
+  .modal[data-motion].m-sheet > .modal-dialog {
+    display: flex;
+    width: 100%;
+    max-width: none !important;
+    min-height: 100%;
+    margin: 0 !important;
+  }
+  .modal[data-motion].m-sheet > .modal-dialog > .modal-content { width: 100%; }
+  .modal[data-motion].m-sheet > .modal-dialog:not([class*="modal-fullscreen"]) { align-items: flex-end; }
+  .modal[data-motion].m-sheet > .modal-dialog.modal-dialog-scrollable { height: 100%; }
+  .modal[data-motion].m-sheet > .modal-dialog:not([class*="modal-fullscreen"]) > .modal-content {
+    max-height: 90dvh;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* ---------- 8. Movimiento reducido: solo fundidos ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .m-modal-enter, .m-menu-enter, .m-toast-enter, .m-view-enter, .m-nav-forward, .m-nav-back,
+  .m-panel-right-enter, .m-panel-left-enter, .m-sheet-enter, .m-modal-enter.is-sheet,
+  .m-tab-in-right, .m-tab-in-left, .m-stagger > *, .m-pop {
+    animation: m-fade-in var(--dur-fast) var(--ease-out) both;
+  }
+  .m-modal-leave, .m-toast-leave, .m-panel-right-leave, .m-panel-left-leave, .m-sheet-leave,
+  .m-modal-leave.is-sheet, .m-tab-out-left, .m-tab-out-right {
+    animation: m-fade-out var(--dur-fast) var(--ease-in) both;
+  }
+  .m-row-new { animation: m-fade-in var(--dur-fast) var(--ease-out) both,
+                          m-flash-new var(--dur-highlight) var(--ease-out); }
+  .m-shake { animation: none; }
+  .m-shake.m-flash-error { animation: m-flash-error var(--dur-flash) var(--ease-out); }
+  .m-bar-grow { animation: m-fade-in var(--dur-fast) var(--ease-out) both; }
+  .tab-indicator, .m-bar-fill, .m-chevron, .card-hover, .m-collapse, .m-collapse.is-open { transition: none; }
+  .card-hover:hover, .btn:where(:not(.m-no-press)):active { transform: none; }
+  .skeleton { animation: none; }
+}

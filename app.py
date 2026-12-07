@@ -158,6 +158,13 @@ def index():
     return redirect(url_for('dashboard.index'))
 
 
+# Página para revisar a ojo el motor de animaciones: solo con --debug (en local).
+if app.debug:
+    @app.route('/dev/motion')
+    def dev_motion():
+        return render_template('dev/motion.html')
+
+
 if __name__ == '__main__':
     # Sin modo debug: expondría el depurador de Werkzeug (ejecución de código) en la red.
     # En producción se usa servidor.py.

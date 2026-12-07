@@ -27,7 +27,7 @@
   }
 </style>
 
-<div class="modal fade caja-modal" id="modalTicket" tabindex="-1" aria-labelledby="modalTicketTitulo" aria-hidden="true">
+<div class="modal fade caja-modal" data-motion id="modalTicket" tabindex="-1" aria-labelledby="modalTicketTitulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
         <form id="formTicketMostrador" action="{{ url_for('caja.crear_ticket') }}" method="POST" class="modal-content modal-figma-card shadow-lg"{% if puede('productos.usar') %}
           data-url-buscar="{{ url_for('productos.buscar') }}" data-url-cotizar="{{ url_for('productos.cotizar_producto') }}"{% endif %}>
@@ -87,7 +87,7 @@
   </div>
 </div>
 
-<div class="modal fade caja-modal" id="modalImprimirTicket" tabindex="-1" aria-hidden="true">
+<div class="modal fade caja-modal" data-motion id="modalImprimirTicket" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 430px;">
     <div class="modal-content modal-figma-card shadow-lg">
       <div class="modal-header border-0 px-4 pt-3 pb-0 justify-content-end d-md-none">

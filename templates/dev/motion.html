@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Prueba de animaciones{% endblock %}
+{% block content %}
+<div class="container py-3" style="max-width: 720px;">
+  <h1 class="h4">Motor de animaciones</h1>
+
+  <label class="form-label mt-2" for="devEscala">timeScale: <strong id="devEscalaValor">1</strong></label>
+  <input type="range" class="form-range" id="devEscala" min="1" max="10" step="1" value="1">
+
+  <h2 class="h6 mt-3">Presets</h2>
+  <div id="devCaja" class="border rounded-4 bg-white p-4 text-center mb-2">Elemento de prueba</div>
+  <div class="d-flex flex-wrap gap-2" id="devPresets"></div>
+
+  <h2 class="h6 mt-4">Retroalimentación</h2>
+  <input type="text" class="form-control mb-2" id="devCampo" value="Valor inválido">
+  <button type="button" class="btn btn-outline-danger" id="devInvalido">invalid()</button>
+  <button type="button" class="btn btn-outline-success" id="devGuardado">saved()</button>
+  <button type="button" class="btn btn-outline-primary" id="devFila">rowAdded()</button>
+
+  <h2 class="h6 mt-4">Modal de Bootstrap con data-motion</h2>
+  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#devModal">Abrir</button>
+  <button type="button" class="btn btn-outline-primary" id="devRapido">Abrir y cerrar rápido 5 veces</button>
+</div>
+
+<div class="modal fade" data-motion id="devModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Modal de prueba</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">Debe salir del botón y regresar a él.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    $('devEscala').addEventListener('input', e => {
+      Motion.timeScale = Number(e.target.value);
+      $('devEscalaValor').textContent = e.target.value;
+    });
+
+    Object.keys(Motion.presets).forEach(nombre => {
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'btn btn-sm btn-outline-secondary';
+      boton.textContent = nombre;
+      boton.addEventListener('click', async () => {
+        const caja = $('devCaja');
+        if (nombre === 'shake' || nombre === 'flash') {
+          Motion.play(caja, nombre);
+          return;
+        }
+        await Motion.play(caja, nombre, 'leave', { hold: true });
+        Motion.play(caja, nombre, 'enter');
+      });
+      $('devPresets').appendChild(boton);
+    });
+
+    $('devInvalido').addEventListener('click', () => Motion.invalid($('devCampo')));
+    $('devGuardado').addEventListener('click', () => Motion.saved($('devCaja')));
+    $('devFila').addEventListener('click', () => Motion.rowAdded($('devCaja')));
+
+    $('devRapido').addEventListener('click', () => {
+      const modal = bootstrap.Modal.getOrCreateInstance($('devModal'));
+      let vez = 0;
+      const ciclo = () => {
+        modal.show();
+        setTimeout(() => {
+          modal.hide();
+          if (++vez < 5) setTimeout(ciclo, 90);   // reabre a la mitad del cierre
+        }, 400);
+      };
+      ciclo();
+    });
+  })();
+</script>
+{% endblock %}

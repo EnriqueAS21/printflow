@@ -2,7 +2,7 @@
    Se abre con data-bs-target="#completarCliente-{{ cliente.id_cliente }}". #}
 {% include 'clientes/_estilos.html' %}
 {% set mid = 'completarCliente-' ~ cliente.id_cliente %}
-<div class="modal fade pf-form" id="{{ mid }}" tabindex="-1" aria-labelledby="{{ mid }}-titulo" aria-hidden="true">
+<div class="modal fade pf-form" data-motion id="{{ mid }}" tabindex="-1" aria-labelledby="{{ mid }}-titulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content" method="POST"
               action="{{ url_for('clientes.completar', id_cliente=cliente.id_cliente) }}">

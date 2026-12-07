@@ -111,8 +111,8 @@
     background-color: rgba(15, 23, 42, 0.45) !important;
     transition: opacity 0.2s linear !important;
   }
+  .modal-backdrop.show:not(.m-backdrop) { opacity: 1 !important; }
   .modal-backdrop.show {
-    opacity: 1 !important;
     backdrop-filter: blur(8px) !important;
     -webkit-backdrop-filter: blur(8px) !important;
   }
@@ -353,7 +353,7 @@
 </div>
 
 
-<div class="modal fade caja-modal" id="modalFondo" tabindex="-1" aria-labelledby="modalFondoTitulo" aria-hidden="true">
+<div class="modal fade caja-modal" data-motion id="modalFondo" tabindex="-1" aria-labelledby="modalFondoTitulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 480px;">
     <form action="{{ url_for('caja.definir_fondo') }}" method="POST" class="modal-content modal-figma-card shadow-lg">
       <div class="modal-header border-0 px-4 pt-4 pb-0">
@@ -371,7 +371,7 @@
   </div>
 </div>
 
-<div class="modal fade caja-modal" id="modalCrearNota" tabindex="-1" aria-hidden="true">
+<div class="modal fade caja-modal" data-motion id="modalCrearNota" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-pedido modal-fullscreen-lg-down">
     <div class="modal-content border-0 bg-transparent">
 
@@ -385,7 +385,7 @@
 
 {% include 'caja/_modal_ticket.html' %}
 
-<div class="modal fade caja-modal" id="modalEgreso" tabindex="-1" aria-labelledby="modalEgresoTitulo" aria-hidden="true">
+<div class="modal fade caja-modal" data-motion id="modalEgreso" tabindex="-1" aria-labelledby="modalEgresoTitulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 580px;">
     <form action="{{ url_for('caja.registrar_egreso') }}" method="POST" class="modal-content modal-figma-card shadow-lg">
       <input type="hidden" name="token_envio" value="{{ token_envio() }}">
@@ -420,7 +420,7 @@
 </div>
 
 {% if puede('caja.corte') %}
-<div class="modal fade caja-modal" id="modalCorte" tabindex="-1" aria-labelledby="modalCorteTitulo" aria-hidden="true">
+<div class="modal fade caja-modal" data-motion id="modalCorte" tabindex="-1" aria-labelledby="modalCorteTitulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 580px;">
     <form action="{{ url_for('caja.guardar_corte') }}" method="POST" class="modal-content modal-figma-card shadow-lg">
       <div class="modal-header border-0 px-4 pt-4 pb-0 d-md-none">

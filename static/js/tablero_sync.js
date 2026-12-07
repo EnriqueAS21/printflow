@@ -7,7 +7,7 @@
   const ESPERA_MAXIMA_MS = 30000;
   const TIEMPO_LIMITE_MS = 10000;
   const MAX_PAGINAS_SIN_VISIBLES = 5;   // con filtros activos, páginas seguidas que no aportan tarjetas visibles
-  const DURACION_RESALTADO_MS = 2000;
+  const MAX_CAMBIOS_ANIMADOS = 10;   // con más cambios juntos se aplican sin animar
   const CABECERAS = { 'X-Requested-With': 'XMLHttpRequest' };
   const ERROR_CAMBIO_ESTADO = 'No se pudo cambiar el estado. Intenta de nuevo.';
 
@@ -22,6 +22,7 @@
   const pendientesHistorial = new Map();   // igual, para las tarjetas de la sección de historial
   const forzadas = new Set();     // pedidos que el propio usuario acaba de cambiar de estado
   let folioPorPintar = null;      // folio sugerido en espera de que se cierre "Crear nota"
+  let lote = null;                // cambios del lote en curso: id -> 'local' | 'remoto'
 
   // Solo el tablero: la sección de historial se maneja aparte y sus tarjetas no cambian de lugar.
   const tarjetaPorId = id =>
@@ -284,7 +285,7 @@
       const caja = contenedor.getBoundingClientRect();
       return { arriba: caja.top, abajo: caja.bottom, scroll: contenedor.scrollTop, mover: d => { contenedor.scrollTop += d; } };
     }
-    return { arriba: 0, abajo: window.innerHeight, scroll: window.scrollY, mover: d => window.scrollBy(0, d) };
+    return { arriba: 0, abajo: window.innerHeight, scroll: window.scrollY, mover: d => window.scrollBy({ top: d, behavior: 'instant' }) };   // sin el scroll suave de Bootstrap
   }
 
   function capturarScroll() {
@@ -327,10 +328,30 @@
     }
   }
 
-  function resaltar(tarjeta) {
-    tarjeta.classList.add('tarjeta-actualizada');
-    setTimeout(() => tarjeta.classList.remove('tarjeta-actualizada'), DURACION_RESALTADO_MS);
+  // Aplica un lote tal cual y anima después, cuando ya corrieron el ajuste de scroll y los filtros.
+  function animandoLote(cambio) {
+    const tablero = document.querySelector('.kanban-board');
+    const antes = Motion.medir(tablero);
+    const cambios = lote = new Map();
+    try {
+      cambio();
+    } finally {
+      lote = null;
+    }
+    if (!cambios.size || cambios.size > MAX_CAMBIOS_ANIMADOS) return;
+    Motion.flip(antes, tablero);
+    cambios.forEach((origen, id) => {
+      const tarjeta = tarjetaPorId(id);
+      if (tarjeta) Motion.attention(tarjeta, origen);
+      else {
+        const previa = antes.get(String(id));
+        if (previa?.visible) Motion.ghostOut(previa.rect, previa.el);
+      }
+    });
   }
+
+  // Es propio lo que el usuario acaba de pedir; se lee antes de consumir la marca.
+  const origenDe = id => (forzadas.has(id) ? 'local' : 'remoto');
 
   function tarjetaDesdeHtml(html) {
     const plantilla = document.createElement('template');
@@ -341,7 +362,6 @@
   // Copia sin lo que el navegador agrega al usar la tarjeta: filtros, resaltado, Bootstrap.
   function sinEstadoDeInterfaz(tarjeta) {
     const copia = tarjeta.cloneNode(true);
-    copia.classList.remove('tarjeta-actualizada');
     copia.removeAttribute('style');
     copia.className = [...copia.classList].join(' ');
     const flecha = copia.querySelector('.btn-expandir');
@@ -410,7 +430,7 @@
   };
   window.vaciarHistorial = vaciarHistorial;
 
-  function aplicarEnHistorial(id, nueva) {
+  function aplicarEnHistorial(id, nueva, origen = 'remoto') {
     const actual = tarjetaHistorial(id);
     if (!actual) return;
     const teniaFoco = actual.contains(document.activeElement);
@@ -418,7 +438,7 @@
     retirar(actual);
     window.actualizarFechasTarjetas?.([nueva]);
     if (teniaFoco) nueva.querySelector('.btn-expandir')?.focus({ preventScroll: true });
-    resaltar(nueva);
+    Motion.attention(nueva, origen);
   }
 
   function retenerEnHistorial(id, tarjeta, aplicar) {
@@ -427,7 +447,7 @@
       return;
     }
     pendientesHistorial.delete(id);
-    aplicar();
+    aplicar(origenDe(id));
   }
 
   // El pedido se actualiza donde está; nunca entra ni sale de la sección por un cambio ajeno.
@@ -439,7 +459,7 @@
       pendientesHistorial.delete(id);   // repaso: ya la tiene igual
       return;
     }
-    retenerEnHistorial(id, actual, () => aplicarEnHistorial(id, nueva));
+    retenerEnHistorial(id, actual, origen => aplicarEnHistorial(id, nueva, origen));
   }
 
   function quitarDeHistorial(id) {
@@ -455,10 +475,11 @@
     folioPorPintar = null;
   }
 
-  function aplicarTarjeta({ id, columna, html }) {
+  function aplicarTarjeta({ id, columna, html }, origen = 'remoto') {
     const nueva = tarjetaDesdeHtml(html);
     const contenedor = contenedorDe(columna);
     if (!nueva || !contenedor) return;
+    lote?.set(id, origen);
 
     const actual = tarjetaPorId(id);
     const teniaFoco = actual?.contains(document.activeElement);
@@ -472,12 +493,13 @@
     }
     window.actualizarFechasTarjetas?.([nueva]);   // solo la tarjeta que llegó
     if (teniaFoco) nueva.querySelector('.btn-expandir')?.focus({ preventScroll: true });
-    resaltar(nueva);
   }
 
   function quitarTarjeta(id) {
     const tarjeta = tarjetaPorId(id);
-    if (tarjeta) retirar(tarjeta);
+    if (!tarjeta) return;
+    lote?.set(id, 'remoto');
+    retirar(tarjeta);
   }
 
   function terminarAplicacion() {
@@ -494,9 +516,10 @@
       pendientes.set(id, aplicar);
       return false;
     }
+    const origen = origenDe(id);
     forzadas.delete(id);
     pendientes.delete(id);
-    aplicar();
+    aplicar(origen);
     return true;
   }
 
@@ -507,8 +530,9 @@
       pendientesHistorial.delete(id);
       aplicar();
     });
+    if (!pendientes.size) return;
     let aplicados = false;
-    conservandoScroll(() => {
+    animandoLote(() => conservandoScroll(() => {
       pendientes.forEach((aplicar, id) => {
         const tarjeta = tarjetaPorId(id);
         if (tarjeta && protegida(tarjeta)) return;
@@ -517,7 +541,7 @@
         aplicados = true;
       });
       if (aplicados) terminarAplicacion();
-    });
+    }));
   }
 
   function recibirCambios(datos) {
@@ -543,10 +567,10 @@
     datos.quitar.filter(id => !conHtml.has(id)).forEach(quitarDeHistorial);
 
     let aplicados = false;
-    conservandoScroll(() => {
+    const aplicarLote = () => conservandoScroll(() => {
       datos.tarjetas.forEach(t => {
         if (tarjetaSinCambios(t)) pendientes.delete(t.id);   // repaso: ya la tiene igual
-        else if (aplicarORetener(t.id, () => aplicarTarjeta(t))) aplicados = true;
+        else if (aplicarORetener(t.id, origen => aplicarTarjeta(t, origen))) aplicados = true;
       });
       datos.quitar.forEach(id => {
         if (tarjetaPorId(id) && aplicarORetener(id, () => quitarTarjeta(id))) aplicados = true;
@@ -558,6 +582,9 @@
       }
       if (aplicados) terminarAplicacion();   // repaso sin diferencias: no se recalcula nada
     });
+    // Sin tarjetas en el lote no hace falta medir el tablero.
+    if (datos.tarjetas.length || datos.quitar.length) animandoLote(aplicarLote);
+    else aplicarLote();
   }
 
   function programarSiguiente() {

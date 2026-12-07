@@ -11,6 +11,7 @@
     <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/motion.css') }}" rel="stylesheet">
     <style>
         :root {
             --pf-nav: #1d63ed;
@@ -660,6 +661,8 @@
     </script>
 
     <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/motion.js') }}"></script>
+    <script>Motion.bootstrap();</script>
     <script>
     // Menús con posición fija para que los contenedores con overflow: hidden no los recorten.
     (function () {
