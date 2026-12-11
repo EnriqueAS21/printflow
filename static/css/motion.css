@@ -39,10 +39,10 @@
   --move-lg: 56px;   /* deslizamiento entre pestañas */
   --scale-from: 0.92;
 
-  /* Colores de retroalimentación (ajusta a tu paleta) */
-  --flash-success: rgba(22, 163, 74, 0.16);
-  --flash-error:   rgba(220, 38, 38, 0.16);
-  --flash-new:     rgba(37, 99, 235, 0.12);
+  /* Colores de retroalimentación (se definen en colores.css) */
+  --flash-success: var(--c-flash-exito);
+  --flash-error:   var(--c-flash-error);
+  --flash-new:     var(--c-flash-nuevo);
 }
 
 /* ---------- 1. Micro-interacciones ---------- */

@@ -9,6 +9,8 @@
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='icono-180.png') }}">
     <title>{% block title %}PrintFlow Manager{% endblock %}</title>
     <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/colores.css') }}" rel="stylesheet">
+    {% include '_tema.html' %}
     <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/motion.css') }}" rel="stylesheet">
@@ -470,6 +472,7 @@
                         <li><span class="dropdown-item-text small text-muted">{{ usuario_actual.rol if usuario_actual else '' }}</span></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="{{ url_for('usuarios.perfil') }}"><i class="bi bi-person-gear me-2"></i>Mi perfil</a></li>
+                        {# Paso 4: <li class="px-3 py-2">{% include '_selector_tema.html' %}</li> #}
                         <li>
                             <form action="{{ url_for('autenticacion.logout') }}" method="POST" class="m-0">
                                 <button type="submit" class="dropdown-item text-danger">Cerrar Sesión</button>
@@ -603,6 +606,7 @@
                 <a class="list-group-item list-group-item-action" href="{{ url_for('stickers.index') }}"><i class="bi bi-emoji-smile me-2"></i>Stickers</a>
                 {% endif %}
                 {% endif %}
+                {# Paso 4: <div class="list-group-item">{% include '_selector_tema.html' %}</div> #}
                 <form action="{{ url_for('autenticacion.logout') }}" method="POST" class="m-0">
                     <button type="submit" class="list-group-item list-group-item-action text-danger"><i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</button>
                 </form>

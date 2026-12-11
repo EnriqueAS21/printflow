@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Motor de color{% endblock %}
+
+{% block styles %}
+<style>
+  /* base.html todavía pone bg-light en <body> (se migra en el paso 2). */
+  body.bg-light { background-color: var(--c-fondo) !important; color: var(--c-texto); }
+  .col-modo { background: var(--c-fondo); color: var(--c-texto); border-radius: 20px; padding: 1rem; }
+  .caja { background: var(--c-superficie); border: 1px solid var(--c-borde); border-radius: 16px; padding: 1rem; margin-bottom: 1rem; }
+  .muestras { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .35rem; }
+  .muestra { display: flex; align-items: center; gap: .5rem; font-size: .72rem; min-width: 0; }
+  .muestra i { flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--c-borde-fuerte); }
+  .muestra code { overflow-wrap: anywhere; color: inherit; }
+  .boton { border: 0; border-radius: 999px; padding: .35rem .9rem; font-size: .85rem; font-weight: 600; }
+  .etiqueta { border: 1px solid; border-radius: 6px; padding: .12rem .5rem; font-size: .75rem; font-weight: 600; }
+  .estado { border-radius: 999px; padding: .2rem .75rem; font-size: .78rem; font-weight: 700; }
+  .ejemplo { display: inline-block; min-width: 3.2rem; text-align: center; border-radius: 6px; padding: 0 .4rem; }
+  .no-pasa { color: var(--c-peligro-texto); font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+  <h1 class="h4 mb-3">Motor de color</h1>
+  <div class="row g-3">
+    {% for m in modos %}
+    <div class="col-xl-6">
+      <section class="col-modo" data-bs-theme="{{ m.modo }}">
+        <h2 class="h5">{{ 'Claro' if m.modo == 'light' else 'Oscuro' }}</h2>
+
+        <div class="caja d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-primary btn-sm">Primario</button>
+          <button type="button" class="btn btn-success btn-sm">Éxito</button>
+          <button type="button" class="btn btn-danger btn-sm">Peligro</button>
+          <button type="button" class="btn btn-warning btn-sm">Aviso</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm">Secundario</button>
+          {% for x in identidad %}
+          <button type="button" class="boton" style="background: var(--c-{{ x }}); color: var(--c-{{ x }}-sobre);">{{ x }}</button>
+          {% endfor %}
+        </div>
+
+        <div class="caja d-flex flex-wrap gap-2 align-items-center">
+          {% for clave, texto in [('pagado', 'Pagado'), ('anticipo', 'Anticipo'), ('sin', 'Sin pagar')] %}
+          <span class="etiqueta" style="color: var(--c-pago-{{ clave }}-texto); border-color: var(--c-pago-{{ clave }}-borde); background: var(--c-pago-{{ clave }}-suave);">{{ texto }}</span>
+          {% endfor %}
+          {% for clave, texto in [('proceso', 'En proceso'), ('terminado', 'Terminado'), ('entregado', 'Entregado'), ('cancelado', 'Cancelado'), ('proximos', 'Próximos')] %}
+          <span class="estado" style="background: var(--c-estado-{{ clave }}); color: var(--c-estado-{{ clave }}-sobre);">{{ texto }}</span>
+          {% endfor %}
+          <span style="color: var(--c-entrega-vencido);"><i class="bi bi-calendar-event"></i> Vencido</span>
+          <span style="color: var(--c-entrega-hoy);"><i class="bi bi-calendar-event"></i> Hoy</span>
+        </div>
+
+        <div class="caja">
+          <div class="d-flex justify-content-between align-items-center">
+            <strong>#A-0042</strong>
+            <span class="etiqueta" style="color: var(--c-pago-sin-texto); border-color: transparent; background: var(--c-pago-sin-suave-tarjeta);">Sin pagar</span>
+          </div>
+          <div class="small" style="color: var(--c-texto-suave);">CLIENTE DE EJEMPLO · Lona 1×2 m</div>
+          <div class="small" style="color: var(--c-texto-tenue);">Texto tenue</div>
+          <button type="button" class="boton w-100 mt-2" style="background: var(--c-entregar); color: var(--c-entregar-sobre);">Entregar</button>
+        </div>
+
+        <div class="caja d-flex flex-column align-items-start gap-2">
+          {% for clase, texto in [('exito', 'Pedido guardado'), ('error', 'No se pudo guardar'), ('advertencia', 'Revisa los datos'), ('info', 'Sincronizando')] %}
+          <div class="pf-aviso pf-aviso--{{ clase }}"><span class="pf-aviso__texto">{{ texto }}</span></div>
+          {% endfor %}
+        </div>
+
+        <div class="p-3 mb-3 rounded-4" style="background: var(--c-velo);">
+          <div class="modal position-static d-block">
+            <div class="modal-dialog m-0 mx-auto">
+              <div class="modal-content">
+                <div class="modal-header"><h3 class="modal-title h6">Modal</h3><button type="button" class="btn-close" aria-label="Cerrar"></button></div>
+                <div class="modal-body">
+                  <input class="form-control mb-2" placeholder="Campo de texto">
+                  <span class="text-muted">Texto suave</span> · <span class="text-danger">Peligro</span> · <span class="text-success">Éxito</span> · <a href="#">Enlace</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="caja">
+          <h3 class="h6">Contraste</h3>
+          <table class="table table-sm small mb-0">
+            <tbody>
+              {% for p in m.pares %}
+              <tr>
+                <td><span class="ejemplo" style="color: var({{ p.texto }}); background: var({{ p.fondo }});">Aa</span></td>
+                <td>{{ p.texto[4:] }} / {{ p.fondo[4:] }}</td>
+                <td class="text-end {{ '' if p.razon >= p.minimo else 'no-pasa' }}">{{ '%.2f'|format(p.razon) }} : 1{% if p.razon < p.minimo %} (mín. {{ p.minimo }}){% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="caja muestras">
+          {% for nombre, valor in m.tokens %}
+          <div class="muestra"><i style="background: var({{ nombre }});"></i><code>{{ nombre }}<br>{{ valor }}</code></div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

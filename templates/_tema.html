@@ -1,0 +1,56 @@
+{# Modo claro/oscuro (docs/Motor de Color.md). Se incluye en el <head> DESPUÉS de colores.css
+   (para leer --c-barra-navegador) y antes del primer pintado, para que no destelle.
+   Mientras no se migren las pantallas (pasos 2 y 3), el tema por defecto es Claro y el selector está
+   oculto en base.html. En el paso 4 regresan Automático como valor por defecto y el selector. #}
+<meta name="color-scheme" content="light">
+<script>
+(function () {
+    var CLAVE = 'pf-tema';   // por dispositivo: las PCs del local las usan varias personas
+    var raiz = document.documentElement;
+    var sistema = window.matchMedia('(prefers-color-scheme: dark)');
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    var eleccion = 'claro';
+    try { eleccion = localStorage.getItem(CLAVE) || 'claro'; } catch (e) {}
+    if (eleccion !== 'auto' && eleccion !== 'oscuro') eleccion = 'claro';
+
+    function pintar(modo) {
+        raiz.setAttribute('data-bs-theme', modo);
+        meta.content = modo;
+        var barra = document.querySelector('meta[name="theme-color"]');
+        var color = barra && getComputedStyle(raiz).getPropertyValue('--c-barra-navegador').trim();
+        if (color) barra.content = color;
+    }
+    function aplicar() {
+        pintar(eleccion === 'oscuro' || (eleccion === 'auto' && sistema.matches) ? 'dark' : 'light');
+    }
+    function marcarBotones() {
+        document.querySelectorAll('[data-pf-tema]').forEach(function (b) {
+            var activo = b.dataset.pfTema === eleccion;
+            b.classList.toggle('active', activo);
+            b.setAttribute('aria-pressed', activo);
+        });
+    }
+    function elegir(nueva) {
+        eleccion = nueva;
+        try { localStorage.setItem(CLAVE, nueva); } catch (e) {}
+        raiz.classList.add('pf-tema-cambiando');
+        void raiz.offsetWidth;   // la transición debe estar puesta antes de cambiar los colores
+        aplicar();
+        marcarBotones();
+        var dur = getComputedStyle(raiz).getPropertyValue('--dur-fast').trim();
+        var ms = parseFloat(dur) * (/ms$/.test(dur) ? 1 : 1000) || 0;
+        setTimeout(function () { raiz.classList.remove('pf-tema-cambiando'); }, ms + 50);
+    }
+
+    aplicar();
+    sistema.addEventListener('change', function () { if (eleccion === 'auto') aplicar(); });
+    // Al imprimir, claro: también para las variables propias de Bootstrap.
+    window.addEventListener('beforeprint', function () { pintar('light'); });
+    window.addEventListener('afterprint', aplicar);
+    document.addEventListener('DOMContentLoaded', marcarBotones);
+    document.addEventListener('click', function (e) {
+        var boton = e.target.closest('[data-pf-tema]');
+        if (boton) elegir(boton.dataset.pfTema);
+    });
+})();
+</script>

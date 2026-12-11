@@ -1,6 +1,6 @@
 {% macro dinero(v) -%}{{ '-' if v < 0 else '' }}${{ '{:,.2f}'.format(v|abs) }}{%- endmacro %}
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

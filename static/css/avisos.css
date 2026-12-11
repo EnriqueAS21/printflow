@@ -9,14 +9,14 @@
   display: flex; align-items: center; gap: 8px;
   box-sizing: border-box; max-width: 420px; padding: 8px 16px;
   border: 1px solid currentColor; border-radius: 999px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, .12);
+  box-shadow: 0 4px 14px var(--c-sombra-aviso);
   font-size: 14px; font-weight: 500; line-height: 20px;
   pointer-events: auto;
 }
-.pf-aviso--exito       { color: #28a745; background: #f1fbf4; }
-.pf-aviso--error       { color: #dc3545; background: #fdf3f3; }
-.pf-aviso--advertencia { color: #8a5a00; background: #fff6e0; }
-.pf-aviso--info        { color: #1d63ed; background: #eef4ff; }
+.pf-aviso--exito       { color: var(--c-exito-texto);   background: var(--c-exito-suave); }
+.pf-aviso--error       { color: var(--c-peligro-texto); background: var(--c-peligro-suave); }
+.pf-aviso--advertencia { color: var(--c-aviso-texto);   background: var(--c-aviso-suave); }
+.pf-aviso--info        { color: var(--c-marca-texto);   background: var(--c-marca-suave); }
 .pf-aviso svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .pf-aviso__texto {
   min-width: 0; overflow: hidden; overflow-wrap: anywhere;

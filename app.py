@@ -19,6 +19,7 @@ from rutas.notificaciones import notificaciones_bp
 from rutas.pedidos import pedidos_bp
 from rutas.productos import productos_bp
 from rutas.usuarios import bitacora_bp, usuarios_bp
+from servicios.colores import muestrario
 from servicios.compresion import configurar_compresion
 from servicios.permisos import _pide_json, registrar_seguridad
 from rutas.reportes import reportes_bp
@@ -158,11 +159,15 @@ def index():
     return redirect(url_for('dashboard.index'))
 
 
-# Página para revisar a ojo el motor de animaciones: solo con --debug (en local).
+# Páginas para revisar a ojo los motores de animaciones y de color: solo con --debug (en local).
 if app.debug:
     @app.route('/dev/motion')
     def dev_motion():
         return render_template('dev/motion.html')
+
+    @app.route('/dev/colores')
+    def dev_colores():
+        return render_template('dev/colores.html', **muestrario())
 
 
 if __name__ == '__main__':

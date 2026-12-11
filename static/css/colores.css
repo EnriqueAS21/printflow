@@ -1,0 +1,409 @@
+/* Motor de color de PrintFlow. Único lugar donde se escriben colores.
+   Diseño: docs/Motor de Color.md. Contraste: tests/test_contraste.py. Muestrario: /dev/colores.
+   Capas: 1) matices  2) tokens (claro y oscuro)  3) puente con Bootstrap 5.3.
+   El comentario de cada token claro es el hex que reproduce. */
+
+/* ---------- 1. Matices (no cambian entre modos) ---------- */
+:root {
+  --h-neutro: 244.89;  /* #6c757d */
+  --h-marca: 262.02;  /* #1d63ed */
+  --h-accion: 255.13;  /* #0084ff */
+  --h-primario: 260.03;  /* #0d6efd */
+  --h-exito: 157.01;  /* #198754 */
+  --h-peligro: 21.24;  /* #dc3545 */
+  --h-aviso: 84.93;  /* #ffc107 */
+  --h-info: 218.05;  /* #0dcaf0 */
+  --h-proceso: 51.48;  /* #fd7e14 */
+  --h-turquesa: 186.34;  /* #00d2c4 */
+  --h-whatsapp: 149.74;  /* #25d366 */
+  --h-moneda: 179.24;  /* #5cc6b2 */
+}
+
+/* ---------- 2. Tokens: claro ---------- */
+:root,
+[data-bs-theme="light"] {
+
+  /* Base */
+  --c-fondo: oklch(0.9814 0.0045 calc(var(--h-neutro) + 13.43));  /* #f7f9fc */
+  --c-lienzo: oklch(1 0 0);  /* #ffffff · fondo por defecto de Bootstrap */
+  --c-superficie: oklch(1 0 0);  /* #ffffff */
+  --c-superficie-2: oklch(0.9612 0 var(--h-neutro));  /* #f2f2f2 */
+  --c-borde: oklch(0.945 0.0063 calc(var(--h-neutro) + 10.59));  /* #eaedf1 · suave: tarjetas y divisiones */
+  --c-borde-fuerte: oklch(0.6671 0.0106 calc(var(--h-neutro) + 3.06));  /* #8f959b (antes #ced4da) · campos */
+  --c-texto: oklch(0.2621 0.0095 var(--h-neutro));  /* #212529 */
+  --c-texto-suave: oklch(0.5385 0.0165 var(--h-neutro));  /* #676f77 (antes #6c757d) */
+  --c-texto-tenue: oklch(0.6645 0.0291 calc(var(--h-neutro) + 17.4));  /* #8a94a6 */
+
+  /* Marca */
+  --c-marca: oklch(0.546 0.2192 var(--h-marca));  /* #1d63ed */
+  --c-marca-texto: oklch(0.546 0.2192 var(--h-marca));  /* #1d63ed */
+  --c-marca-suave: oklch(0.9658 0.0161 var(--h-marca));  /* #eef4ff */
+  --c-marca-borde: oklch(0.9167 0.0399 calc(var(--h-marca) + 1.64));  /* #d6e4ff */
+  --c-marca-sobre: oklch(1 0 0);  /* #ffffff */
+  --c-marca-fuerte: oklch(0.313 0.1251 calc(var(--h-marca) + 0.96));  /* #0b2a6f · navy de la navbar y menús */
+
+  /* Accion */
+  --c-accion: oklch(0.5696 0.1883 var(--h-accion));  /* #0074e2 (antes #0084ff) */
+  --c-accion-texto: oklch(0.5149 0.1997 calc(var(--h-accion) + 4.67));  /* #0b5ed7 */
+  --c-accion-suave: oklch(0.9609 0.0188 var(--h-accion));  /* #eaf3ff */
+  --c-accion-borde: oklch(0.8621 0.067 calc(var(--h-accion) + 1.69));  /* #b6d4fe */
+  --c-accion-sobre: oklch(1 0 0);  /* #ffffff */
+
+  /* Primario */
+  --c-primario: oklch(0.5782 0.2282 var(--h-primario));  /* #0d6efd */
+  --c-primario-texto: oklch(0.5112 0.2082 var(--h-primario));  /* #015bda (antes #0d6efd) */
+  --c-primario-suave: oklch(0.9078 0.0448 calc(var(--h-primario) - 1.27));  /* #cfe2ff */
+  --c-primario-borde: oklch(0.816 0.0912 calc(var(--h-primario) - 2.25));  /* #9ec5fe */
+  --c-primario-sobre: oklch(1 0 0);  /* #ffffff */
+
+  /* Secundario */
+  --c-secundario: oklch(0.5575 0.0165 var(--h-neutro));  /* #6c757d */
+  --c-secundario-texto: oklch(0.3024 0.0078 var(--h-neutro));  /* #2b2f32 */
+  --c-secundario-suave: oklch(0.9156 0.0029 calc(var(--h-neutro) + 19.65));  /* #e2e3e5 */
+  --c-secundario-borde: oklch(0.8305 0.0061 var(--h-neutro));  /* #c4c8cb */
+  --c-secundario-sobre: oklch(1 0 0);  /* #ffffff */
+
+  /* Exito */
+  --c-exito: oklch(0.552 0.1234 var(--h-exito));  /* #198754 */
+  --c-exito-texto: oklch(0.523 0.1234 var(--h-exito));  /* #047e4c (antes #198754) */
+  --c-exito-suave: oklch(0.9787 0.014 var(--h-exito));  /* #f1fbf4 */
+  --c-exito-borde: oklch(0.552 0.1234 var(--h-exito));  /* #198754 */
+  --c-exito-sobre: oklch(1 0 0);  /* #ffffff */
+  --c-exito-hover: oklch(0.4922 0.1095 var(--h-exito));  /* #157347 */
+
+  /* Peligro */
+  --c-peligro: oklch(0.5915 0.202 var(--h-peligro));  /* #dc3545 */
+  --c-peligro-texto: oklch(0.5595 0.202 var(--h-peligro));  /* #d0273c (antes #dc3545) */
+  --c-peligro-suave: oklch(0.9719 0.0108 calc(var(--h-peligro) - 3.9));  /* #fdf3f3 */
+  --c-peligro-borde: oklch(0.5915 0.202 var(--h-peligro));  /* #dc3545 */
+  --c-peligro-sobre: oklch(1 0 0);  /* #ffffff */
+
+  /* Aviso */
+  --c-aviso: oklch(0.8442 0.1722 var(--h-aviso));  /* #ffc107 */
+  --c-aviso-texto: oklch(0.5078 0.108 calc(var(--h-aviso) - 11.63));  /* #8a5a00 */
+  --c-aviso-suave: oklch(0.9744 0.0304 var(--h-aviso));  /* #fff6e0 */
+  --c-aviso-borde: oklch(0.5078 0.108 calc(var(--h-aviso) - 11.63));  /* #8a5a00 */
+  --c-aviso-sobre: oklch(0.2621 0.0095 calc(var(--h-aviso) + 163.26));  /* #212529 */
+
+  /* Info */
+  --c-info: oklch(0.7749 0.138 var(--h-info));  /* #0dcaf0 */
+  --c-info-texto: oklch(0.4014 0.0695 calc(var(--h-info) - 1.84));  /* #055160 */
+  --c-info-suave: oklch(0.9433 0.0398 calc(var(--h-info) - 5.82));  /* #cff4fc */
+  --c-info-borde: oklch(0.8926 0.0774 calc(var(--h-info) - 6.73));  /* #9eeaf9 */
+  --c-info-sobre: oklch(0 0 0);  /* #000000 */
+
+  /* Pagos */
+  --c-pago-pagado-suave: oklch(0.9787 0.014 var(--h-exito));  /* #f1fbf4 */
+  --c-pago-anticipo-suave: oklch(0.9816 0.0017 var(--h-neutro));  /* #f8f9fa */
+  --c-pago-sin-suave: oklch(0.9719 0.0108 calc(var(--h-peligro) - 3.9));  /* #fdf3f3 */
+  --c-pago-sin-suave-tarjeta: oklch(0.9566 0.0185 calc(var(--h-peligro) - 3.76));  /* #fdecec */
+
+  /* Entrega */
+  --c-entrega-hoy: oklch(0.5748 0.1364 calc(var(--h-aviso) - 26.61));  /* #b26102 (antes #d97706) */
+  --c-entrega-hoy-punto: oklch(0.7686 0.1647 calc(var(--h-aviso) - 14.85));  /* #f59e0b */
+
+  /* Estados y columnas del tablero */
+  --c-estado-proceso: oklch(0.7265 0.1832 var(--h-proceso));  /* #fd7e14 */
+  --c-estado-proceso-sobre: oklch(0.2621 0.0095 calc(var(--h-proceso) - 163.29));  /* #212529 */
+  --c-estado-proximos: oklch(0.5664 0.0464 calc(var(--h-neutro) + 19.22));  /* #697692 (antes #6c7a96) */
+  --c-estado-proximos-sobre: oklch(1 0 0);  /* #ffffff */
+
+  /* Acciones y personas */
+  --c-entregar: oklch(0.8442 0.1722 var(--h-aviso));  /* #ffc107 */
+  --c-entregar-sobre: oklch(0.2621 0.0095 calc(var(--h-aviso) + 163.26));  /* #212529 */
+  --c-responsable: oklch(0.7774 0.1361 var(--h-turquesa));  /* #00d2c4 */
+  --c-responsable-sobre: oklch(0.2621 0.0095 calc(var(--h-turquesa) + 61.85));  /* #212529 */
+  --c-responsable-vacio: oklch(0.7692 0.0145 var(--h-neutro));  /* #adb5bd */
+  --c-responsable-vacio-sobre: oklch(0.2621 0.0095 var(--h-neutro));  /* #212529 */
+  --c-whatsapp: oklch(0.761 0.2015 var(--h-whatsapp));  /* #25d366 */
+  --c-whatsapp-hover: oklch(0.7033 0.1868 calc(var(--h-whatsapp) + 0.07));  /* #1ebe5b */
+  --c-whatsapp-sobre: oklch(0.2621 0.0095 calc(var(--h-whatsapp) + 98.45));  /* #212529 */
+  --c-filtrar: oklch(0.776 0.0127 var(--h-neutro));  /* #b0b7be */
+  --c-filtrar-sobre: oklch(0.2621 0.0095 var(--h-neutro));  /* #212529 */
+
+  /* Producto ligado al catálogo */
+  --c-producto-ligado-texto: oklch(0.4254 0.1159 calc(var(--h-exito) - 12.7));  /* #1b5e20 */
+  --c-producto-ligado-suave: oklch(0.9571 0.021 calc(var(--h-exito) - 9.37));  /* #e8f5e9 */
+
+  /* Cobro en efectivo */
+  --c-efectivo-billete-suave: oklch(0.9565 0.0198 calc(var(--h-exito) + 2.74));  /* #e6f5ec */
+  --c-efectivo-moneda: oklch(0.7583 0.1029 var(--h-moneda));  /* #5cc6b2 */
+  --c-efectivo-moneda-sobre: oklch(0.2621 0.0095 calc(var(--h-moneda) + 68.95));  /* #212529 */
+  --c-efectivo-exacto: oklch(0.5762 0.2088 calc(var(--h-primario) + 4.61));  /* #396cf2 (antes #3b6ff5) */
+  --c-efectivo-exacto-sobre: oklch(1 0 0);  /* #ffffff */
+  --c-efectivo-recibido: oklch(0.8649 0.1538 calc(var(--h-aviso) + 7.6));  /* #f6cf47 */
+  --c-efectivo-recibido-sobre: oklch(0 0 0);  /* #000000 */
+  --c-efectivo-falta: oklch(0.5867 0.194 calc(var(--h-peligro) + 8.2));  /* #d73c2e (antes #e74c3c) */
+  --c-efectivo-falta-sobre: oklch(1 0 0);  /* #ffffff */
+
+  /* Login */
+  --c-login: oklch(0.5773 0.2119 calc(var(--h-primario) + 4.47));  /* #376cf4 (antes #386df5) */
+  --c-login-sobre: oklch(1 0 0);  /* #ffffff */
+
+  /* Sombras, velos y destellos */
+  --c-sombra: oklch(0 0 0 / 0.04);
+  --c-sombra-aviso: oklch(0.2077 0.0398 calc(var(--h-neutro) + 20.86) / 0.12);
+  --c-sombra-marca: oklch(0.4167 0.1843 calc(var(--h-marca) + 0.64) / 0.22);
+  --c-velo: oklch(0.2077 0.0398 calc(var(--h-neutro) + 20.86) / 0.45);
+  --c-velo-suave: oklch(0.2077 0.0398 calc(var(--h-neutro) + 20.86) / 0.35);
+  --c-flash-exito: oklch(0.6271 0.1699 calc(var(--h-exito) - 7.8) / 0.16);
+  --c-flash-error: oklch(0.5771 0.2152 calc(var(--h-peligro) + 6.09) / 0.16);
+  --c-flash-nuevo: oklch(0.5461 0.2152 calc(var(--h-marca) + 0.86) / 0.12);
+  --c-barra-navegador: #1d63ed;  /* theme-color: va en hex porque lo lee el <meta> */
+
+  /* Tripletas para Bootstrap */
+  --c-texto-rgb: 33, 37, 41;
+  --c-lienzo-rgb: 255, 255, 255;
+  --c-primario-rgb: 13, 110, 253;
+  --c-secundario-rgb: 108, 117, 125;
+  --c-exito-rgb: 25, 135, 84;
+  --c-peligro-rgb: 220, 53, 69;
+  --c-aviso-rgb: 255, 193, 7;
+  --c-info-rgb: 13, 202, 240;
+  /* Color de las utilidades .text-* (en claro, el mismo que trae Bootstrap) */
+  --pf-text-primario-rgb: 13, 110, 253;
+  --pf-text-secundario-rgb: 108, 117, 125;
+  --pf-text-exito-rgb: 25, 135, 84;
+  --pf-text-peligro-rgb: 220, 53, 69;
+  --pf-text-aviso-rgb: 255, 193, 7;
+  --pf-text-info-rgb: 13, 202, 240;
+}
+
+/* ---------- 2. Tokens: oscuro (solo en pantalla: al imprimir manda el claro) ---------- */
+@media screen {
+  [data-bs-theme="dark"] {
+
+    /* Base */
+    --c-fondo: oklch(0.17 0.008 var(--h-neutro));
+    --c-lienzo: oklch(0.17 0.008 var(--h-neutro));
+    --c-superficie: oklch(0.215 0.01 var(--h-neutro));
+    --c-superficie-2: oklch(0.255 0.012 var(--h-neutro));
+    --c-borde: oklch(0.33 0.012 var(--h-neutro));
+    --c-borde-fuerte: oklch(0.63 0.015 var(--h-neutro));
+    --c-texto: oklch(0.93 0.006 var(--h-neutro));
+    --c-texto-suave: oklch(0.76 0.012 var(--h-neutro));
+    --c-texto-tenue: oklch(0.66 0.014 var(--h-neutro));
+
+    /* Marca */
+    --c-marca-texto: oklch(0.78 0.11 var(--h-marca));
+    --c-marca-suave: oklch(0.27 0.05 var(--h-marca));
+    --c-marca-borde: oklch(0.38 0.08 var(--h-marca));
+    --c-marca-fuerte: oklch(0.86 0.068 var(--h-marca));
+
+    /* Accion */
+    --c-accion: oklch(0.564 0.185 var(--h-accion));
+    --c-accion-texto: oklch(0.78 0.112 var(--h-accion));
+    --c-accion-suave: oklch(0.27 0.05 var(--h-accion));
+    --c-accion-borde: oklch(0.38 0.08 var(--h-accion));
+
+    /* Primario */
+    --c-primario-texto: oklch(0.78 0.11 var(--h-primario));
+    --c-primario-suave: oklch(0.27 0.05 var(--h-primario));
+    --c-primario-borde: oklch(0.62 0.12 var(--h-primario));
+
+    /* Secundario */
+    --c-secundario-texto: oklch(0.78 0.015 var(--h-neutro));
+    --c-secundario-suave: oklch(0.27 0.008 var(--h-neutro));
+    --c-secundario-borde: oklch(0.62 0.015 var(--h-neutro));
+
+    /* Exito */
+    --c-exito-texto: oklch(0.78 0.12 var(--h-exito));
+    --c-exito-suave: oklch(0.27 0.05 var(--h-exito));
+    --c-exito-borde: oklch(0.62 0.12 var(--h-exito));
+
+    /* Peligro */
+    --c-peligro-texto: oklch(0.78 0.12 var(--h-peligro));
+    --c-peligro-suave: oklch(0.27 0.05 var(--h-peligro));
+    --c-peligro-borde: oklch(0.62 0.12 var(--h-peligro));
+
+    /* Aviso */
+    --c-aviso-texto: oklch(0.78 0.12 var(--h-aviso));
+    --c-aviso-suave: oklch(0.27 0.05 var(--h-aviso));
+    --c-aviso-borde: oklch(0.62 0.12 var(--h-aviso));
+
+    /* Info */
+    --c-info-texto: oklch(0.78 0.12 var(--h-info));
+    --c-info-suave: oklch(0.27 0.048 var(--h-info));
+    --c-info-borde: oklch(0.62 0.11 var(--h-info));
+
+    /* Pagos */
+    --c-pago-pagado-suave: oklch(0.27 0.05 var(--h-exito));
+    --c-pago-anticipo-suave: oklch(0.27 0.008 var(--h-neutro));
+    --c-pago-sin-suave: oklch(0.27 0.05 var(--h-peligro));
+    --c-pago-sin-suave-tarjeta: oklch(0.28 0.06 var(--h-peligro));
+
+    /* Entrega */
+    --c-entrega-hoy: oklch(0.78 0.14 var(--h-aviso));
+
+    /* Estados y columnas del tablero */
+    --c-estado-proximos: oklch(0.561 0.046 var(--h-neutro));
+
+    /* Producto ligado al catálogo */
+    --c-producto-ligado-texto: oklch(0.8 0.12 var(--h-exito));
+    --c-producto-ligado-suave: oklch(0.28 0.05 var(--h-exito));
+
+    /* Cobro en efectivo */
+    --c-efectivo-billete-suave: oklch(0.28 0.05 var(--h-exito));
+    --c-efectivo-exacto: oklch(0.57 0.209 var(--h-primario));
+    --c-efectivo-falta: oklch(0.586 0.194 var(--h-peligro));
+
+    /* Login */
+    --c-login: oklch(0.571 0.212 var(--h-primario));
+
+    /* Sombras, velos y destellos */
+    --c-sombra: oklch(0 0 0 / 0.35);
+    --c-sombra-aviso: oklch(0 0 0 / 0.45);
+    --c-sombra-marca: oklch(0 0 0 / 0.45);
+    --c-velo: oklch(0 0 0 / 0.65);
+    --c-velo-suave: oklch(0 0 0 / 0.55);
+    --c-flash-exito: oklch(0.7 0.15 var(--h-exito) / 0.28);
+    --c-flash-error: oklch(0.65 0.18 var(--h-peligro) / 0.3);
+    --c-flash-nuevo: oklch(0.65 0.17 var(--h-marca) / 0.3);
+    --c-barra-navegador: #0d1013;
+
+    /* Tripletas para Bootstrap */
+    --c-texto-rgb: 229, 232, 236;
+    --c-lienzo-rgb: 13, 16, 19;
+    --c-primario-rgb: 13, 110, 253;
+    --c-secundario-rgb: 108, 117, 125;
+    --c-exito-rgb: 25, 135, 84;
+    --c-peligro-rgb: 220, 53, 69;
+    --c-aviso-rgb: 255, 193, 7;
+    --c-info-rgb: 13, 202, 240;
+    /* Color de las utilidades .text-* (en claro, el mismo que trae Bootstrap) */
+    --pf-text-primario-rgb: 142, 184, 254;
+    --pf-text-secundario-rgb: 176, 185, 193;
+    --pf-text-exito-rgb: 112, 206, 152;
+    --pf-text-peligro-rgb: 251, 151, 150;
+    --pf-text-aviso-rgb: 219, 177, 85;
+    --pf-text-info-rgb: 71, 202, 234;
+
+    /* Variables de Bootstrap que en claro se quedan como vienen */
+    --bs-emphasis-color: var(--c-texto);
+    --bs-secondary-color: var(--c-texto-suave);
+    --bs-tertiary-color: var(--c-texto-tenue);
+    --bs-secondary-bg: var(--c-superficie-2);
+    --bs-tertiary-bg: var(--c-superficie-2);
+    --bs-border-color: var(--c-borde);
+    --bs-link-color: var(--c-primario-texto);
+    --bs-link-hover-color: var(--c-primario-texto);
+    --bs-link-color-rgb: var(--pf-text-primario-rgb);
+    --bs-link-hover-color-rgb: var(--pf-text-primario-rgb);
+    --bs-primary-bg-subtle: var(--c-primario-suave);
+    --bs-primary-text-emphasis: var(--c-primario-texto);
+    --bs-primary-border-subtle: var(--c-primario-borde);
+    --bs-secondary-bg-subtle: var(--c-secundario-suave);
+    --bs-secondary-text-emphasis: var(--c-secundario-texto);
+    --bs-secondary-border-subtle: var(--c-secundario-borde);
+    --bs-success-bg-subtle: var(--c-exito-suave);
+    --bs-success-text-emphasis: var(--c-exito-texto);
+    --bs-success-border-subtle: var(--c-exito-borde);
+    --bs-danger-bg-subtle: var(--c-peligro-suave);
+    --bs-danger-text-emphasis: var(--c-peligro-texto);
+    --bs-danger-border-subtle: var(--c-peligro-borde);
+    --bs-warning-bg-subtle: var(--c-aviso-suave);
+    --bs-warning-text-emphasis: var(--c-aviso-texto);
+    --bs-warning-border-subtle: var(--c-aviso-borde);
+    --bs-info-bg-subtle: var(--c-info-suave);
+    --bs-info-text-emphasis: var(--c-info-texto);
+    --bs-info-border-subtle: var(--c-info-borde);
+  }
+}
+
+/* ---------- Alias de dominio: siguen al color de identidad en cada modo ---------- */
+:root,
+[data-bs-theme] {
+  --c-pago-pagado: var(--c-exito);
+  --c-pago-pagado-texto: var(--c-exito-texto);
+  --c-pago-pagado-borde: var(--c-exito-borde);
+  --c-pago-anticipo: var(--c-texto);
+  --c-pago-anticipo-texto: var(--c-texto);
+  --c-pago-anticipo-borde: var(--c-texto);
+  --c-pago-sin: var(--c-peligro);
+  --c-pago-sin-texto: var(--c-peligro-texto);
+  --c-pago-sin-borde: var(--c-peligro-borde);
+  --c-entrega-vencido: var(--c-peligro-texto);
+  --c-cobrar-guardar: var(--c-exito);
+  --c-cobrar-guardar-sobre: var(--c-exito-sobre);
+  --c-efectivo-cambio: var(--c-exito);
+  --c-efectivo-cambio-sobre: var(--c-exito-sobre);
+  --c-efectivo-billete-texto: var(--c-exito-texto);
+  --c-estado-terminado: var(--c-exito);
+  --c-estado-terminado-sobre: var(--c-exito-sobre);
+  --c-estado-entregado: var(--c-accion);
+  --c-estado-entregado-sobre: var(--c-accion-sobre);
+  --c-estado-cancelado: var(--c-peligro);
+  --c-estado-cancelado-sobre: var(--c-peligro-sobre);
+
+  /* ---------- 3. Puente con Bootstrap 5.3 ---------- */
+  --bs-body-color: var(--c-texto);
+  --bs-body-color-rgb: var(--c-texto-rgb);
+  --bs-body-bg: var(--c-lienzo);
+  --bs-body-bg-rgb: var(--c-lienzo-rgb);
+  --bs-primary: var(--c-primario);
+  --bs-primary-rgb: var(--c-primario-rgb);
+  --bs-secondary: var(--c-secundario);
+  --bs-secondary-rgb: var(--c-secundario-rgb);
+  --bs-success: var(--c-exito);
+  --bs-success-rgb: var(--c-exito-rgb);
+  --bs-danger: var(--c-peligro);
+  --bs-danger-rgb: var(--c-peligro-rgb);
+  --bs-warning: var(--c-aviso);
+  --bs-warning-rgb: var(--c-aviso-rgb);
+  --bs-info: var(--c-info);
+  --bs-info-rgb: var(--c-info-rgb);
+  --bs-form-valid-color: var(--c-exito-texto);
+  --bs-form-valid-border-color: var(--c-exito);
+}
+
+/* Bootstrap trae su propio verde fijo en los botones: aquí es el de éxito. */
+.btn-success {
+  --bs-btn-bg: var(--c-exito); --bs-btn-border-color: var(--c-exito);
+  --bs-btn-hover-bg: var(--c-exito-hover); --bs-btn-hover-border-color: var(--c-exito-hover);
+  --bs-btn-active-bg: var(--c-exito-hover); --bs-btn-active-border-color: var(--c-exito-hover);
+  --bs-btn-disabled-bg: var(--c-exito); --bs-btn-disabled-border-color: var(--c-exito);
+  --bs-btn-focus-shadow-rgb: var(--c-exito-rgb);
+}
+.btn-outline-success {
+  --bs-btn-color: var(--c-exito); --bs-btn-border-color: var(--c-exito);
+  --bs-btn-hover-bg: var(--c-exito); --bs-btn-hover-border-color: var(--c-exito);
+  --bs-btn-active-bg: var(--c-exito); --bs-btn-active-border-color: var(--c-exito);
+  --bs-btn-disabled-color: var(--c-exito); --bs-btn-disabled-border-color: var(--c-exito);
+  --bs-btn-focus-shadow-rgb: var(--c-exito-rgb);
+}
+
+/* Campos de Bootstrap: borde visible (3:1). El foco y los errores conservan el suyo. */
+.form-control, .form-select, .form-check-input { border-color: var(--c-borde-fuerte); }
+
+/* Bootstrap usa el mismo --bs-*-rgb para fondos (.bg-*, .text-bg-*) y para texto (.text-*).
+   En oscuro el texto necesita ser más claro que el fondo, así que van por separado. */
+.text-primary { color: rgba(var(--pf-text-primario-rgb), var(--bs-text-opacity, 1)) !important; }
+.text-secondary { color: rgba(var(--pf-text-secundario-rgb), var(--bs-text-opacity, 1)) !important; }
+.text-success { color: rgba(var(--pf-text-exito-rgb), var(--bs-text-opacity, 1)) !important; }
+.text-danger { color: rgba(var(--pf-text-peligro-rgb), var(--bs-text-opacity, 1)) !important; }
+.text-warning { color: rgba(var(--pf-text-aviso-rgb), var(--bs-text-opacity, 1)) !important; }
+.text-info { color: rgba(var(--pf-text-info-rgb), var(--bs-text-opacity, 1)) !important; }
+
+/* Componentes que en oscuro no bastan con las variables globales. */
+@media screen {
+  [data-bs-theme="dark"] :is(.modal, .offcanvas) { --bs-modal-bg: var(--c-superficie); --bs-offcanvas-bg: var(--c-superficie); }
+  [data-bs-theme="dark"] .dropdown-menu { --bs-dropdown-bg: var(--c-superficie); }
+  [data-bs-theme="dark"] .card { --bs-card-bg: var(--c-superficie); }
+  [data-bs-theme="dark"] .list-group { --bs-list-group-bg: var(--c-superficie); }
+  [data-bs-theme="dark"] .btn-outline-secondary { --bs-btn-color: var(--c-texto-suave); --bs-btn-border-color: var(--c-borde-fuerte); }
+  [data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: var(--c-primario-texto); }
+  [data-bs-theme="dark"] .btn-outline-success { --bs-btn-color: var(--c-exito-texto); }
+  [data-bs-theme="dark"] .btn-outline-danger { --bs-btn-color: var(--c-peligro-texto); }
+}
+
+/* ---------- Cambio de tema: fundido corto, solo de colores ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html.pf-tema-cambiando *,
+  html.pf-tema-cambiando *::before,
+  html.pf-tema-cambiando *::after {
+    transition-property: background-color, color, border-color, fill, stroke, box-shadow !important;
+    transition-duration: var(--dur-fast) !important;
+    transition-timing-function: linear !important;
+    transition-delay: 0s !important;
+  }
+}
