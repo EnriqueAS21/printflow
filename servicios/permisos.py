@@ -22,6 +22,7 @@ PERMISOS_POR_ROL = {
     'Administrador': {TODOS},
     'Recepcion': {
         'dashboard.ver', 'dashboard.entregar',
+        'pedidos.entregar_adeudo',      # solo a clientes con crédito
         'pedidos.gestionar', 'pedidos.cancelar',  'pedidos.imprimir',           # crear, editar y abonar pedidos
         'caja.ver', 'caja.operar',      # tickets y egresos
         'clientes.ver', 'clientes.crear',   # buscar y dar de alta clientes
@@ -40,7 +41,8 @@ PERMISOS_POR_ROL = {
     },
 }
 # Solo Administrador: usuarios.administrar, bitacora.ver, caja.corte, caja.fondo,
-# productos.administrar, clientes.editar y clientes.estadisticas.
+# productos.administrar, clientes.editar, clientes.estadisticas
+# y clientes.credito.
 
 ENDPOINTS_PUBLICOS = {'autenticacion.login', 'static'}
 

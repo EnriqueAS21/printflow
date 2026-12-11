@@ -1,23 +1,28 @@
+import math
 import re
 from datetime import date, datetime
 from types import SimpleNamespace
 
 from flask import (
-    Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, url_for,
+    Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, session,
+    url_for,
 )
 from sqlalchemy import case, func, literal_column, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from config import db
-from modelos.bitacora import registrar
+from modelos.bitacora import Bitacora, registrar
+from modelos.cajon import abrir_cajon_o_avisar
 from modelos.cliente import Cliente
 from modelos.configuracion_nota import apartados_para, obtener_configuracion_nota
 from modelos.envios import MENSAJE_DUPLICADO, reclamar_envio
 from modelos.pedido import (
-    ESTADOS_ACTIVOS, MESES, DetallePedido, EstadoPedido, Pago, Pedido, pedidos_activos,
+    ESTADOS_ACTIVOS, MESES, TASA_COMISION_TARJETA, DetallePedido, EstadoPedido, Pago, Pedido,
+    pedidos_activos, pedidos_con_adeudo, repartir_abono,
 )
 from modelos.producto import ListaPrecio
+from rutas.pedidos import METODOS_PAGO
 from servicios.permisos import permiso_requerido, tiene_permiso
 from servicios.telefonos import normalizar_telefono
 from servicios.textos import (
@@ -31,6 +36,10 @@ MAX_RESULTADOS = 15
 MAX_RECIENTES = 30
 POR_PAGINA_HISTORIAL = 20
 MESES_ESTADISTICAS = 12
+LIMITE_CREDITO_MAXIMO = 9_999_999_999.99   # NUMERIC(12,2)
+MAX_ABONOS_LISTADOS = 20
+# Cola del detalle de CLIENTE_ABONO: de aquí sale la reimpresión del recibo.
+_COLA_ABONO = re.compile(r'Adeudo restante: \$([\d,]+\.\d{2})\. Pagos: ([\d,]+)\.$')
 ESTADOS_HISTORIAL = (EstadoPedido.ENTREGADO.value, EstadoPedido.CANCELADO.value)
 CAMPOS_EDITABLES = ('nombre', 'telefono', 'correo', 'tipo', 'rfc', 'razon_social', 'notas', 'activo')
 TIPOS = ('Escuela', 'Particular', 'Empresa')
@@ -111,6 +120,53 @@ def _leer_extras(form):
         'razon_social': _texto(form, 'razon_social', 'La razón social', 150, normalizar_nombre),
         'notas': _texto(form, 'notas', 'Las notas', 2000),
     }
+
+
+def _leer_credito(form):
+    """(permite, límite); sin crédito el límite queda en None."""
+    if form.get('permite_credito') not in ('1', 'on', 'true'):
+        return False, None
+    try:
+        limite = round(float((form.get('limite_credito') or '').strip()), 2)
+    except ValueError:
+        raise ValueError('Indica el límite de crédito.') from None
+    if not math.isfinite(limite) or limite <= 0:
+        raise ValueError('El límite de crédito debe ser mayor a 0.')
+    if limite > LIMITE_CREDITO_MAXIMO:
+        raise ValueError('El límite de crédito es demasiado grande.')
+    return True, limite
+
+
+def _texto_credito(permite, limite):
+    return f'sí, límite ${float(limite or 0):,.2f}' if permite else 'no'
+
+
+def _abonos(id_cliente, id_abono=None):
+    """Abonos cobrados desde la ficha, del más nuevo al más viejo; con `id_abono`, solo ese."""
+    consulta = Bitacora.query.filter_by(accion='CLIENTE_ABONO', entidad='cliente', id_entidad=id_cliente)
+    if id_abono is not None:
+        consulta = consulta.filter_by(id_bitacora=id_abono)
+    entradas = [
+        (entrada, cola) for entrada in
+        consulta.order_by(Bitacora.id_bitacora.desc()).limit(MAX_ABONOS_LISTADOS)
+        if (cola := _COLA_ABONO.search(entrada.detalle or ''))
+    ]
+    ids = [int(i) for _, cola in entradas for i in cola[2].split(',')]
+    pagos = {p.id_pago: p for p in
+             Pago.query.options(selectinload(Pago.pedido)).filter(Pago.id_pago.in_(ids))}
+    abonos = []
+    for entrada, cola in entradas:
+        propios = [pagos[int(i)] for i in cola[2].split(',') if int(i) in pagos]
+        if not propios:
+            continue
+        abonos.append({
+            'id': entrada.id_bitacora, 'fecha': entrada.fecha, 'pagos': propios,
+            'metodo': propios[0].metodo_pago,
+            'total': round(sum(float(p.monto) for p in propios), 2),
+            'comision': round(sum(float(p.comision or 0) for p in propios), 2),
+            'adeudo': float(cola[1].replace(',', '')),   # el que quedó en ese momento
+        })
+    return abonos
 
 
 def _totales_activos(pedidos):
@@ -282,13 +338,29 @@ def ficha(id_cliente):
         .order_by(ListaPrecio.orden, ListaPrecio.nombre, ListaPrecio.id_lista).all()
         if tiene_permiso('productos.administrar') else []
     )
+    adeudo = cliente.adeudo_actual()
+    # Cobrar adeudos pide el mismo permiso que cobrar desde la tarjeta.
+    con_adeudo = pedidos_con_adeudo(cliente.id_cliente) if tiene_permiso('pedidos.gestionar') else None
+    pestana = 'historial' if 'pagina' in request.args else 'activos'
+    if con_adeudo is not None and request.args.get('pestana') == 'adeudos':
+        pestana = 'adeudos'
+    recibo = session.get('recibo_abono')   # recién cobrado: se imprime solo una vez
+    if recibo and recibo['cliente'] == cliente.id_cliente:
+        session.pop('recibo_abono')
+    else:
+        recibo = None
     return render_template(
         'clientes/ficha.html',
         cliente=cliente, tipos=TIPOS,
+        adeudo=adeudo, disponible=cliente.credito_disponible(adeudo),
         activos=activos, totales=_totales_activos(activos),
         historial=historial, estadisticas=estadisticas,
         listas_precio=listas_precio,
-        pestana='historial' if 'pagina' in request.args else 'activos',
+        pestana=pestana, hoy=date.today(),
+        con_adeudo=con_adeudo, tasa_comision=TASA_COMISION_TARJETA,
+        url_recibo=(url_for('clientes.recibo_abono', id_cliente=cliente.id_cliente,
+                            id_abono=recibo['abono']) if recibo else None),
+        abonos=_abonos(cliente.id_cliente) if con_adeudo is not None else [],
     )
 
 
@@ -331,6 +403,122 @@ def asignar_lista(id_cliente):
     else:
         flash('La lista de precios no cambió.', 'info')
     return redirect(url_for('clientes.ficha', id_cliente=id_cliente))
+
+
+@clientes_bp.route('/<int:id_cliente>/credito', methods=['POST'])
+@permiso_requerido('clientes.credito')
+def credito(id_cliente):
+    cliente = db.session.get(Cliente, id_cliente, with_for_update=True) or abort(404)
+    destino = url_for('clientes.ficha', id_cliente=cliente.id_cliente)
+    try:
+        permite, limite = _leer_credito(request.form)
+    except ValueError as exc:
+        db.session.rollback()
+        flash(str(exc), 'warning')
+        return redirect(destino)
+
+    antes = _texto_credito(cliente.permite_credito, cliente.limite_credito)
+    despues = _texto_credito(permite, limite)
+    if antes == despues:
+        db.session.rollback()
+        flash('El crédito no cambió.', 'info')
+        return redirect(destino)
+
+    cliente.permite_credito, cliente.limite_credito = permite, limite
+    try:
+        registrar('CLIENTE_CREDITO', 'cliente', cliente.id_cliente,
+                  f'{cliente.clave} {cliente.nombre}: crédito {antes} → {despues}')
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception('Error al guardar el crédito del cliente')
+        flash('No se pudo guardar el crédito del cliente.', 'danger')
+        return redirect(destino)
+    flash('Crédito del cliente actualizado.', 'success')
+    return redirect(destino)
+
+
+@clientes_bp.route('/<int:id_cliente>/abono', methods=['POST'])
+@permiso_requerido('clientes.ver')
+@permiso_requerido('pedidos.gestionar')
+def abonar(id_cliente):
+    cliente = db.session.get(Cliente, id_cliente) or abort(404)
+    destino = url_for('clientes.ficha', id_cliente=id_cliente, pestana='adeudos')
+    try:
+        metodo = request.form.get('metodo')
+        if metodo not in METODOS_PAGO:
+            raise ValueError('Método de pago no válido.')
+        try:
+            monto = round(float(request.form.get('monto') or ''), 2)
+        except ValueError:
+            raise ValueError('El monto debe ser numérico.') from None
+        if not math.isfinite(monto) or monto <= 0:
+            raise ValueError('El monto a abonar debe ser mayor a 0.')
+        ids = set(request.form.getlist('pedidos', type=int))
+        if not ids:
+            raise ValueError('Elige al menos un pedido.')
+
+        # Filas bloqueadas, en orden de id para que dos abonos simultáneos no se traben entre sí.
+        pedidos = (
+            Pedido.query
+            .filter(Pedido.id_pedido.in_(ids), Pedido.id_cliente == id_cliente,
+                    Pedido.estatus == EstadoPedido.ENTREGADO.value)
+            .order_by(Pedido.id_pedido)
+            .with_for_update()
+            .populate_existing()
+            .all()
+        )
+        if not reclamar_envio(request.form.get('token_envio')):
+            flash(MENSAJE_DUPLICADO, 'info')
+            return redirect(destino)
+        if len(pedidos) != len(ids) or any(p.saldo_restante <= 0 for p in pedidos):
+            raise ValueError('Alguno de los pedidos elegidos ya no tiene adeudo. Revisa la lista.')
+
+        partes = repartir_abono(pedidos, monto, metodo)
+        db.session.flush()   # asigna id_pago, que usa el recibo
+        for pedido, pago in partes:
+            # Una entrada por pedido: es lo que hace que el tablero actualice cada tarjeta.
+            registrar('PEDIDO_ABONO', 'pedido', pedido.id_pedido,
+                      f'{pedido.folio}: abono ${float(pago.monto):.2f} ({metodo}) desde la ficha del cliente')
+        terminal = (f' Cobrar en terminal: ${sum(pago.cobrado for _, pago in partes):,.2f}'
+                    if metodo == 'Tarjeta' else '')
+        detalle = ', '.join(f'{pedido.folio} ${float(pago.monto):,.2f}' for pedido, pago in partes)
+        ids_pagos = ','.join(str(pago.id_pago) for _, pago in partes)
+        abono = registrar(
+            'CLIENTE_ABONO', 'cliente', cliente.id_cliente,
+            f'{cliente.clave} {cliente.nombre}: ${monto:,.2f} ({metodo}): {detalle}.{terminal} '
+            f'Adeudo restante: ${cliente.adeudo_actual():,.2f}. Pagos: {ids_pagos}.')
+        db.session.flush()
+        id_abono = abono.id_bitacora
+        db.session.commit()
+    except ValueError as exc:
+        db.session.rollback()
+        flash(str(exc), 'warning')
+        return redirect(destino)
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception('Error al registrar el abono del cliente')
+        flash('Ocurrió un error inesperado al registrar el abono.', 'danger')
+        return redirect(destino)
+
+    if metodo == 'Efectivo':
+        abrir_cajon_o_avisar()
+    session['recibo_abono'] = {'cliente': id_cliente, 'abono': id_abono}
+    flash(f'Abono de ${monto:,.2f} registrado.{terminal}', 'success')
+    return redirect(destino)
+
+
+@clientes_bp.route('/<int:id_cliente>/recibo-abono/<int:id_abono>')
+@permiso_requerido('clientes.ver')
+@permiso_requerido('pedidos.gestionar')
+def recibo_abono(id_cliente, id_abono):
+    """Recibo recién cobrado o reimpresión: sale igual las dos veces."""
+    cliente = db.session.get(Cliente, id_cliente) or abort(404)
+    abonos = _abonos(id_cliente, id_abono)
+    if not abonos:
+        abort(404)
+    return render_template('clientes/recibo_abono.html', cliente=cliente, abono=abonos[0],
+                           configuracion=obtener_configuracion_nota())
 
 
 @clientes_bp.route('/<int:id_cliente>/editar', methods=['POST'])
@@ -395,11 +583,14 @@ def nota_activos(id_cliente):
     cliente = db.session.get(Cliente, id_cliente) or abort(404)
     pedidos = pedidos_activos(cliente.id_cliente)
     totales = _totales_activos(pedidos)
+    adeudos = pedidos_con_adeudo(cliente.id_cliente)
+    totales_adeudos = _totales_activos(adeudos)
     configuracion = obtener_configuracion_nota()
     # Atributos que apartados_para lee de un pedido, con los totales del cliente.
     resumen = SimpleNamespace(
         folio=cliente.clave, nombre_cliente=cliente.nombre,
-        total=totales['total'], saldo_restante=totales['saldo'],
+        total=round(totales['total'] + totales_adeudos['total'], 2),
+        saldo_restante=round(totales['saldo'] + totales_adeudos['saldo'], 2),
     )
     try:
         apartados = apartados_para('nota', resumen)
@@ -412,6 +603,7 @@ def nota_activos(id_cliente):
     return render_template(
         'clientes/nota_activos.html',
         cliente=cliente, pedidos=pedidos, totales=totales,
+        adeudos=adeudos, total_adeudos=totales_adeudos['saldo'],
         configuracion=configuracion, apartados=apartados, emision=datetime.now(),
     )
 

@@ -738,6 +738,7 @@
 
 {% if puede_crear_ticket %}
   {% include 'caja/_modal_ticket.html' %}
+  {% if puede('pedidos.entregar_adeudo') %}{% include 'pedidos/_modal_adeudo.html' %}{% endif %}
 {% endif %}
 {% endif %}
 {% endblock %}
@@ -748,6 +749,7 @@
 {% if puede('pedidos.gestionar') %}
 <script src="{{ url_for('static', filename='js/formulario_pedido.js') }}"></script>
 {% endif %}
+{% if puede('pedidos.entregar_adeudo') %}<script src="{{ url_for('static', filename='js/entrega_adeudo.js') }}"></script>{% endif %}
 <script src="{{ url_for('static', filename='js/tablero_sync.js') }}" data-url-cambios="{{ url_for('dashboard.cambios') }}" data-url-entregados="{{ url_for('dashboard.entregados') }}"></script>
 <script>
 

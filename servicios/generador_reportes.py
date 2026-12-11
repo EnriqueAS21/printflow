@@ -4,7 +4,7 @@ from datetime import datetime, time, timedelta
 
 from sqlalchemy.orm import selectinload
 
-from modelos.pedido import EstadoPedido, Pedido
+from modelos.pedido import EstadoPedido, Pedido, consulta_con_adeudo
 from modelos.usuario import Usuario
 from rutas.caja import METODOS, _resumen_periodo
 
@@ -170,13 +170,15 @@ def reporte_productividad(desde, hasta, id_operador=None):
 
 def reporte_cartera(estado_pago=None):
     ahora = datetime.now()
-    # Un pedido solo se entrega liquidado, así que los pendientes están en estos dos estados
+    entregado = EstadoPedido.ENTREGADO.value
     pedidos = (
         Pedido.query.options(selectinload(Pedido.pagos))
         .filter(Pedido.estatus.in_([EstadoPedido.EN_PROCESO.value, EstadoPedido.TERMINADO.value]))
         .order_by(Pedido.fecha_entrega.asc())
         .all()
     )
+    # Entregados a clientes con crédito que aún deben.
+    pedidos = sorted(pedidos + consulta_con_adeudo().all(), key=lambda p: p.fecha_entrega)
 
     filas = []
     for p in pedidos:
@@ -184,13 +186,15 @@ def reporte_cartera(estado_pago=None):
             continue
         if estado_pago and p.estado_pago != estado_pago:
             continue
-        vencido = p.fecha_entrega < ahora
+        con_adeudo = p.estatus == entregado
+        vencido = not con_adeudo and p.fecha_entrega < ahora   # entregado: ya no hay entrega atrasada
         # El saldo de cartera usa los abonos brutos, IVA incluido.
         filas.append({
             'folio': p.folio, 'cliente': p.nombre_cliente, 'telefono': p.telefono_cliente,
             'creacion': p.fecha_creacion, 'entrega': p.fecha_entrega,
             'total': p.total_float, 'pagado': p.total_pagado, 'saldo': p.saldo_restante,
-            'estado_pago': p.estado_pago, 'estatus': p.estatus, 'vencido': vencido,
+            'estado_pago': p.estado_pago, 'vencido': vencido,
+            'estatus': 'Entregado con adeudo' if con_adeudo else p.estatus, 'con_adeudo': con_adeudo,
             'dias_vencido': (ahora.date() - p.fecha_entrega.date()).days if vencido else 0,
         })
 

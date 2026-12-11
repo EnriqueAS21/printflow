@@ -119,3 +119,4 @@
     background: var(--c-marca); color: var(--c-marca-sobre); filter: brightness(.93);
 }
 .acc-principal .acc-principal-btn:disabled { opacity: .55; filter: none; cursor: not-allowed; }
+.pedido-card .badge-payment.debe { color: var(--c-peligro-texto); background: var(--c-peligro-suave); border: 1px solid var(--c-peligro-borde); }

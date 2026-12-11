@@ -2,14 +2,16 @@
 import re
 from datetime import datetime, timedelta
 
-from flask import Blueprint, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
 from sqlalchemy import and_, case, func, or_
 from sqlalchemy.orm import selectinload
 
 from config import db
 from modelos.bitacora import Bitacora, registrar
 from modelos.notificacion import notificar, usuarios_por_rol
-from modelos.pedido import DetallePedido, EstadoPedido, Pedido, con_relaciones_tarjeta
+from modelos.pedido import (
+    DetallePedido, EstadoPedido, Pedido, con_relaciones_tarjeta, puede_entregar_con_adeudo,
+)
 from modelos.perfil_usuario import PerfilUsuario
 from modelos.usuario import Usuario
 from rutas.notificaciones import ACCIONES_TABLERO, version_tablero
@@ -427,10 +429,21 @@ def buscar():
     )
 
 
+@dashboard_bp.route('/pedidos/<int:pedido_id>/adeudo')
+@permiso_requerido('pedidos.entregar_adeudo')
+def adeudo_pedido(pedido_id):
+    """Cifras para el modal "Entregar con adeudo"; la validación que cuenta es la de cambiar_estado."""
+    pedido = db.session.get(Pedido, pedido_id) or abort(404)
+    puede, motivo, datos = puede_entregar_con_adeudo(pedido)
+    return jsonify({'success': True, 'puede': puede, 'motivo': motivo, 'folio': pedido.folio,
+                    'cliente': pedido.nombre_cliente, 'saldo': pedido.saldo_restante, 'datos': datos})
+
+
 @dashboard_bp.route('/pedidos/<int:pedido_id>/cambiar-estado', methods=['POST'])
 @permiso_requerido('dashboard.terminar', 'dashboard.entregar')
 def cambiar_estado(pedido_id):
-    pedido = Pedido.query.get_or_404(pedido_id)
+    # Fila bloqueada: ni un cobro ni otra entrega cambian el saldo a media validación.
+    pedido = db.session.get(Pedido, pedido_id, with_for_update=True) or abort(404)
     nuevo = request.form.get('nuevo_estado') or TRANSICIONES.get(pedido.estatus)
     ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
 
@@ -468,8 +481,16 @@ def cambiar_estado(pedido_id):
             and pedido.tiene_asignaciones_por_producto
             and not pedido.productos_completos):
         return error('Cada responsable debe marcar como terminados sus productos antes de cerrar el pedido.')
+    adeudo = None   # cifras del crédito cuando se entrega con saldo
     if nuevo == EstadoPedido.ENTREGADO.value and pedido.estado_pago != 'Pagado':
-        return error('El pedido tiene saldo pendiente y no puede ser entregado.')
+        sin_entrega = 'El pedido tiene saldo pendiente y no puede ser entregado.'
+        if pedido.saldo_restante <= 0 or not tiene_permiso('pedidos.entregar_adeudo'):
+            return error(sin_entrega)
+        puede, motivo, adeudo = puede_entregar_con_adeudo(pedido, bloquear=True)
+        if not puede:
+            return error(f'{sin_entrega} {motivo}.')
+        if request.form.get('con_adeudo') != '1':
+            return error(f'{sin_entrega} Confirma la entrega con adeudo.')
 
     pedido.estatus = nuevo
     if nuevo == EstadoPedido.TERMINADO.value:
@@ -482,6 +503,12 @@ def cambiar_estado(pedido_id):
     elif nuevo == EstadoPedido.ENTREGADO.value:
         pedido.fecha_entregado = datetime.now()
     registrar('PEDIDO_ESTADO', 'pedido', pedido.id_pedido, f'{pedido.folio}: {nuevo}')
+    if adeudo:
+        registrar(
+            'PEDIDO_ENTREGA_ADEUDO', 'pedido', pedido.id_pedido,
+            f'{pedido.folio}: saldo ${adeudo["saldo"]:,.2f}, '
+            f'adeudo total del cliente ${adeudo["adeudo_actual"] + adeudo["saldo"]:,.2f}',
+        )
     db.session.commit()
 
     imprimir_entrega = nuevo == EstadoPedido.ENTREGADO.value and tiene_permiso('pedidos.imprimir')

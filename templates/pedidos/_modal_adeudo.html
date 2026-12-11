@@ -1,0 +1,40 @@
+{# Confirmación "Entregar con adeudo" (tablero y ficha del pedido). Lo llena static/js/entrega_adeudo.js. #}
+<style>
+  /* Por encima de la barra inferior y de los avisos flotantes, como #modalConfirmar. */
+  #modalAdeudo { z-index: 1100; }
+  #modalAdeudo .modal-dialog { max-width: 440px; }
+  #modalAdeudo .modal-content { background: var(--c-superficie); border: 0; border-radius: 28px; padding: 1.5rem; }
+  #modalAdeudo .modal-title { font-size: 1.25rem; font-weight: 700; margin-bottom: .75rem; }
+  #modalAdeudo .adeudo-motivo { background: var(--c-peligro-suave); border: 1px solid var(--c-peligro-borde);
+    border-radius: 14px; color: var(--c-peligro-texto); font-weight: 600; margin-bottom: .75rem; padding: .65rem .85rem; }
+  #modalAdeudo dl { display: grid; gap: .35rem 1rem; grid-template-columns: 1fr auto; margin: 0; }
+  #modalAdeudo dt { color: var(--c-texto-suave); font-weight: 400; }
+  #modalAdeudo dd { color: var(--c-texto); font-weight: 700; margin: 0; text-align: right; overflow-wrap: anywhere; }
+  #modalAdeudo .adeudo-pie { display: flex; gap: .5rem; justify-content: flex-end; padding-top: 1.25rem; }
+  #modalAdeudo .adeudo-boton { border: 0; border-radius: 999px; font-weight: 700; min-height: 44px; padding: 0 1.25rem; }
+  #modalAdeudo .adeudo-cancelar { background: var(--c-superficie-2); color: var(--c-texto-2); }
+  #modalAdeudo .adeudo-cancelar:hover { background: var(--c-contador); }
+  #modalAdeudo .adeudo-aceptar { background: var(--c-marca); color: var(--c-marca-sobre); }
+  #modalAdeudo .adeudo-aceptar:hover { background: var(--c-marca-hover); }
+  #modalAdeudo button:focus-visible { outline: 2px solid var(--c-texto); outline-offset: 2px; }
+  @media (max-width: 575.98px) {
+    #modalAdeudo .modal-dialog { margin-inline: .75rem; }
+    #modalAdeudo .modal-content { padding: 1.1rem; }
+    #modalAdeudo .adeudo-pie > * { flex: 1; }
+  }
+</style>
+
+<div class="modal fade" data-motion id="modalAdeudo" tabindex="-1" aria-labelledby="modalAdeudoTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+      <h5 class="modal-title" id="modalAdeudoTitulo">Entregar con adeudo</h5>
+      <div class="adeudo-motivo" data-adeudo-motivo role="alert" hidden></div>
+      <dl data-adeudo-cifras></dl>
+      <div class="adeudo-pie">
+        <button type="button" class="adeudo-boton adeudo-cancelar" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="adeudo-boton adeudo-aceptar" data-adeudo-cobrar hidden>Cobrar</button>
+        <button type="button" class="adeudo-boton adeudo-aceptar" data-adeudo-entregar hidden>Entregar con adeudo</button>
+      </div>
+    </div>
+  </div>
+</div>

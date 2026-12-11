@@ -29,7 +29,7 @@ def registrar(accion, entidad=None, id_entidad=None, detalle=None, usuario=None)
     """Agrega a la bitácora sin commit: se confirma o revierte junto con el cambio que describe."""
     if usuario is None and has_request_context():
         usuario = g.get('usuario')
-    db.session.add(Bitacora(
+    entrada = Bitacora(
         id_usuario=usuario.id_usuario if usuario else None,
         nombre_usuario=usuario.nombre if usuario else None,
         rol=usuario.rol if usuario else None,
@@ -38,4 +38,6 @@ def registrar(accion, entidad=None, id_entidad=None, detalle=None, usuario=None)
         id_entidad=id_entidad,
         detalle=detalle,
         ip=request.remote_addr if has_request_context() else None,
-    ))
+    )
+    db.session.add(entrada)
+    return entrada

@@ -120,7 +120,7 @@ class MensajeWhatsappTestCase(unittest.TestCase):
         self.assertNotIn("📞", msg)
 
     def test_entregado(self):
-        msg = self._pedido("Entregado", entregado=datetime(2026, 11, 24, 10, 0)).mensaje_whatsapp
+        msg = self._pedido("Entregado", entregado=datetime(2026, 11, 24, 10, 0), pagos=[1350]).mensaje_whatsapp
         self.assertEqual(msg, (
             "Hola *ANA LÓPEZ*, gracias por tu compra 🙌\n"
             "Tu pedido *F-001* fue entregado el 24/11/2026.\n\n"

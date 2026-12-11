@@ -49,7 +49,8 @@
         <tbody>
           {% for f in datos.filas %}
           <tr data-texto="{{ (f.folio ~ ' ' ~ f.cliente ~ ' ' ~ f.telefono)|lower }}">
-            <td class="fw-semibold">{{ f.folio }}</td>
+            <td class="fw-semibold">{{ f.folio }}
+              {% if f.con_adeudo %}<div><span class="badge border bg-danger-subtle text-danger-emphasis border-danger-subtle">Entregado con adeudo</span></div>{% endif %}</td>
             <td>{{ f.cliente }}<div class="small text-muted">{{ f.telefono }}</div></td>
             <td class="text-nowrap">{{ f.creacion.strftime('%d/%m/%Y') if f.creacion else '—' }}</td>
             <td class="text-nowrap">{{ f.entrega.strftime('%d/%m/%Y %I:%M %p') }}

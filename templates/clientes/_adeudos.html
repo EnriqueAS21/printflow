@@ -1,0 +1,98 @@
+{# Pestaña "Adeudos": pedidos entregados con saldo y su cobro. Lógica en static/js/abono_cliente.js. #}
+<div class="form-card">
+    {% if con_adeudo %}
+    <form method="post" action="{{ url_for('clientes.abonar', id_cliente=cliente.id_cliente) }}" id="formAbono"
+          data-tasa-comision="{{ tasa_comision }}" novalidate>
+        <input type="hidden" name="token_envio" value="{{ token_envio() }}">
+        <div class="table-responsive">
+            <table class="table table-sm ficha-tabla">
+                <thead>
+                    <tr>
+                        <th><input class="form-check-input" type="checkbox" id="abonoTodos" aria-label="Elegir todos"></th>
+                        <th>Folio</th><th>Entregado</th><th class="num d-none d-sm-table-cell">Total</th><th class="num d-none d-sm-table-cell">Pagado</th>
+                        <th class="num">Saldo</th><th class="num">Días</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in con_adeudo %}
+                    <tr>
+                        <td><input class="form-check-input" type="checkbox" name="pedidos" value="{{ p.id_pedido }}"
+                                   id="abono-{{ p.id_pedido }}" data-saldo="{{ '%.2f'|format(p.saldo_restante) }}"
+                                   {% if p.requiere_factura %}data-factura{% endif %}></td>
+                        <td class="fw-bold text-nowrap"><label for="abono-{{ p.id_pedido }}">{{ p.folio }}</label></td>
+                        <td class="text-nowrap">{{ p.fecha_entregado.strftime('%d/%m/%Y') if p.fecha_entregado else '—' }}</td>
+                        <td class="num d-none d-sm-table-cell">{{ dinero(p.total_float) }}</td>
+                        <td class="num d-none d-sm-table-cell">{{ dinero(p.total_pagado) }}</td>
+                        <td class="num fw-semibold">{{ dinero(p.saldo_restante) }}</td>
+                        <td class="num">{{ (hoy - p.fecha_entregado.date()).days if p.fecha_entregado else '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td colspan="2" class="d-none d-sm-table-cell"></td>
+                        <td colspan="3" class="text-end">Adeudo total</td>
+                        <td class="num text-danger">{{ dinero(adeudo) }}</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label mb-1" for="abonoMonto">Monto · elegido <strong id="abonoElegido">$0.00</strong></label>
+                <div class="d-flex gap-2">
+                    <input class="form-control" type="number" id="abonoMonto" name="monto" min="0.01" step="0.01"
+                           inputmode="decimal" autocomplete="off">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" id="abonoLiquidar">Liquidar</button>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <span class="form-label d-block mb-1">Método</span>
+                <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Método de pago">
+                    {% for metodo in ['Efectivo', 'Tarjeta', 'Transferencia'] %}
+                    <input type="radio" class="btn-check" name="metodo" value="{{ metodo }}" id="abono-{{ metodo }}"
+                           autocomplete="off" {% if loop.first %}checked{% endif %}>
+                    <label class="btn btn-outline-primary rounded-pill" for="abono-{{ metodo }}">{{ metodo }}</label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-primary rounded-pill">Registrar abono</button>
+            </div>
+        </div>
+        <p class="small text-muted mt-2 mb-0" id="abonoComision" hidden></p>
+        <p class="small text-muted mt-2 mb-0">El monto se aplica del pedido más antiguo al más nuevo entre los elegidos.</p>
+    </form>
+    {% else %}
+    <p class="text-muted mb-0">El cliente no tiene adeudos de pedidos entregados.</p>
+    {% endif %}
+</div>
+
+{% if abonos %}
+<div class="form-card">
+    <h6 class="section-title">Abonos registrados</h6>
+    <table class="table table-sm ficha-tabla mb-0" id="tablaAbonos">
+        <thead>
+            <tr><th>Fecha</th><th class="d-none d-sm-table-cell">Método</th><th>Pedidos</th><th class="num">Abono</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for a in abonos %}
+            <tr>
+                <td class="text-nowrap">{{ a.fecha.strftime('%d/%m/%Y') }}<div class="small text-muted">{{ a.fecha.strftime('%I:%M %p') }}</div></td>
+                <td class="d-none d-sm-table-cell">{{ a.metodo }}</td>
+                <td>{% for p in a.pagos %}<span class="text-nowrap">{{ p.pedido.folio }}</span>{{ ', ' if not loop.last }}{% endfor %}</td>
+                <td class="num fw-semibold">{{ dinero(a.total) }}</td>
+                <td class="num">
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" title="Reimprimir recibo"
+                            aria-label="Reimprimir recibo" onclick="imprimirTicket(this.dataset.url)"
+                            data-url="{{ url_for('clientes.recibo_abono', id_cliente=cliente.id_cliente, id_abono=a.id) }}">
+                        <i class="bi bi-printer"></i><span class="d-none d-md-inline ms-1">Reimprimir</span></button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}

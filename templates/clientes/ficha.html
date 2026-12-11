@@ -88,6 +88,39 @@
         {% endif %}
     </div>
 
+    <div class="form-card">
+        <h5 class="section-title">Crédito</h5>
+        <div class="row g-2">
+            <div class="col-6 col-md-3"><div class="stat-caja"><span>Permite crédito</span><strong>{{ 'Sí' if cliente.permite_credito else 'No' }}</strong></div></div>
+            <div class="col-6 col-md-3"><div class="stat-caja"><span>Límite</span><strong>{{ dinero(cliente.limite_credito or 0) if cliente.permite_credito else '—' }}</strong></div></div>
+            <div class="col-6 col-md-3"><div class="stat-caja"><span>Adeudo actual</span><strong class="{{ 'text-danger' if adeudo > 0 }}">{{ dinero(adeudo) }}</strong></div></div>
+            <div class="col-6 col-md-3"><div class="stat-caja"><span>Disponible</span>
+                {% if disponible is none %}<strong>—</strong>
+                {% elif disponible < 0 %}<strong class="text-danger">−{{ dinero(-disponible) }}</strong>
+                {% else %}<strong>{{ dinero(disponible) }}</strong>{% endif %}
+            </div></div>
+        </div>
+        {% if puede('clientes.credito') %}
+        <form method="post" action="{{ url_for('clientes.credito', id_cliente=cliente.id_cliente) }}"
+              id="formCredito" class="row g-2 align-items-end mt-3" novalidate>
+            <div class="col-md-3">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="permiteCredito" name="permite_credito" value="1"
+                           {% if cliente.permite_credito %}checked{% endif %}>
+                    <label class="form-check-label" for="permiteCredito">Permite crédito</label>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label mb-1" for="limiteCredito">Límite</label>
+                <input class="form-control" type="number" id="limiteCredito" name="limite_credito" min="0.01" step="0.01"
+                       inputmode="decimal" value="{{ '%.2f'|format(cliente.limite_credito) if cliente.limite_credito else '' }}"
+                       {% if not cliente.permite_credito %}disabled{% endif %}>
+            </div>
+            <div class="col-md-4"><button type="submit" class="btn btn-outline-primary rounded-pill px-4">Guardar crédito</button></div>
+        </form>
+        {% endif %}
+    </div>
+
     <ul class="nav nav-pills ficha-tabs gap-2 mb-3" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link {{ 'active' if pestana == 'activos' }}" id="tab-activos" data-bs-toggle="pill"
@@ -101,6 +134,14 @@
                     aria-selected="{{ 'true' if pestana == 'historial' else 'false' }}">
                 Historial <span class="badge bg-body-tertiary text-body ms-1">{{ historial.total }}</span></button>
         </li>
+        {% if con_adeudo is not none %}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {{ 'active' if pestana == 'adeudos' }}" id="tab-adeudos" data-bs-toggle="pill"
+                    data-bs-target="#panel-adeudos" type="button" role="tab" aria-controls="panel-adeudos"
+                    aria-selected="{{ 'true' if pestana == 'adeudos' else 'false' }}">
+                Adeudos <span class="badge bg-body-tertiary text-body ms-1">{{ con_adeudo|length }}</span></button>
+        </li>
+        {% endif %}
         {% if estadisticas is not none and puede('clientes.estadisticas') %}
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="tab-estadisticas" data-bs-toggle="pill" data-bs-target="#panel-estadisticas"
@@ -188,6 +229,13 @@
             </div>
         </div>
 
+        {% if con_adeudo is not none %}
+        <div class="tab-pane fade {{ 'show active' if pestana == 'adeudos' }}" id="panel-adeudos" role="tabpanel"
+             aria-labelledby="tab-adeudos" tabindex="0">
+            {% include 'clientes/_adeudos.html' %}
+        </div>
+        {% endif %}
+
         {% if estadisticas is not none and puede('clientes.estadisticas') %}
         <div class="tab-pane fade" id="panel-estadisticas" role="tabpanel" aria-labelledby="tab-estadisticas" tabindex="0">
             <div class="form-card">
@@ -245,4 +293,35 @@
     {% include 'clientes/_modal_editar.html' %}
     {% endif %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+{% if con_adeudo %}<script src="{{ url_for('static', filename='js/abono_cliente.js') }}"></script>{% endif %}
+{% if url_recibo %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    imprimirTicket({{ url_recibo|tojson }}).catch(() => mostrarAviso('No se pudo imprimir el recibo. Usa "Reimprimir" en Abonos registrados.', 'advertencia'));
+  });
+</script>
+{% endif %}
+{% if puede('clientes.credito') %}
+<script>
+(() => {
+  const form = document.getElementById('formCredito');
+  const casilla = document.getElementById('permiteCredito');
+  const limite = document.getElementById('limiteCredito');
+  casilla.addEventListener('change', () => {
+    limite.disabled = !casilla.checked;
+    if (casilla.checked) limite.focus();
+  });
+  form.addEventListener('submit', evento => {
+    if (!casilla.checked || Number(limite.value) > 0) return;
+    evento.preventDefault();
+    window.Motion?.invalid(limite);
+    mostrarAviso('El límite de crédito debe ser mayor a 0.', 'advertencia');
+    limite.focus();
+  });
+})();
+</script>
+{% endif %}
 {% endblock %}

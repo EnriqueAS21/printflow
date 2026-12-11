@@ -65,6 +65,35 @@
 <p class="vacio">El cliente no tiene pedidos en proceso ni terminados pendientes de entrega.</p>
 {% endif %}
 
+{% if adeudos %}
+<h3>Adeudos de pedidos entregados</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Folio</th>
+            <th>Entregado</th>
+            <th class="num">Total</th>
+            <th class="num">Pagado</th>
+            <th class="num">Saldo</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in adeudos %}
+        <tr>
+            <td class="folio">{{ p.folio }}</td>
+            <td style="white-space: nowrap;">{{ p.fecha_entregado.strftime('%d/%m/%Y') if p.fecha_entregado else '—' }}</td>
+            <td class="num">${{ '{:,.2f}'.format(p.total_float) }}</td>
+            <td class="num">${{ '{:,.2f}'.format(p.total_pagado) }}</td>
+            <td class="num"><strong>${{ '{:,.2f}'.format(p.saldo_restante) }}</strong></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<section class="totales">
+    <div class="total-caja saldo"><span>Total de adeudos</span><strong>${{ '{:,.2f}'.format(total_adeudos) }}</strong></div>
+</section>
+{% endif %}
+
 {% if apartados %}
 <section class="apartados">
     {% for apartado in apartados %}

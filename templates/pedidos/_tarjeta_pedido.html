@@ -48,9 +48,13 @@
     <div class="pc-folio">{{ pedido.folio }}</div>
     {% if ver_comercial %}
     <div class="pc-badge">
+      {% if columna == 'entregado' and pedido.saldo_restante > 0 %}
+      <span class="badge-payment debe"><i class="bi bi-exclamation-circle"></i> Debe ${{ '{:,.2f}'.format(pedido.saldo_restante) }}</span>
+      {% else %}
       <span class="badge-payment {% if pedido.estado_pago == 'Pagado' %}pagado{% elif pedido.estado_pago == 'Anticipo' %}anticipo{% else %}sin-pagar{% endif %}">
         <i class="bi bi-cash-stack"></i> {{ pedido.estado_pago }}
       </span>
+      {% endif %}
     </div>
     {% endif %}
     {% if ver_cliente %}
@@ -235,8 +239,10 @@
       {% endif %}
 
       {% if btn_entregar %}
-        {% if pedido.estado_pago == 'Pagado' %}
-          <form action="{{ url_for('dashboard.cambiar_estado', pedido_id=pedido.id_pedido) }}" method="POST">
+        {% set con_saldo = pedido.saldo_restante > 0 and puede('pedidos.entregar_adeudo') %}
+        {% if pedido.estado_pago == 'Pagado' or con_saldo %}
+          <form action="{{ url_for('dashboard.cambiar_estado', pedido_id=pedido.id_pedido) }}" method="POST"{% if con_saldo %}
+                data-adeudo-url="{{ url_for('dashboard.adeudo_pedido', pedido_id=pedido.id_pedido) }}"{% endif %}>
             <input type="hidden" name="nuevo_estado" value="Entregado">
             <button type="submit" class="acc-principal-btn">
               ✓ Entregar

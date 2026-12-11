@@ -75,8 +75,10 @@
     {% if mostrar_terminar %}
     <div class="mt-4">{{ boton_terminar(pedido, volver='ficha') }}</div>
     {% elif mostrar_entregar %}
-      {% if pedido.estado_pago == 'Pagado' %}
-      <form action="{{ url_for('dashboard.cambiar_estado', pedido_id=pedido.id_pedido) }}" method="POST" class="mt-4">
+      {% set con_saldo = pedido.saldo_restante > 0 and puede('pedidos.entregar_adeudo') %}
+      {% if pedido.estado_pago == 'Pagado' or con_saldo %}
+      <form action="{{ url_for('dashboard.cambiar_estado', pedido_id=pedido.id_pedido) }}" method="POST" class="mt-4"{% if con_saldo %}
+            data-adeudo-url="{{ url_for('dashboard.adeudo_pedido', pedido_id=pedido.id_pedido) }}"{% endif %}>
         <input type="hidden" name="nuevo_estado" value="Entregado">
         <input type="hidden" name="volver" value="ficha">
         <button type="submit" class="btn-ficha" style="background:var(--c-entregar);color:var(--c-entregar-sobre);">✓ Marcar como entregado</button>
@@ -91,9 +93,11 @@
     </div>
   </div>
 </div>
+{% if mostrar_entregar %}{% include 'pedidos/_modal_adeudo.html' %}{% endif %}
 {% endblock %}
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/etiquetas.js') }}"></script>
 <script src="{{ url_for('static', filename='js/info_produccion.js') }}"></script>
+<script src="{{ url_for('static', filename='js/entrega_adeudo.js') }}"></script>
 {% endblock %}

@@ -22,6 +22,7 @@ PAPEL = (
     'templates/_nota_base.html',               # base de las notas
     'templates/pedidos/nota_pedido.html',      # nota de pedido
     'templates/clientes/nota_activos.html',    # nota de pedidos activos
+    'templates/clientes/recibo_abono.html',    # recibo de abono (58 mm)
 )
 
 # Colores a mano permitidos fuera del papel: (archivo, texto exacto que debe tener la línea).

@@ -1,13 +1,13 @@
 from datetime import datetime
 from enum import Enum
 
-from sqlalchemy import event
+from sqlalchemy import event, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import joinedload, selectinload, validates
 
 from config import db
 from modelos import producto  # noqa: F401  # registra listas_precio, productos y presentaciones
-from modelos.cliente import Cliente  # noqa: F401  # registra la tabla clientes
+from modelos.cliente import Cliente  # también registra la tabla clientes
 from modelos.usuario import Usuario  # noqa: F401  # registra la tabla usuarios
 from servicios.telefonos import whatsapp_url
 from servicios.textos import normalizar_nombre
@@ -82,6 +82,88 @@ def pedidos_activos(id_cliente):
         .order_by(Pedido.fecha_entrega.asc(), Pedido.id_pedido.asc())
         .all()
     )
+
+
+def consulta_con_adeudo():
+    """Pedidos entregados que aún deben; el filtro va en SQL para no cargar todo el historial."""
+    pagado = (
+        db.select(func.coalesce(func.sum(Pago.monto), 0))
+        .where(Pago.id_pedido == Pedido.id_pedido)
+        .correlate(Pedido)
+        .scalar_subquery()
+    )
+    return (
+        Pedido.query.options(selectinload(Pedido.pagos))
+        .filter(Pedido.estatus == EstadoPedido.ENTREGADO.value,
+                Pedido.total - pagado > 0.004)   # tolera el redondeo de SQLite
+    )
+
+
+def _antiguedad_adeudo(pedido):
+    return pedido.fecha_entregado or pedido.fecha_creacion or datetime.min, pedido.id_pedido
+
+
+def pedidos_con_adeudo(id_cliente):
+    """Pedidos del cliente entregados con saldo, del más antiguo al más nuevo."""
+    pedidos = consulta_con_adeudo().filter(Pedido.id_cliente == id_cliente).all()
+    return sorted(pedidos, key=_antiguedad_adeudo)
+
+
+def repartir_abono(pedidos, monto, metodo):
+    """Abona `monto` del pedido más antiguo al más nuevo; devuelve [(pedido, pago)] sin commit."""
+    pedidos = sorted(pedidos, key=_antiguedad_adeudo)
+    disponible = round(sum(p.saldo_restante for p in pedidos), 2)
+    if monto > disponible:
+        raise ValueError(f"El monto excede el saldo de los pedidos elegidos (${disponible:,.2f}).")
+
+    partes, restante = [], monto
+    for pedido in pedidos:
+        parte = round(min(restante, pedido.saldo_restante), 2)
+        if parte <= 0:
+            continue
+        try:
+            partes.append((pedido, pedido.agregar_pago(parte, metodo)))
+        except ValueError as exc:
+            raise ValueError(f"{pedido.folio}: {exc}.") from None
+        restante = round(restante - parte, 2)
+
+    # La terminal cobra una sola vez: la comisión es la del total y el último absorbe el redondeo.
+    if metodo == "Tarjeta" and partes:
+        total = round(monto * TASA_COMISION_TARJETA, 2)
+        previas = sum(_a_float(pago.comision) for _, pago in partes[:-1])
+        partes[-1][1].comision = round(total - previas, 2)
+    return partes
+
+
+def puede_entregar_con_adeudo(pedido, bloquear=False):
+    """(puede, motivo, datos) para entregar con saldo un pedido aún sin entregar.
+
+    No revisa el rol del usuario. `datos` trae las cifras que se le muestran; vacío sin crédito.
+    Con `bloquear` se aparta la fila del cliente hasta el commit, antes de sumar su adeudo: así dos
+    entregas simultáneas no pasan juntas el límite.
+    """
+    cliente = (db.session.get(Cliente, pedido.id_cliente, with_for_update=bloquear or None,
+                              populate_existing=bloquear)
+               if pedido.id_cliente else None)
+    if cliente is None:
+        return False, "El cliente no está registrado", {}
+    if not cliente.permite_credito:
+        return False, "El cliente no tiene crédito", {}
+
+    adeudo = cliente.adeudo_actual()
+    disponible = cliente.credito_disponible(adeudo)
+    saldo = pedido.saldo_restante
+    datos = {
+        "cliente": cliente.nombre,
+        "saldo": saldo,
+        "adeudo_actual": adeudo,
+        "limite": round(_a_float(cliente.limite_credito), 2),
+        "disponible": disponible,
+        "disponible_despues": round(disponible - saldo, 2),
+    }
+    if datos["disponible_despues"] < 0:
+        return False, f"Pasaría su límite de crédito (disponible ${max(disponible, 0):,.2f})", datos
+    return True, "", datos
 
 
 class Pedido(db.Model):
@@ -251,6 +333,8 @@ class Pedido(db.Model):
                 "Cualquier duda, aquí estamos.\n"
                 + (f"*{negocio}* · {telefono}" if telefono else f"*{negocio}*"),
             ]
+            if saldo > 0:
+                partes.insert(1, f"*Saldo pendiente:* {self._moneda(saldo)}")
         else:
             return self.mensaje_whatsapp_simple
 

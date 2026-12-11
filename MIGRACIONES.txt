@@ -10,3 +10,4 @@ scripts/normalizar_datos.py
 scripts/migrar_rutas_produccion.py
 scripts/normalizar_procesos.py
 scripts/migrar_comision_mostrador.py
+scripts/migrar_credito.py

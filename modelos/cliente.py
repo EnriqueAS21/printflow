@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from sqlalchemy import case, func
 from sqlalchemy.orm import validates
 
 from config import db
@@ -26,6 +27,8 @@ class Cliente(db.Model):
     notas = db.Column(db.Text, nullable=True)
     activo = db.Column(db.Boolean, default=True)
     fecha_alta = db.Column(db.DateTime, default=datetime.now)
+    permite_credito = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    limite_credito = db.Column(db.Numeric(12, 2), nullable=True)
 
     lista_precio = db.relationship("ListaPrecio", lazy=True)
 
@@ -56,3 +59,32 @@ class Cliente(db.Model):
     @property
     def whatsapp_url(self):
         return whatsapp_url(self.telefono)
+
+    def adeudo_actual(self):
+        """Suma de los saldos pendientes de sus pedidos entregados."""
+        from modelos.pedido import EstadoPedido, Pago, Pedido   # pedido.py importa este módulo
+        pagado = (
+            db.session.query(Pago.id_pedido, func.sum(Pago.monto).label('monto'))
+            .join(Pedido, Pedido.id_pedido == Pago.id_pedido)
+            .filter(Pedido.id_cliente == self.id_cliente)
+            .group_by(Pago.id_pedido)
+            .subquery()
+        )
+        pendiente = Pedido.total - func.coalesce(pagado.c.monto, 0)
+        adeudo = (
+            db.session.query(func.coalesce(func.sum(case((pendiente > 0, pendiente), else_=0)), 0))
+            .select_from(Pedido)
+            .outerjoin(pagado, pagado.c.id_pedido == Pedido.id_pedido)
+            .filter(Pedido.id_cliente == self.id_cliente,
+                    Pedido.estatus == EstadoPedido.ENTREGADO.value)
+            .scalar()
+        )
+        return round(float(adeudo or 0), 2)
+
+    def credito_disponible(self, adeudo=None):
+        """Límite menos adeudo (negativo si ya lo rebasó); None sin crédito. `adeudo` evita reconsultar."""
+        if not self.permite_credito:
+            return None
+        if adeudo is None:
+            adeudo = self.adeudo_actual()
+        return round(float(self.limite_credito or 0) - adeudo, 2)
