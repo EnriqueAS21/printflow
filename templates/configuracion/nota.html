@@ -3,26 +3,26 @@
 
 {% block styles %}
 <style>
-  .nota-panel { border: 0; border-radius: 1.25rem; box-shadow: 0 10px 28px rgba(23, 67, 107, .08); }
-  .nota-label { color: #17436B; font-weight: 650; }
+  .nota-panel { border: 0; border-radius: 1.25rem; box-shadow: 0 10px 28px var(--c-sombra-titulo-8); }
+  .nota-label { color: var(--c-titulo); font-weight: 650; }
   .nota-control { border-radius: .8rem; padding: .75rem 1rem; }
-  .logo-preview { max-width: 220px; max-height: 120px; object-fit: contain; border: 1px dashed #b8d8f5; border-radius: 1rem; padding: .75rem; background: #f5faff; }
-  .policy-help { color: #61758a; }
-  .apartado-card { border: 1px solid #d6e8f8; border-radius: 1rem; background: #f8fbff; }
-  .apartado-bloque { border-left: 3px solid #61ADFF; padding-left: .75rem; }
+  .logo-preview { max-width: 220px; max-height: 120px; object-fit: contain; border: 1px dashed var(--c-accion-borde); border-radius: 1rem; padding: .75rem; background: var(--c-pagina); }
+  .policy-help { color: var(--c-texto-suave); }
+  .apartado-card { border: 1px solid var(--c-marca-borde); border-radius: 1rem; background: var(--c-pagina); }
+  .apartado-bloque { border-left: 3px solid var(--c-realce-claro); padding-left: .75rem; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container" style="max-width: 980px;">
   <div class="mb-4">
-    <h1 class="h3 fw-bold mb-1" style="color:#17436B;">Diseño de la nota</h1>
+    <h1 class="h3 fw-bold mb-1" style="color:var(--c-titulo);">Diseño de la nota</h1>
     <p class="text-muted mb-0">Edita los datos del negocio y las políticas que aparecen en las notas PDF.</p>
   </div>
 
   <form method="POST" enctype="multipart/form-data" class="card nota-panel">
     <div class="card-body p-4 p-md-5">
-      <h2 class="h5 fw-bold mb-4"><i class="bi bi-shop me-2" style="color:#61ADFF;"></i>Datos de la sucursal</h2>
+      <h2 class="h5 fw-bold mb-4"><i class="bi bi-shop me-2" style="color:var(--c-realce-claro);"></i>Datos de la sucursal</h2>
       <div class="row g-3">
         <div class="col-md-8">
           <label class="form-label nota-label" for="nombre_negocio">Nombre del negocio</label>
@@ -47,7 +47,7 @@
       </div>
 
       <hr class="my-4">
-      <h2 class="h5 fw-bold mb-3"><i class="bi bi-bank me-2" style="color:#61ADFF;"></i>Cuenta para pagos con factura</h2>
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-bank me-2" style="color:var(--c-realce-claro);"></i>Cuenta para pagos con factura</h2>
       <p class="small policy-help">Estos datos se muestran en las notas de pedidos que requieren factura.</p>
       <div class="row g-3">
         <div class="col-md-4">
@@ -70,7 +70,7 @@
       </div>
 
       <hr class="my-4">
-      <h2 class="h5 fw-bold mb-3"><i class="bi bi-image me-2" style="color:#FF42CA;"></i>Logo</h2>
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-image me-2" style="color:var(--c-realce-rosa);"></i>Logo</h2>
       {% if configuracion.logo_archivo %}
       <div class="mb-3">
         <img class="logo-preview" src="{{ url_for('static', filename='uploads/logos/' ~ configuracion.logo_archivo) }}" alt="Logo actual">
@@ -87,7 +87,7 @@
       <div class="form-text">Formatos PNG o JPG. Tamaño máximo: 3 MB. Se mostrará proporcionado en el encabezado del PDF.</div>
 
       <hr class="my-4">
-      <h2 class="h5 fw-bold mb-2"><i class="bi bi-layout-text-sidebar me-2" style="color:#61ADFF;"></i>Apartados personalizados</h2>
+      <h2 class="h5 fw-bold mb-2"><i class="bi bi-layout-text-sidebar me-2" style="color:var(--c-realce-claro);"></i>Apartados personalizados</h2>
       <p class="small policy-help">Puedes usar {folio}, {cliente}, {total} y {saldo}; se reemplazan en cada nota.</p>
       <div id="lista-apartados" class="d-flex flex-column gap-3 mb-3"></div>
       <button type="button" class="btn btn-outline-primary rounded-pill px-4" id="agregar-apartado">+ Agregar apartado</button>
@@ -153,13 +153,13 @@
       </template>
 
       <hr class="my-4">
-      <h2 class="h5 fw-bold mb-2"><i class="bi bi-exclamation-circle me-2" style="color:#61ADFF;"></i>Políticas de servicio</h2>
+      <h2 class="h5 fw-bold mb-2"><i class="bi bi-exclamation-circle me-2" style="color:var(--c-realce-claro);"></i>Políticas de servicio</h2>
       <p class="small policy-help">Escribe una política por línea. Se imprimirán en el pie de cada nota.</p>
       <textarea class="form-control nota-control" id="politicas" name="politicas" rows="7" maxlength="5000">{{ request.form.get('politicas', configuracion.politicas) }}</textarea>
 
       <div class="d-flex flex-wrap justify-content-between gap-2 mt-4">
         <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-secondary rounded-pill px-4">Volver</a>
-        <button type="submit" class="btn rounded-pill px-4 text-white" style="background:#1769AA;">
+        <button type="submit" class="btn rounded-pill px-4 text-white" style="background:var(--c-realce);">
           <i class="bi bi-check2-circle me-1"></i> Guardar configuración
         </button>
       </div>

@@ -5,16 +5,16 @@
 {% block styles %}
 {% include 'clientes/_estilos.html' %}
 <style>
-    .ficha-tabs .nav-link { border-radius: 50px; color: #6c757d; font-weight: 600; }
-    .ficha-tabs .nav-link.active { background: #1d63ed; color: #fff; }
+    .ficha-tabs .nav-link { border-radius: 50px; color: var(--c-texto-suave); font-weight: 600; }
+    .ficha-tabs .nav-link.active { background: var(--c-marca); color: var(--c-marca-sobre); }
     .ficha-tabla td, .ficha-tabla th { vertical-align: top; }
     .ficha-tabla .num { text-align: right; white-space: nowrap; }
     .ficha-tabla ul.productos { margin: 0; padding-left: 1rem; }
-    .stat-caja { background: #f3f4f6; border-radius: 10px; padding: 10px 14px; height: 100%; }
-    .stat-caja span { display: block; font-size: .75rem; text-transform: uppercase; color: #6b7280; }
+    .stat-caja { background: var(--c-superficie-2); border-radius: 10px; padding: 10px 14px; height: 100%; }
+    .stat-caja span { display: block; font-size: .75rem; text-transform: uppercase; color: var(--c-texto-suave); }
     .stat-caja strong { font-size: 1.15rem; }
-    .barra { background: #e9ecef; border-radius: 4px; height: 10px; min-width: 80px; }
-    .barra > div { background: #1d63ed; border-radius: 4px; height: 100%; }
+    .barra { background: var(--c-contador); border-radius: 4px; height: 10px; min-width: 80px; }
+    .barra > div { background: var(--c-marca); border-radius: 4px; height: 100%; }
 </style>
 {% endblock %}
 
@@ -45,7 +45,7 @@
             {% endif %}
             <a href="{{ url_for('clientes.nota_activos', id_cliente=cliente.id_cliente) }}" target="_blank"
                class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-printer me-1"></i>Nota de pedidos activos</a>
-            <a href="{{ url_for('clientes.lista') }}" class="btn btn-outline-dark rounded-pill px-3">Volver</a>
+            <a href="{{ url_for('clientes.lista') }}" class="btn btn-contorno rounded-pill px-3">Volver</a>
         </div>
     </div>
 
@@ -93,13 +93,13 @@
             <button class="nav-link {{ 'active' if pestana == 'activos' }}" id="tab-activos" data-bs-toggle="pill"
                     data-bs-target="#panel-activos" type="button" role="tab" aria-controls="panel-activos"
                     aria-selected="{{ 'true' if pestana == 'activos' else 'false' }}">
-                Pedidos activos <span class="badge text-bg-light ms-1">{{ activos|length }}</span></button>
+                Pedidos activos <span class="badge bg-body-tertiary text-body ms-1">{{ activos|length }}</span></button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link {{ 'active' if pestana == 'historial' }}" id="tab-historial" data-bs-toggle="pill"
                     data-bs-target="#panel-historial" type="button" role="tab" aria-controls="panel-historial"
                     aria-selected="{{ 'true' if pestana == 'historial' else 'false' }}">
-                Historial <span class="badge text-bg-light ms-1">{{ historial.total }}</span></button>
+                Historial <span class="badge bg-body-tertiary text-body ms-1">{{ historial.total }}</span></button>
         </li>
         {% if estadisticas is not none and puede('clientes.estadisticas') %}
         <li class="nav-item" role="presentation">

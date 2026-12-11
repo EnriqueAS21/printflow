@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="container" style="max-width: 1150px;">
-  <div class="bg-white rounded-4 shadow-sm p-4">
+  <div class="bg-superficie rounded-4 shadow-sm p-4">
     <h4 class="fw-bold mb-3">Bitácora de actividad</h4>
 
     <form method="GET" class="row g-2 mb-3">
@@ -29,12 +29,12 @@
 
     <div class="table-responsive">
       <table class="table table-sm align-middle">
-        <thead class="table-light">
+        <thead class="table-cabecera">
           <tr><th>Fecha</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Detalle</th><th>IP</th></tr>
         </thead>
         <tbody>
           {% for b in paginacion.items %}
-          <tr class="{% if b.accion in ('ACCESO_DENEGADO', 'LOGIN_FALLIDO') %}table-warning{% endif %}">
+          <tr class="{% if b.accion in ('ACCESO_DENEGADO', 'LOGIN_FALLIDO') %}fila-alerta{% endif %}">
             <td class="text-nowrap">{{ b.fecha.strftime('%d/%m/%Y %H:%M:%S') }}</td>
             <td>{{ b.nombre_usuario or '—' }}</td>
             <td>{{ b.rol or '—' }}</td>

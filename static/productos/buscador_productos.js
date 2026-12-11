@@ -22,13 +22,13 @@
         style.textContent = `
             .pf-producto-sugerencias { position: fixed; z-index: 1060; min-width: 280px; max-height: 280px; overflow-y: auto; border-radius: 16px; }
             .pf-producto-pastilla { margin-top: 4px !important; }
-            .pf-producto-pastilla .badge { max-width: 100%; padding: 2px 8px; background-color: #E8F5E9 !important; color: #1b5e20 !important; font-size: 12px; font-weight: 500; }
-            .pf-producto-pastilla .pf-producto-desligar { color: #1b5e20 !important; }
-            .pf-producto-produccion { color: #6c757d; font-size: .75rem; }
+            .pf-producto-pastilla .badge { max-width: 100%; padding: 2px 8px; background-color: var(--c-producto-ligado-suave) !important; color: var(--c-producto-ligado-texto) !important; font-size: 12px; font-weight: 500; }
+            .pf-producto-pastilla .pf-producto-desligar { color: var(--c-producto-ligado-texto) !important; }
+            .pf-producto-produccion { color: var(--c-texto-suave); font-size: .75rem; }
             .pf-producto-medidas { display: flex; flex-wrap: nowrap; align-items: center; gap: .25rem; white-space: nowrap; font-size: .8rem; }
             .pf-producto-medidas .form-control { width: 64px; min-width: 64px; padding: .15rem .5rem; font-size: .8rem; }
             .pf-producto-avisos { margin-top: .25rem; }
-            .pf-producto-sugerencias .list-group-item.active { color: inherit; background: #e8f0ff; border-color: #e8f0ff; }
+            .pf-producto-sugerencias .list-group-item.active { color: inherit; background: var(--c-marca-suave); border-color: var(--c-marca-suave); }
         `;
         document.head.appendChild(style);
     }

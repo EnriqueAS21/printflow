@@ -1,23 +1,23 @@
 <style>
   .caja-modal .modal-figma-card { border: 0; border-radius: 20px; padding: 1rem; }
   .caja-modal .figma-input {
-    background-color: #f2f2f2 !important;
+    background-color: var(--c-superficie-2) !important;
     border: 0 !important;
     border-radius: 50px !important;
     padding: .65rem 1.25rem !important;
-    color: #495057;
+    color: var(--c-texto-medio);
   }
   .caja-modal .figma-btn-guardar {
-    background-color: #0088ff !important;
-    color: #fff !important;
+    background-color: var(--c-accion) !important;
+    color: var(--c-accion-sobre) !important;
     border: 0 !important;
     border-radius: 50px !important;
     padding: .5rem 2.2rem !important;
     font-weight: 600 !important;
   }
   .caja-modal .figma-banner-blue {
-    background-color: #0088ff;
-    color: #fff;
+    background-color: var(--c-accion);
+    color: var(--c-accion-sobre);
     border-radius: 12px;
     padding: .75rem 1.25rem;
     font-weight: 700;
@@ -67,7 +67,7 @@
             </select>
           </div>
           <div class="col-md-6">
-            <input type="text" id="ticket-total-display" class="form-control figma-input fw-bold text-dark" placeholder="Cantidad: $0.00" readonly value="$0.00">
+            <input type="text" id="ticket-total-display" class="form-control figma-input fw-bold text-body" placeholder="Cantidad: $0.00" readonly value="$0.00">
           </div>
         </div>
         <div class="small text-primary mb-3 resumen-comision-ticket d-none" id="ticket-resumen-comision"

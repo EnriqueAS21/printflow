@@ -85,7 +85,7 @@
         <span class="avatar-resp-pill" title="{{ r.nombre }}" aria-label="{{ r.nombre }}">{{ r.nombre[:1]|upper }}</span>
         {% endif %}
       {% else %}
-        <span class="avatar-resp-pill" style="background:#adb5bd;" title="Sin responsable">N/A</span>
+        <span class="avatar-resp-pill" style="background: var(--c-responsable-vacio); color: var(--c-responsable-vacio-sobre);" title="Sin responsable">N/A</span>
       {% endfor %}
     </div>
   </div>

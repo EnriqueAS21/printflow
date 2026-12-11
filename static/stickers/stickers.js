@@ -1822,8 +1822,8 @@
         const estadoEl = $('.estado', el);
         estadoEl.className = `estado ${clase}`;
         estadoEl.textContent = texto;
-        if (clase === 'text-danger') $('.progress-bar', el).style.background = '#dc3545';
-        if (clase === 'text-warning') $('.progress-bar', el).style.background = '#f0ad4e';
+        if (clase === 'text-danger') $('.progress-bar', el).style.background = 'var(--c-peligro)';
+        if (clase === 'text-warning') $('.progress-bar', el).style.background = 'var(--c-pendiente)';
     }
 
     // destino: "biblioteca" (se guarda) o "temporales" (solo para este trabajo).

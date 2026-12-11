@@ -48,7 +48,8 @@ def test_tripletas_de_bootstrap_coinciden_con_su_token(modo):
     for nombre in ('texto', 'lienzo', 'primario', 'secundario', 'exito', 'peligro', 'aviso', 'info'):
         assert vars_[f'--c-{nombre}-rgb'] == ', '.join(map(str, colores.rgb8(f'--c-{nombre}', vars_))), nombre
     for nombre in ('primario', 'secundario', 'exito', 'peligro', 'aviso', 'info'):
-        origen = f'--c-{nombre}-texto' if modo == 'dark' else f'--c-{nombre}'
+        como_letra = modo == 'dark' or nombre in ('aviso', 'info')
+        origen = f'--c-{nombre}-texto' if como_letra else f'--c-{nombre}'
         assert vars_[f'--pf-text-{nombre}-rgb'] == ', '.join(map(str, colores.rgb8(origen, vars_))), nombre
 
 
@@ -75,3 +76,11 @@ def test_el_oscuro_solo_aplica_en_pantalla():
     css = re.sub(r'/\*.*?\*/', '', colores.RUTA_CSS.read_text(encoding='utf-8'), flags=re.S)
     fuera = re.sub(r'@media screen \{.*?\n\}', '', css, flags=re.S)
     assert 'data-bs-theme="dark"' not in fuera
+
+
+def test_sin_color_mix():
+    # Safari/iOS anteriores a 16.2 no lo entienden: las transparencias son tokens de colores.css.
+    raiz = colores.RUTA_CSS.parents[2]
+    archivos = [f for carpeta in ('templates', 'static') for f in (raiz / carpeta).rglob('*')
+                if f.suffix in ('.html', '.css', '.js') and 'vendor' not in f.parts]
+    assert [f.name for f in archivos if 'color-mix(' in f.read_text(encoding='utf-8')] == []

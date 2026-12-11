@@ -18,7 +18,7 @@
      {% if puede('clientes.ver') %}data-url-buscar-clientes="{{ url_for('clientes.buscar') }}"
      data-url-fiscal-clientes="{{ url_for('clientes.fiscal', id_cliente=0) }}"{% endif %}>
     <div class="pf-barra px-4 py-2 text-white d-flex flex-wrap align-items-center gap-2 gap-md-3 fw-bold mb-3 rounded-pill"
-         style="background-color: var(--ac-blue, #0088ff);">
+         style="background-color: var(--c-accion);">
         <span>{{ pedido.fecha_creacion_larga if es_edicion else (fecha_larga or '') }}</span>
         <span>{{ pedido.hora_creacion if es_edicion else (hora_actual or '') }}</span>
         <span>Folio: <span data-folio-sugerido>{{ pedido.folio if es_edicion else folio_sugerido }}</span></span>
@@ -29,12 +29,12 @@
             <a href="{{ url_for('dashboard.index') }}" class="btn btn-sm btn-outline-light rounded-pill pf-volver-dashboard">Volver al Dashboard</a>
             {% endif %}
             {% endif %}
-            <button type="button" class="btn btn-sm btn-light rounded-pill px-3" data-pf-toggle-preview
+            <button type="button" class="btn btn-sm btn-neutro rounded-pill px-3" data-pf-toggle-preview
                     aria-controls="preview-nota-home-{{ uid }}" aria-expanded="false">
                 <i class="bi bi-eye me-1"></i><span data-pf-toggle-preview-texto>Ver vista previa</span>
             </button>
             {% if puede_cancelar %}
-            <button type="button" class="btn btn-sm btn-outline-danger bg-white rounded-pill px-3"
+            <button type="button" class="btn btn-sm btn-outline-danger bg-body rounded-pill px-3"
                     data-bs-toggle="collapse" data-bs-target="#cancelar-{{ uid }}" aria-expanded="false">
                 <i class="bi bi-x-circle me-1"></i>Cancelar pedido
             </button>
@@ -107,7 +107,7 @@
                         <button type="button" class="btn btn-link p-0 text-white text-decoration-none lh-1 pf-cliente-desvincular"
                                 title="Desvincular cliente" aria-label="Desvincular cliente">✕</button>
                     </span>
-                    <span class="badge rounded-pill text-bg-light border small pf-lista-etiqueta d-none"></span>
+                    <span class="badge rounded-pill bg-body-tertiary text-body border small pf-lista-etiqueta d-none"></span>
                 </div>
 
                 {% if es_edicion %}
@@ -283,12 +283,12 @@
                 {% endif %}
                 <div class="pf-atajos-grupo d-flex flex-wrap align-items-center gap-1 ms-auto">
                 {% for dias, etiqueta in [(0, 'Hoy'), (1, 'Mañana'), (3, 'En 3 días'), (7, '1 semana')] %}
-                <button type="button" class="btn btn-sm btn-light border rounded-pill"
+                <button type="button" class="btn btn-sm btn-neutro border rounded-pill"
                         onclick="fijarFechaEntrega(this, {{ dias }})">{{ etiqueta }}</button>
                 {% endfor %}
                 <span class="pf-atajos-separador" aria-hidden="true"></span>
                 {% for hhmm, etiqueta in [('10:00', '10 am'), ('12:00', '12 pm'), ('15:00', '3 pm'), ('17:00', '5 pm'), ('18:00', '6 pm')] %}
-                <button type="button" class="btn btn-sm btn-light border rounded-pill"
+                <button type="button" class="btn btn-sm btn-neutro border rounded-pill"
                         onclick="fijarHoraEntrega(this, '{{ hhmm }}')">{{ etiqueta }}</button>
                 {% endfor %}
             </div>
@@ -354,7 +354,7 @@
                                 </td>
                                 <td><input type="text" inputmode="decimal" class="form-control" name="precio_unitario[]"
                                            value="{{ '%.2f'|format(d.precio_unitario|float) }}" oninput="calcularSubtotal(this)" required></td>
-                                <td><input type="text" class="form-control subtotal-field bg-light" readonly
+                                <td><input type="text" class="form-control subtotal-field bg-body-tertiary" readonly
                                            value="${{ '%.2f'|format((d.cantidad|float) * (d.precio_unitario|float)) }}"></td>
                                 <td>
                                     <select class="form-select select-responsable-producto" name="responsable_producto[]">
@@ -380,7 +380,7 @@
                                 </td>
                                 <td><input type="text" inputmode="decimal" class="form-control" name="precio_unitario[]" placeholder="0.00"
                                            oninput="calcularSubtotal(this)" required></td>
-                                <td><input type="text" class="form-control subtotal-field bg-light" readonly value="$0.00"></td>
+                                <td><input type="text" class="form-control subtotal-field bg-body-tertiary" readonly value="$0.00"></td>
                                 <td>
                                     <select class="form-select select-responsable-producto" name="responsable_producto[]">
                                         <option value="">Sin asignar</option>
@@ -417,7 +417,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h5 class="section-title mb-0">Pago</h5>
                 {% if es_edicion and pedido.historial_pagos %}
-                <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 pf-registro-pagos-toggle"
+                <button type="button" class="btn btn-sm btn-neutro border rounded-pill px-3 pf-registro-pagos-toggle"
                         data-bs-toggle="collapse" data-bs-target="#registro-pagos-{{ uid }}"
                         aria-expanded="false" aria-controls="registro-pagos-{{ uid }}">
                     <i class="bi bi-receipt me-1"></i>Registro de pagos ({{ pedido.historial_pagos|length }}) · $<span class="pagado-registro-display">{{ '%.2f'|format(pedido.total_pagado) }}</span>

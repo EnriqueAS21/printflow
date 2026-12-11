@@ -47,15 +47,15 @@
     align-items: center;
     gap: .35rem;
     min-height: 56px;
-    border-bottom: 1px solid #edf0f3;
+    border-bottom: 1px solid var(--c-borde);
   }
   .proceso-fila:last-child { border-bottom: 0; }
-  .proceso-fila.inactivo { background: #f7f7f8; color: #8a9096; }
-  .proceso-fila.sistema { background: #f8fafc; color: #5d6670; }
+  .proceso-fila.inactivo { background: var(--c-pagina); color: var(--c-texto-tenue); }
+  .proceso-fila.sistema { background: var(--c-pagina); color: var(--c-texto-suave); }
   .proceso-arrastre {
     width: 28px;
     text-align: center;
-    color: #a0a7ae;
+    color: var(--c-texto-apagado);
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -74,7 +74,7 @@
     height: 38px;
     width: 100%;
     border-radius: 10px;
-    background: #fff !important;
+    background: var(--c-superficie) !important;
   }
   .estado-inactivo { font-size: .68rem; vertical-align: middle; }
   .proceso-estado {
@@ -97,30 +97,30 @@
     min-height: 40px;
     padding: 0;
     border-radius: 50%;
-    color: #667085;
+    color: var(--c-texto-suave);
     font-size: 1.25rem;
     line-height: 1;
     text-decoration: none;
   }
-  .proceso-menu > .dropdown > .btn:hover { background: #eef1f5; color: #344054; }
+  .proceso-menu > .dropdown > .btn:hover { background: var(--c-superficie-2); color: var(--c-texto-2); }
   .proceso-menu > .dropdown > .btn:focus-visible,
   .proceso-menu > .dropdown > .btn.show {
-    background: #e4ebf5;
-    color: #1d63ed;
-    outline: 2px solid #1d63ed;
+    background: var(--c-contador);
+    color: var(--c-marca-texto);
+    outline: 2px solid var(--c-marca);
     outline-offset: 1px;
     box-shadow: none;
   }
   .proceso-menu .dropdown-menu {
     border: 0;
     border-radius: 14px;
-    box-shadow: 0 10px 24px rgba(23, 67, 107, .16);
+    box-shadow: 0 10px 24px var(--c-sombra-titulo-16);
     z-index: 1080;
   }
   .proceso-menu .dropdown-toggle.no-caret::after { display: none; }
   .proceso-menu .dropdown-item { border-radius: 8px; }
-  .proceso-fila.sortable-ghost { opacity: .35; background: #eef4ff; }
-  .proceso-fila.sortable-chosen { background: #f2f7ff; }
+  .proceso-fila.sortable-ghost { opacity: .35; background: var(--c-marca-suave); }
+  .proceso-fila.sortable-chosen { background: var(--c-marca-suave); }
 
 </style>
 {% endblock %}
@@ -159,7 +159,7 @@
         <div class="proceso-nombre">
           {% if sistema %}
           <span>{{ proceso.nombre }}</span>
-          <span class="badge text-bg-light border ms-2">Sistema</span>
+          <span class="badge bg-body-tertiary text-body border ms-2">Sistema</span>
           {% else %}
           <span class="nombre-texto" title="Tocar para editar">{{ proceso.nombre }}</span>
           {% if not proceso.activo %}

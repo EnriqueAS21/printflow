@@ -224,7 +224,7 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;   /* Safari: recorta el brillo en las esquinas redondeadas */
-  background-color: #eceef1;
+  background-color: var(--c-esqueleto);
   border-radius: 6px;
   color: transparent !important;
 }
@@ -232,7 +232,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, #f8f9fa, transparent);
+  background: linear-gradient(90deg, transparent, var(--c-esqueleto-brillo), transparent);
   animation: m-shimmer var(--dur-shimmer) linear infinite;
 }
 

@@ -124,14 +124,14 @@
                 <div class="presentacion-resumen-linea" role="button" tabindex="0" aria-label="Editar presentación">
                     <div class="presentacion-resumen-texto">
                         <h6 class="presentacion-titulo-compacto">${escapar(String(presentacion.nombre || '').trim() || 'Nueva presentación')}</h6>
-                        <span class="badge bg-light text-secondary presentacion-forma-resumen"></span>
+                        <span class="badge bg-body-tertiary text-secondary presentacion-forma-resumen"></span>
                     </div>
                     <span class="presentacion-precio-resumen"></span>
                     <div class="presentacion-acciones-compactas">
-                        <button type="button" class="btn btn-sm btn-light mover-arriba" title="Antes" aria-label="Antes"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
-                        <button type="button" class="btn btn-sm btn-light mover-abajo" title="Después" aria-label="Después"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
-                        <button type="button" class="btn btn-sm btn-light duplicar-presentacion" title="Duplicar" aria-label="Duplicar"><i class="bi bi-files" aria-hidden="true"></i></button>
-                        <button type="button" class="btn btn-sm btn-light quitar-presentacion text-danger" title="Quitar" aria-label="Quitar"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-neutro mover-arriba" title="Antes" aria-label="Antes"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-neutro mover-abajo" title="Después" aria-label="Después"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-neutro duplicar-presentacion" title="Duplicar" aria-label="Duplicar"><i class="bi bi-files" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-neutro quitar-presentacion text-danger" title="Quitar" aria-label="Quitar"><i class="bi bi-trash" aria-hidden="true"></i></button>
                         <button type="button" class="btn btn-sm btn-outline-primary alternar-edicion">Editar</button>
                     </div>
                 </div>

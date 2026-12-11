@@ -140,6 +140,68 @@
   --c-login: oklch(0.5773 0.2119 calc(var(--h-primario) + 4.47));  /* #376cf4 (antes #386df5) */
   --c-login-sobre: oklch(1 0 0);  /* #ffffff */
 
+  /* Superficies, textos y líneas de las pantallas (paso 2) */
+  --c-pagina: oklch(0.9816 0.0017 var(--h-neutro));  /* #f8f9fa · fondo de todas las pantallas */
+  --c-papel: oklch(1 0 0);  /* #ffffff · blanco en los dos modos: círculo del logo */
+  --c-texto-2: oklch(0.3783 0.0258 calc(var(--h-neutro) + 19.31));  /* #3b4250 */
+  --c-texto-medio: oklch(0.4276 0.0147 var(--h-neutro));  /* #495057 */
+  --c-texto-apagado: oklch(0.7692 0.0145 var(--h-neutro));  /* #adb5bd · íconos discretos */
+  --c-linea: oklch(0.8671 0.0106 var(--h-neutro));  /* #ced4da · separadores decorativos */
+  --c-contador: oklch(0.9322 0.0109 calc(var(--h-neutro) + 11.81));  /* #e4e9f0 · globos de cuenta y pestañas inactivas */
+  --c-foco: oklch(0.7728 0.115 calc(var(--h-primario) - 2.43));  /* #86b7fe */
+  --c-esqueleto: oklch(0.9484 0.0046 calc(var(--h-neutro) + 13.43));  /* #eceef1 */
+  --c-esqueleto-brillo: oklch(0.9816 0.0017 var(--h-neutro));  /* #f8f9fa */
+
+  /* Botón neutro (.btn-neutro) */
+  --c-boton-neutro: oklch(0.9816 0.0017 var(--h-neutro));  /* #f8f9fa */
+  --c-boton-neutro-hover: oklch(0.8695 0.0018 var(--h-neutro));  /* #d3d4d5 */
+  --c-boton-neutro-texto: oklch(0 0 0);  /* #000000 */
+
+  /* Al pasar el cursor */
+  --c-marca-hover: oklch(0.4813 0.1906 var(--h-marca));  /* #1853c7 */
+  --c-marca-suave-hover: oklch(0.9413 0.0279 var(--h-marca));  /* #e2ecff */
+  --c-accion-hover: oklch(0.5156 0.1632 calc(var(--h-accion) - 0.4));  /* #0a66c2 */
+  --c-efectivo-billete-hover: oklch(0.9126 0.0365 var(--h-exito));  /* #cfead9 */
+  --c-efectivo-moneda-hover: oklch(0.6996 0.102 calc(var(--h-moneda) - 0.59));  /* #49b39f */
+  --c-efectivo-exacto-hover: oklch(0.5154 0.1962 calc(var(--h-primario) + 4.48));  /* #2c5bd6 */
+  --c-efectivo-falta-hover: oklch(0.5305 0.1779 calc(var(--h-peligro) + 8.34));  /* #bd3225 */
+
+  /* Paso 3: Configuración y Perfil */
+  --c-titulo: oklch(0.374 0.0838 calc(var(--h-marca) - 12.68));  /* #17436b */
+  --c-realce: oklch(0.5082 0.127 calc(var(--h-accion) - 6.8));  /* #1769aa */
+  --c-realce-sobre: oklch(1 0 0);  /* #ffffff */
+  --c-realce-texto: oklch(0.5082 0.127 calc(var(--h-accion) - 6.8));  /* #1769aa */
+  --c-realce-claro: oklch(0.734 0.1417 calc(var(--h-accion) - 3.24));  /* #61adff */
+  --c-realce-rosa: oklch(0.6992 0.2565 calc(var(--h-peligro) - 39.41));  /* #ff42ca */
+  --c-banner-1: oklch(0.5082 0.127 calc(var(--h-accion) - 6.8));  /* #1769aa */
+  --c-banner-2: oklch(0.734 0.1417 calc(var(--h-accion) - 3.24));  /* #61adff */
+  --c-banner-3: oklch(0.6992 0.2565 calc(var(--h-peligro) - 39.41));  /* #ff42ca */
+
+  /* Paso 3: avisos, cifras y tablas */
+  --c-aviso-suave-fuerte: oklch(0.964 0.0509 calc(var(--h-aviso) + 7.62));  /* #fff3cd */
+  --c-aviso-borde-suave: oklch(0.9289 0.0965 calc(var(--h-aviso) + 6.6));  /* #ffe69c */
+  --c-marca-texto-fuerte: oklch(0.4905 0.2015 var(--h-marca));  /* #1554d0 */
+  --c-peligro-texto-fuerte: oklch(0.4686 0.16 calc(var(--h-peligro) + 6.1));  /* #a12622 */
+  --c-pendiente: oklch(0.7939 0.1349 calc(var(--h-aviso) - 11.96));  /* #f0ad4e */
+  --c-cifra-anticipo: oklch(0.6442 0.1916 calc(var(--h-proceso) - 9.79));  /* #e8590c */
+  --c-tabla-borde: oklch(0.8292 0.0018 var(--h-neutro));  /* #c6c7c8 */
+  --c-tabla-borde-alerta: oklch(0.8144 0.0421 calc(var(--h-aviso) + 6.83));  /* #ccc2a4 */
+
+  /* Login */
+  --c-login-cielo-1: oklch(0.9711 0.0405 var(--h-turquesa));  /* #d8fffa */
+  --c-login-cielo-2: oklch(0.8512 0.0667 calc(var(--h-accion) - 11.96));  /* #a9d4f7 */
+  --c-login-cielo-3: oklch(0.7025 0.1376 calc(var(--h-primario) - 0.55));  /* #6a9ff4 */
+  --c-login-cielo-4: oklch(0.5877 0.2084 calc(var(--h-primario) + 4.83));  /* #3d70f6 */
+  --c-login-navy: oklch(0.3031 0.0916 calc(var(--h-marca) + 5.99));  /* #1b2a5c */
+
+  /* Papel dentro de la app (Stickers): igual en los dos modos */
+  --c-papel-fondo: oklch(0.9759 0.0029 calc(var(--h-neutro) + 19.65));  /* #f6f7f9 */
+  --c-papel-borde: oklch(0.6993 0 var(--h-neutro));  /* #9e9e9e */
+  --c-papel-area: oklch(0.9263 0.0351 calc(var(--h-marca) + 2.37));  /* #dbe7ff */
+  --c-papel-tinta: oklch(0 0 0);  /* #000000 */
+  --c-papel-corte: oklch(0.7017 0.3225 calc(var(--h-peligro) - 52.88));  /* #ff00ff */
+  --c-papel-linea: oklch(0.8975 0 var(--h-neutro));  /* #dddddd */
+
   /* Sombras, velos y destellos */
   --c-sombra: oklch(0 0 0 / 0.04);
   --c-sombra-aviso: oklch(0.2077 0.0398 calc(var(--h-neutro) + 20.86) / 0.12);
@@ -149,24 +211,65 @@
   --c-flash-exito: oklch(0.6271 0.1699 calc(var(--h-exito) - 7.8) / 0.16);
   --c-flash-error: oklch(0.5771 0.2152 calc(var(--h-peligro) + 6.09) / 0.16);
   --c-flash-nuevo: oklch(0.5461 0.2152 calc(var(--h-marca) + 0.86) / 0.12);
+  --c-accion-sobre-25: oklch(1 0 0 / 0.25);
+  --c-accion-18: oklch(0.6236 0.2063 var(--h-accion) / 0.18);
+  --c-login-18: oklch(0.5793 0.2119 calc(var(--h-primario) + 4.47) / 0.18);
+  --c-sombra-titulo-8: oklch(0.374 0.0838 calc(var(--h-marca) - 12.68) / 0.08);
+  --c-sombra-titulo-10: oklch(0.374 0.0838 calc(var(--h-marca) - 12.68) / 0.1);
+  --c-sombra-titulo-16: oklch(0.374 0.0838 calc(var(--h-marca) - 12.68) / 0.16);
+  --c-marca-12: oklch(0.546 0.2192 var(--h-marca) / 0.12);
+  --c-marca-14: oklch(0.546 0.2192 var(--h-marca) / 0.14);
+  --c-marca-18: oklch(0.546 0.2192 var(--h-marca) / 0.18);
+  --c-marca-28: oklch(0.546 0.2192 var(--h-marca) / 0.28);
+  --c-marca-35: oklch(0.546 0.2192 var(--h-marca) / 0.35);
+  --c-marca-82: oklch(0.546 0.2192 var(--h-marca) / 0.82);
+  --c-marca-sobre-14: oklch(1 0 0 / 0.14);
+  --c-marca-sobre-22: oklch(1 0 0 / 0.22);
+  --c-marca-sobre-24: oklch(1 0 0 / 0.24);
+  --c-marca-sobre-40: oklch(1 0 0 / 0.4);
+  --c-marca-sobre-45: oklch(1 0 0 / 0.45);
+  --c-sombra-azul-12: oklch(0.4167 0.1843 calc(var(--h-marca) + 0.64) / 0.12);
+  --c-sombra-azul-18: oklch(0.4167 0.1843 calc(var(--h-marca) + 0.64) / 0.18);
+  --c-sombra-azul-22: oklch(0.4167 0.1843 calc(var(--h-marca) + 0.64) / 0.22);
+  --c-sombra-azul-30: oklch(0.4167 0.1843 calc(var(--h-marca) + 0.64) / 0.3);
+  --c-sombra-azul-32: oklch(0.4167 0.1843 calc(var(--h-marca) + 0.64) / 0.32);
+  --c-sombra-base-2: oklch(0 0 0 / 0.02);
+  --c-sombra-base-3: oklch(0 0 0 / 0.03);
+  --c-sombra-base-5: oklch(0 0 0 / 0.05);
+  --c-sombra-base-6: oklch(0 0 0 / 0.06);
+  --c-sombra-base-8: oklch(0 0 0 / 0.08);
+  --c-sombra-base-10: oklch(0 0 0 / 0.1);
+  --c-sombra-base-12: oklch(0 0 0 / 0.12);
+  --c-sombra-base-16: oklch(0 0 0 / 0.16);
+  --c-sombra-base-18: oklch(0 0 0 / 0.18);
+  --c-sombra-base-45: oklch(0 0 0 / 0.45);
+  --c-sombra-base-55: oklch(0 0 0 / 0.55);
+  --c-sombra-tinta-4: oklch(0.2077 0.0398 calc(var(--h-neutro) + 20.86) / 0.04);
+  --c-sombra-tinta-8: oklch(0.2077 0.0398 calc(var(--h-neutro) + 20.86) / 0.08);
+  --c-sombra-tinta-16: oklch(0.2077 0.0398 calc(var(--h-neutro) + 20.86) / 0.16);
+  --c-superficie-88: oklch(1 0 0 / 0.88);
+  --c-superficie-92: oklch(1 0 0 / 0.92);
+  --c-marca-suave-92: oklch(0.9754 0.0115 var(--h-marca) / 0.92);
   --c-barra-navegador: #1d63ed;  /* theme-color: va en hex porque lo lee el <meta> */
 
   /* Tripletas para Bootstrap */
   --c-texto-rgb: 33, 37, 41;
   --c-lienzo-rgb: 255, 255, 255;
+  --c-superficie-2-rgb: 242, 242, 242;
   --c-primario-rgb: 13, 110, 253;
   --c-secundario-rgb: 108, 117, 125;
   --c-exito-rgb: 25, 135, 84;
   --c-peligro-rgb: 220, 53, 69;
   --c-aviso-rgb: 255, 193, 7;
   --c-info-rgb: 13, 202, 240;
-  /* Color de las utilidades .text-* (en claro, el mismo que trae Bootstrap) */
+  /* Color de las utilidades .text-*: en claro el que trae Bootstrap, salvo aviso e info,
+     cuyo amarillo y cian no se leen como letra sobre blanco. */
   --pf-text-primario-rgb: 13, 110, 253;
   --pf-text-secundario-rgb: 108, 117, 125;
   --pf-text-exito-rgb: 25, 135, 84;
   --pf-text-peligro-rgb: 220, 53, 69;
-  --pf-text-aviso-rgb: 255, 193, 7;
-  --pf-text-info-rgb: 13, 202, 240;
+  --pf-text-aviso-rgb: 138, 90, 0;
+  --pf-text-info-rgb: 5, 81, 96;
 }
 
 /* ---------- 2. Tokens: oscuro (solo en pantalla: al imprimir manda el claro) ---------- */
@@ -250,6 +353,45 @@
     /* Login */
     --c-login: oklch(0.571 0.212 var(--h-primario));
 
+    /* Superficies, textos y líneas de las pantallas (paso 2) */
+    --c-pagina: oklch(0.17 0.008 var(--h-neutro));
+    --c-texto-2: oklch(0.86 0.015 var(--h-neutro));
+    --c-texto-medio: oklch(0.82 0.012 var(--h-neutro));
+    --c-texto-apagado: oklch(0.55 0.015 var(--h-neutro));
+    --c-linea: oklch(0.4 0.012 var(--h-neutro));
+    --c-contador: oklch(0.31 0.015 var(--h-neutro));
+    --c-esqueleto: oklch(0.28 0.012 var(--h-neutro));
+    --c-esqueleto-brillo: oklch(0.34 0.012 var(--h-neutro));
+
+    /* Botón neutro (.btn-neutro) */
+    --c-boton-neutro: oklch(0.28 0.012 var(--h-neutro));
+    --c-boton-neutro-hover: oklch(0.34 0.012 var(--h-neutro));
+    --c-boton-neutro-texto: oklch(0.93 0.006 var(--h-neutro));
+
+    /* Al pasar el cursor */
+    --c-marca-suave-hover: oklch(0.31 0.06 var(--h-marca));
+    --c-efectivo-billete-hover: oklch(0.33 0.06 var(--h-exito));
+
+    /* Paso 3: Configuración y Perfil */
+    --c-titulo: oklch(0.84 0.07 var(--h-marca));
+    --c-realce-texto: oklch(0.78 0.11 var(--h-accion));
+
+    /* Paso 3: avisos, cifras y tablas */
+    --c-aviso-suave-fuerte: oklch(0.3 0.06 var(--h-aviso));
+    --c-aviso-borde-suave: oklch(0.42 0.08 var(--h-aviso));
+    --c-marca-texto-fuerte: oklch(0.8 0.1 var(--h-marca));
+    --c-peligro-texto-fuerte: oklch(0.8 0.11 var(--h-peligro));
+    --c-cifra-anticipo: oklch(0.75 0.14 var(--h-proceso));
+    --c-tabla-borde: oklch(0.36 0.012 var(--h-neutro));
+    --c-tabla-borde-alerta: oklch(0.45 0.05 var(--h-aviso));
+
+    /* Login */
+    --c-login-cielo-1: oklch(0.3 0.05 var(--h-turquesa));
+    --c-login-cielo-2: oklch(0.27 0.07 var(--h-accion));
+    --c-login-cielo-3: oklch(0.24 0.09 var(--h-primario));
+    --c-login-cielo-4: oklch(0.21 0.084 var(--h-primario));
+    --c-login-navy: oklch(0.86 0.06 var(--h-marca));
+
     /* Sombras, velos y destellos */
     --c-sombra: oklch(0 0 0 / 0.35);
     --c-sombra-aviso: oklch(0 0 0 / 0.45);
@@ -259,11 +401,15 @@
     --c-flash-exito: oklch(0.7 0.15 var(--h-exito) / 0.28);
     --c-flash-error: oklch(0.65 0.18 var(--h-peligro) / 0.3);
     --c-flash-nuevo: oklch(0.65 0.17 var(--h-marca) / 0.3);
+    --c-superficie-88: oklch(0.215 0.01 var(--h-neutro) / 0.88);
+    --c-superficie-92: oklch(0.215 0.01 var(--h-neutro) / 0.92);
+    --c-marca-suave-92: oklch(0.27 0.05 var(--h-marca) / 0.92);
     --c-barra-navegador: #0d1013;
 
     /* Tripletas para Bootstrap */
     --c-texto-rgb: 229, 232, 236;
     --c-lienzo-rgb: 13, 16, 19;
+    --c-superficie-2-rgb: 30, 36, 40;
     --c-primario-rgb: 13, 110, 253;
     --c-secundario-rgb: 108, 117, 125;
     --c-exito-rgb: 25, 135, 84;
@@ -284,6 +430,8 @@
     --bs-tertiary-color: var(--c-texto-tenue);
     --bs-secondary-bg: var(--c-superficie-2);
     --bs-tertiary-bg: var(--c-superficie-2);
+    --bs-secondary-bg-rgb: var(--c-superficie-2-rgb);
+    --bs-tertiary-bg-rgb: var(--c-superficie-2-rgb);
     --bs-border-color: var(--c-borde);
     --bs-link-color: var(--c-primario-texto);
     --bs-link-hover-color: var(--c-primario-texto);
@@ -394,6 +542,37 @@
   [data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: var(--c-primario-texto); }
   [data-bs-theme="dark"] .btn-outline-success { --bs-btn-color: var(--c-exito-texto); }
   [data-bs-theme="dark"] .btn-outline-danger { --bs-btn-color: var(--c-peligro-texto); }
+}
+
+/* Botón claro que sí responde al tema (reemplaza a .btn-light). */
+.btn-neutro {
+  --bs-btn-color: var(--c-boton-neutro-texto); --bs-btn-bg: var(--c-boton-neutro); --bs-btn-border-color: var(--c-boton-neutro);
+  --bs-btn-hover-color: var(--c-boton-neutro-texto); --bs-btn-hover-bg: var(--c-boton-neutro-hover); --bs-btn-hover-border-color: var(--c-boton-neutro-hover);
+  --bs-btn-active-color: var(--c-boton-neutro-texto); --bs-btn-active-bg: var(--c-boton-neutro-hover); --bs-btn-active-border-color: var(--c-boton-neutro-hover);
+  --bs-btn-disabled-color: var(--c-boton-neutro-texto); --bs-btn-disabled-bg: var(--c-boton-neutro); --bs-btn-disabled-border-color: var(--c-boton-neutro);
+}
+
+/* Alias de dominio para el rojo de los botones de peligro de los modales. */
+:root,
+[data-bs-theme] {
+  --c-peligro-boton: var(--c-efectivo-falta);
+  --c-peligro-boton-hover: var(--c-efectivo-falta-hover);
+  --c-peligro-boton-sobre: var(--c-efectivo-falta-sobre);
+}
+
+/* Reemplazos de las clases de Bootstrap de color fijo (bg-white, table-light, table-warning, btn-outline-dark). */
+.bg-superficie { background-color: var(--c-superficie) !important; }
+.table-cabecera { --bs-table-bg: var(--c-boton-neutro); --bs-table-color: var(--c-boton-neutro-texto); --bs-table-border-color: var(--c-tabla-borde); color: var(--bs-table-color); border-color: var(--bs-table-border-color); }
+.fila-alerta { --bs-table-bg: var(--c-aviso-suave-fuerte); --bs-table-color: var(--c-boton-neutro-texto); --bs-table-border-color: var(--c-tabla-borde-alerta); color: var(--bs-table-color); border-color: var(--bs-table-border-color); }
+.btn-contorno {
+  --bs-btn-color: var(--c-texto); --bs-btn-border-color: var(--c-texto);
+  --bs-btn-hover-color: var(--c-superficie); --bs-btn-hover-bg: var(--c-texto); --bs-btn-hover-border-color: var(--c-texto);
+  --bs-btn-active-color: var(--c-superficie); --bs-btn-active-bg: var(--c-texto); --bs-btn-active-border-color: var(--c-texto);
+  --bs-btn-disabled-color: var(--c-texto); --bs-btn-disabled-border-color: var(--c-texto);
+}
+@media screen {
+  /* Las tablas van sobre tarjetas: que no pinten el color de la página. */
+  [data-bs-theme="dark"] .table { --bs-table-bg: transparent; }
 }
 
 /* ---------- Cambio de tema: fundido corto, solo de colores ---------- */

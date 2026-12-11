@@ -1,14 +1,14 @@
 <style>
     .pf-form .form-card {
-        background: #ffffff;
+        background: var(--c-superficie);
         border-radius: 12px;
         border: none;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        box-shadow: 0 4px 6px var(--c-sombra-base-5);
         padding: 20px;
         margin-bottom: 20px;
     }
-    .pf-form .section-title { color: #6c757d; font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; }
-    .pf-form .form-control, .pf-form .form-select { border-radius: 50px; background-color: #F2F2F2; }
+    .pf-form .section-title { color: var(--c-texto-suave); font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; }
+    .pf-form .form-control, .pf-form .form-select { border-radius: 50px; background-color: var(--c-superficie-2); }
     .pf-form textarea.form-control { border-radius: 16px; }
     .pf-form .modal-content { border: 0; border-radius: 20px; }
 
@@ -23,7 +23,7 @@
         padding-top: calc(.75rem + env(safe-area-inset-top));
     }
     .encabezado-pagina__icono {
-        --acento: #0084ff;
+        --acento: var(--c-accion);
         width: 40px;
         height: 40px;
         flex: 0 0 40px;
@@ -32,12 +32,12 @@
         align-items: center;
         justify-content: center;
         background: var(--acento);
-        color: #fff;
+        color: var(--c-marca-sobre);
         font-size: 1.15rem;
     }
     .encabezado-pagina__texto { min-width: 0; }
     .encabezado-pagina__titulo { margin: 0; font-weight: 700; font-size: 1.3rem; line-height: 1.2; }
-    .encabezado-pagina__subtitulo { margin: .1rem 0 0; color: #7b8794; font-size: .78rem; line-height: 1.3; }
+    .encabezado-pagina__subtitulo { margin: .1rem 0 0; color: var(--c-texto-suave); font-size: .78rem; line-height: 1.3; }
     /* Margen lateral de 16px en móvil, respetando safe-area. */
     @media (max-width: 575.98px) {
         .pf-pagina-gutter {

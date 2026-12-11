@@ -7,17 +7,17 @@
 /* El modal de la nota es hijo de una .row: sin esto hereda su margen y relleno. */
 .pf-form .pf-layout > .modal { margin-top: 0; padding-right: 0; padding-left: 0; }
 .pf-form .form-card {
-    background: #ffffff;
+    background: var(--c-superficie);
     border-radius: 12px;
     border: none;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 6px var(--c-sombra-base-5);
     padding: 20px;
     margin-bottom: 20px;
 }
-.pf-form .section-title { color: #6c757d; font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; }
-.pf-form .btn-custom-save { background-color: #198754; color: white; }
-.pf-form .btn-custom-send { background-color: #ffc107; color: #000; }
-.pf-form .form-control, .pf-form .form-select { border-radius: 50px; background-color: #F2F2F2; }
+.pf-form .section-title { color: var(--c-texto-suave); font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; }
+.pf-form .btn-custom-save { background-color: var(--c-exito); color: var(--c-exito-sobre); }
+.pf-form .btn-custom-send { background-color: var(--c-aviso); color: var(--c-aviso-sobre); }
+.pf-form .form-control, .pf-form .form-select { border-radius: 50px; background-color: var(--c-superficie-2); }
 .pf-form .factura-mayusculas { text-transform: uppercase; }
 .pf-form textarea.form-control { border-radius: 16px; }
 .pf-form .panel-desplegable-animado { transition: all var(--dur-med) var(--ease-in-out); }
@@ -25,7 +25,7 @@
     position: fixed; z-index: 1060;
     max-height: 280px; overflow-y: auto; border-radius: 16px;
 }
-.pf-cliente-sugerencias .list-group-item.active { color: inherit; background: #e8f0ff; border-color: #e8f0ff; }
+.pf-cliente-sugerencias .list-group-item.active { color: inherit; background: var(--c-marca-suave); border-color: var(--c-marca-suave); }
 .pf-form .pf-lista-etiqueta { font-weight: 500; }
 .pf-form .nota-preview-sticky { position: sticky; top: 1rem; }
 .pf-form .nota-preview-content {
@@ -67,7 +67,7 @@
     display: flex; align-items: center; gap: 0.25rem;
 }
 .pf-form .pf-cliente-buscador:has(.pf-cliente-pastilla:not(.d-none)) .pf-cliente-nombre { padding-right: 9.5rem; }
-.pf-form .pf-atajos-separador { width: 1px; height: 20px; background: #ced4da; margin: 0 0.4rem; }
+.pf-form .pf-atajos-separador { width: 1px; height: 20px; background: var(--c-linea); margin: 0 0.4rem; }
 .pf-form .pf-cantidad-pago { width: 130px; }
 .pf-form .tabla-registro-pagos { font-size: 0.9rem; }
 @media (max-width: 575.98px) {

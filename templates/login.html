@@ -8,14 +8,14 @@
   <link href="{{ url_for('static', filename='css/colores.css') }}" rel="stylesheet">
   {% include '_tema.html' %}
   <style>
-    :root { --pf-blue: #386df5; --pf-navy: #1b2a5c; }
+    :root { --pf-blue: var(--c-login); --pf-navy: var(--c-login-navy); }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, #d8fffa 0%, #a9d4f7 35%, #6a9ff4 70%, #3d70f6 100%);
+      background: linear-gradient(180deg, var(--c-login-cielo-1) 0%, var(--c-login-cielo-2) 35%, var(--c-login-cielo-3) 70%, var(--c-login-cielo-4) 100%);
       background-attachment: fixed;
-      color: #1a1a1a;
+      color: var(--c-texto);
       overflow-x: hidden;
     }
     .pf-wave { position: fixed; left: 0; bottom: 0; width: 100%; height: 27vh; z-index: 0; pointer-events: none; }
@@ -24,7 +24,7 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 2rem 1rem;
     }
-    .pf-brand { text-align: center; color: #fff; margin-bottom: 4.5rem; }
+    .pf-brand { text-align: center; color: var(--c-marca-sobre); margin-bottom: 4.5rem; }
     .pf-brand h1 {
       font-family: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
       font-weight: 700; font-size: clamp(2.4rem, 6vw, 3.6rem); letter-spacing: -1px; margin: 0; line-height: 1;
@@ -34,16 +34,16 @@
       font-weight: 400; font-size: clamp(1rem, 2.4vw, 1.45rem); letter-spacing: .72em; margin-top: .3rem; padding-left: .72em;
     }
     .pf-card {
-      width: 100%; max-width: 396px; background: #fff; border: 1px solid #e3e6ee; border-radius: 8px;
-      padding: 1.25rem 1.3rem 1.4rem; box-shadow: 0 6px 24px rgba(20, 50, 120, .12);
+      width: 100%; max-width: 396px; background: var(--c-superficie); border: 1px solid var(--c-borde); border-radius: 8px;
+      padding: 1.25rem 1.3rem 1.4rem; box-shadow: 0 6px 24px var(--c-sombra-azul-12);
     }
     .pf-card label { display: block; font-size: .85rem; font-weight: 500; margin-bottom: .45rem; }
     .pf-card input {
-      width: 100%; height: 38px; border: 1px solid #dcdfe6; border-radius: 8px; padding: 0 .75rem;
-      font: inherit; font-size: .9rem; color: #1a1a1a; background: #fff; outline: none;
+      width: 100%; height: 38px; border: 1px solid var(--c-borde-fuerte); border-radius: 8px; padding: 0 .75rem;
+      font: inherit; font-size: .9rem; color: var(--c-texto); background: var(--c-superficie); outline: none;
     }
-    .pf-card input::placeholder { color: #b4b8c2; }
-    .pf-card input:focus { border-color: var(--pf-blue); box-shadow: 0 0 0 3px rgba(56, 109, 245, .18); }
+    .pf-card input::placeholder { color: var(--c-texto-apagado); }
+    .pf-card input:focus { border-color: var(--pf-blue); box-shadow: 0 0 0 3px var(--c-login-18); }
     .pf-field { margin-bottom: 1.5rem; }
     .pf-card .form-check { display: flex; align-items: center; gap: .5rem; margin: -.6rem 0 1.2rem; }
     .pf-card .form-check-input {
@@ -52,23 +52,23 @@
     }
     .pf-card .form-check-label { margin: 0; font-size: .85rem; font-weight: 400; cursor: pointer; }
     .pf-btn {
-      width: 100%; height: 38px; margin-top: .4rem; background: var(--pf-blue); color: #fff;
+      width: 100%; height: 38px; margin-top: .4rem; background: var(--pf-blue); color: var(--c-marca-sobre);
       border: 1px solid var(--pf-navy); border-radius: 8px; font: inherit; font-size: .9rem; cursor: pointer;
     }
     .pf-btn:hover { filter: brightness(.95); }
     .pf-help { margin-top: 1.6rem; font-size: .85rem; }
     .pf-help summary { cursor: pointer; text-decoration: underline; list-style: none; width: fit-content; }
     .pf-help summary::-webkit-details-marker { display: none; }
-    .pf-help p { margin: .6rem 0 0; color: #555; line-height: 1.4; }
+    .pf-help p { margin: .6rem 0 0; color: var(--c-texto-medio); line-height: 1.4; }
     .pf-alert { border-radius: 8px; padding: .55rem .8rem; font-size: .85rem; margin-bottom: 1rem; }
-    .pf-alert.danger { background: #fdecec; color: #a12626; }
-    .pf-alert.warning { background: #fff6e0; color: #7a5a00; }
-    .pf-alert.success { background: #e8f6ec; color: #1f6b3a; }
+    .pf-alert.danger { background: var(--c-peligro-suave); color: var(--c-peligro-texto-fuerte); }
+    .pf-alert.warning { background: var(--c-aviso-suave); color: var(--c-aviso-texto); }
+    .pf-alert.success { background: var(--c-exito-suave); color: var(--c-producto-ligado-texto); }
   </style>
 </head>
 <body>
   <svg class="pf-wave" viewBox="0 0 1288 250" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#386df5" d="M0,120 C60,80 140,55 230,55 C420,55 520,138 690,138 C840,138 920,2 1060,2 C1160,2 1230,35 1288,70 L1288,250 L0,250 Z"/>
+    <path style="fill: var(--c-login);" d="M0,120 C60,80 140,55 230,55 C420,55 520,138 690,138 C840,138 920,2 1060,2 C1160,2 1230,35 1288,70 L1288,250 L0,250 Z"/>
   </svg>
 
   <main class="pf-page">

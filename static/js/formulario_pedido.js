@@ -50,7 +50,7 @@ window.cargarBuscadorProductos ??= function (callback) {
                 <input type="hidden" name="producto_id[]" value=""><input type="hidden" name="presentacion_id[]" value=""><input type="hidden" name="configuracion[]" value="">
             </td>
             <td><input type="text" inputmode="decimal" class="form-control" name="precio_unitario[]" placeholder="0.00" oninput="calcularSubtotal(this)" required></td>
-            <td><input type="text" class="form-control subtotal-field bg-light" readonly value="$0.00"></td>
+            <td><input type="text" class="form-control subtotal-field bg-body-tertiary" readonly value="$0.00"></td>
             <td><select class="form-select select-responsable-producto" name="responsable_producto[]"><option value="">Sin asignar</option></select></td>
             <td><button type="button" class="btn btn-outline-danger btn-sm" onclick="eliminarFilaProducto(this)">✕</button></td>
         </tr>`);

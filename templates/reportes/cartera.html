@@ -24,7 +24,7 @@
       </div>
       <div class="col-md-5 d-flex flex-wrap gap-2 justify-content-md-end">
         <a class="btn btn-outline-success rounded-pill" href="{{ url_for('reportes.cartera', estado=estado, formato='csv') }}">CSV</a>
-        <button type="button" class="btn btn-outline-dark rounded-pill" onclick="window.print()">PDF / Imprimir</button>
+        <button type="button" class="btn btn-contorno rounded-pill" onclick="window.print()">PDF / Imprimir</button>
       </div>
     </div>
   </form>
@@ -37,7 +37,7 @@
   <div class="row g-3 mb-3">
     <div class="col-6 col-lg-3"><div class="kpi"><small>Total por cobrar</small><strong class="text-danger">{{ dinero(r.saldo) }}</strong><div class="small text-muted">{{ r.pedidos }} pedidos</div></div></div>
     <div class="col-6 col-lg-3"><div class="kpi"><small>Sin pagar</small><strong class="text-danger">{{ dinero(r.sin_pagar) }}</strong><div class="small text-muted">{{ r.n_sin_pagar }} pedidos</div></div></div>
-    <div class="col-6 col-lg-3"><div class="kpi"><small>Con anticipo</small><strong style="color:#e8590c;">{{ dinero(r.anticipo) }}</strong><div class="small text-muted">{{ r.n_anticipo }} pedidos</div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><small>Con anticipo</small><strong style="color:var(--c-cifra-anticipo);">{{ dinero(r.anticipo) }}</strong><div class="small text-muted">{{ r.n_anticipo }} pedidos</div></div></div>
     <div class="col-6 col-lg-3"><div class="kpi"><small>Con fecha de entrega vencida</small><strong>{{ dinero(r.vencidos) }}</strong><div class="small text-muted">{{ r.n_vencidos }} pedidos</div></div></div>
   </div>
 

@@ -3,13 +3,13 @@
 
 {% block styles %}
 <style>
-  .u-input { background-color: #f2f2f2 !important; border: none !important; border-radius: 50px !important; padding: .65rem 1.25rem !important; }
+  .u-input { background-color: var(--c-superficie-2) !important; border: none !important; border-radius: 50px !important; padding: .65rem 1.25rem !important; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container" style="max-width: 560px;">
-  <form method="POST" class="bg-white rounded-4 shadow-sm p-4">
+  <form method="POST" class="bg-superficie rounded-4 shadow-sm p-4">
     <h4 class="fw-bold mb-3">{{ 'Editar usuario' if usuario else 'Nuevo usuario' }}</h4>
 
     <div class="mb-3"><input type="text" name="nombre" class="form-control u-input" placeholder="Nombre completo" value="{{ valores.get('nombre', '') }}" required></div>

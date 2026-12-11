@@ -1,17 +1,15 @@
 {# Modo claro/oscuro (docs/Motor de Color.md). Se incluye en el <head> DESPUÉS de colores.css
-   (para leer --c-barra-navegador) y antes del primer pintado, para que no destelle.
-   Mientras no se migren las pantallas (pasos 2 y 3), el tema por defecto es Claro y el selector está
-   oculto en base.html. En el paso 4 regresan Automático como valor por defecto y el selector. #}
-<meta name="color-scheme" content="light">
+   (para leer --c-barra-navegador) y antes del primer pintado, para que no destelle. #}
+<meta name="color-scheme" content="light dark">
 <script>
 (function () {
     var CLAVE = 'pf-tema';   // por dispositivo: las PCs del local las usan varias personas
     var raiz = document.documentElement;
     var sistema = window.matchMedia('(prefers-color-scheme: dark)');
     var meta = document.querySelector('meta[name="color-scheme"]');
-    var eleccion = 'claro';
-    try { eleccion = localStorage.getItem(CLAVE) || 'claro'; } catch (e) {}
-    if (eleccion !== 'auto' && eleccion !== 'oscuro') eleccion = 'claro';
+    var eleccion = 'auto';
+    try { eleccion = localStorage.getItem(CLAVE) || 'auto'; } catch (e) {}
+    if (eleccion !== 'claro' && eleccion !== 'oscuro') eleccion = 'auto';
 
     function pintar(modo) {
         raiz.setAttribute('data-bs-theme', modo);

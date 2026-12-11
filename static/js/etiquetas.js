@@ -57,9 +57,9 @@ async function imprimirEtiquetaCard(btn) {
       if (trabajo.estado === 'Imprimiendo') {
         btn.innerHTML = spinner('Imprimiendo…');
       } else if (trabajo.estado === 'Impreso') {
-        btn.style.backgroundColor = '#198754';
-        btn.style.borderColor = '#198754';
-        btn.style.color = '#fff';
+        btn.style.backgroundColor = 'var(--c-exito)';
+        btn.style.borderColor = 'var(--c-exito)';
+        btn.style.color = 'var(--c-exito-sobre)';
         if (trabajo.modo === 'prueba') {
           btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Lista';
           avisoEtiqueta(`Etiqueta de ${folio} lista (la impresora no está activada).`, 'info');

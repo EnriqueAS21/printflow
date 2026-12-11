@@ -17,8 +17,8 @@
     <link href="{{ url_for('static', filename='css/avisos.css') }}" rel="stylesheet">
     <style>
         :root {
-            --pf-nav: #1d63ed;
-            --pf-navy: #0b2a6f;
+            --pf-nav: var(--c-marca);
+            --pf-navy: var(--c-marca-fuerte);
             --pf-tabbar-alto: 64px;
             --pf-nav-superior-alto: 88px;
             --pf-nav-movil-alto: 56px;
@@ -44,7 +44,7 @@
             position: sticky;
             top: 0;
             z-index: 20;
-            background: #fff;
+            background: var(--c-superficie);
         }
         html[data-modo="pestanas"] .pantalla-fija {
             height: calc(100dvh - var(--pf-nav-movil-alto) - var(--pf-tabbar-alto) - .75rem - env(safe-area-inset-bottom) - 12px);
@@ -62,91 +62,93 @@
             html:not([data-modo]) .pf-solo-movil { display: block; }
             html:not([data-modo]) .pf-tabbar.pf-solo-movil { display: flex; }
         }
+        /* Gana a los body { background } de cada pantalla, como hacía la clase de fondo que tenía <body>. */
+        body.pf-pagina { background-color: var(--c-pagina); }
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
         .pf-nav-wrap { position: sticky; top: 0; z-index: 1030; padding: .9rem 1.25rem 0; }
         .pf-nav {
             max-width: 1280px; margin: 0 auto; padding: .55rem .6rem;
             background: var(--pf-nav); border-radius: 999px;
-            box-shadow: 0 14px 32px rgba(11, 63, 174, .32);
+            box-shadow: 0 14px 32px var(--c-sombra-azul-32);
             display: flex; flex-wrap: wrap; align-items: center;
         }
         .pf-logo {
             width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%;
-            background: #fff; color: var(--pf-nav); font-size: 1.5rem; text-decoration: none;
+            background: var(--c-papel); color: var(--pf-nav); font-size: 1.5rem; text-decoration: none;
             display: flex; align-items: center; justify-content: center; overflow: hidden;
         }
         .pf-logo img { width: 84%; height: 84%; object-fit: contain; }
-        .pf-client { color: #fff; font-weight: 600; font-size: 1.05rem; text-decoration: none; margin: 0 1rem 0 .85rem; }
-        .pf-client:hover { color: #fff; opacity: .9; }
+        .pf-client { color: var(--c-marca-sobre); font-weight: 600; font-size: 1.05rem; text-decoration: none; margin: 0 1rem 0 .85rem; }
+        .pf-client:hover { color: var(--c-marca-sobre); opacity: .9; }
         .pf-links { gap: .25rem; }
         .pf-links .nav-link {
-            color: #fff; font-weight: 500; font-size: 1.05rem; padding: .55rem 1.15rem;
+            color: var(--c-marca-sobre); font-weight: 500; font-size: 1.05rem; padding: .55rem 1.15rem;
             border-radius: 999px; transition: background var(--dur-fast) var(--ease-out);
         }
-        .pf-links .nav-link:hover { background: rgba(255, 255, 255, .14); color: #fff; }
-        .pf-links .nav-link.active { background: rgba(255, 255, 255, .24); color: #fff; }
+        .pf-links .nav-link:hover { background: var(--c-marca-sobre-14); color: var(--c-marca-sobre); }
+        .pf-links .nav-link.active { background: var(--c-marca-sobre-24); color: var(--c-marca-sobre); }
         .pf-links .dropdown-toggle::after { margin-left: .45rem; vertical-align: .15em; }
         .pf-links .dropdown-menu {
             border: 0; border-radius: 18px; padding: .5rem; margin-top: .7rem !important;
-            box-shadow: 0 12px 28px rgba(11, 63, 174, .22);
+            box-shadow: 0 12px 28px var(--c-sombra-azul-22);
         }
         .pf-links .dropdown-item { border-radius: 10px; }
-        .pf-links .dropdown-item.active, .pf-links .dropdown-item:active { background: #e8f0ff; color: var(--pf-navy); }
+        .pf-links .dropdown-item.active, .pf-links .dropdown-item:active { background: var(--c-marca-suave); color: var(--pf-navy); }
         .pf-buscar { position: relative; flex: 1 1 200px; max-width: 360px; min-width: 0; margin: 0 1rem; }
         .pf-buscar input {
             width: 100%; height: 44px; border: 0; border-radius: 999px; outline: none;
-            padding: 0 1.1rem 0 2.8rem; background: #fff; color: var(--pf-navy);
-            box-shadow: 0 2px 8px rgba(11, 63, 174, .18);
+            padding: 0 1.1rem 0 2.8rem; background: var(--c-superficie); color: var(--pf-navy);
+            box-shadow: 0 2px 8px var(--c-sombra-azul-18);
         }
-        .pf-buscar input::placeholder { color: #6c757d; }
-        .pf-buscar input:focus { box-shadow: 0 0 0 3px rgba(255, 255, 255, .45); }
-        .pf-buscar > i { position: absolute; left: 1.1rem; top: 50%; transform: translateY(-50%); color: var(--pf-nav); pointer-events: none; }
+        .pf-buscar input::placeholder { color: var(--c-texto-suave); }
+        .pf-buscar input:focus { box-shadow: 0 0 0 3px var(--c-marca-sobre-45); }
+        .pf-buscar > i { position: absolute; left: 1.1rem; top: 50%; transform: translateY(-50%); color: var(--c-marca-texto); pointer-events: none; }
         .pf-nav-movil-wrap { position: sticky; top: 0; z-index: 1030; padding: .5rem .5rem 0; }
         .pf-nav-movil {
             padding: .4rem .5rem; background: var(--pf-nav); border-radius: 999px;
-            box-shadow: 0 14px 32px rgba(11, 63, 174, .32);
+            box-shadow: 0 14px 32px var(--c-sombra-azul-32);
             display: flex; align-items: center; gap: .6rem;
         }
         .pf-nav-movil .pf-logo { width: 40px; height: 40px; font-size: 1.2rem; }
         .pf-nav-movil .pf-client { margin: 0 auto 0 0; }
         .pf-buscar-movil-panel { padding-top: .5rem; }
         .pf-buscar-movil-panel .pf-buscar { max-width: none; margin: 0; }
-        .pf-buscar-movil-panel .pf-buscar input { box-shadow: 0 8px 20px rgba(11, 63, 174, .22); }
+        .pf-buscar-movil-panel .pf-buscar input { box-shadow: 0 8px 20px var(--c-sombra-azul-22); }
         .pf-user-btn {
             height: 52px; padding: 0 1.5rem; border: 0; border-radius: 999px;
-            background: #fff; color: var(--pf-navy); font-weight: 500; font-size: 1.02rem;
+            background: var(--c-superficie); color: var(--pf-navy); font-weight: 500; font-size: 1.02rem;
             display: inline-flex; align-items: center; gap: .55rem;
-            box-shadow: 0 2px 8px rgba(11, 63, 174, .18);
+            box-shadow: 0 2px 8px var(--c-sombra-azul-18);
         }
         .pf-user-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
-        .pf-user-initial { width: 30px; height: 30px; border-radius: 50%; background: #e8f0ff; color: var(--pf-navy); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
-        .pf-user-btn:hover, .pf-user-btn:focus, .pf-user-btn.show { background: #f3f7ff; color: var(--pf-navy); }
+        .pf-user-initial { width: 30px; height: 30px; border-radius: 50%; background: var(--c-marca-suave); color: var(--pf-navy); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+        .pf-user-btn:hover, .pf-user-btn:focus, .pf-user-btn.show { background: var(--c-marca-suave); color: var(--pf-navy); }
         .pf-user .dropdown-menu {
             border: 0; border-radius: 18px; padding: .5rem; margin-top: .7rem !important;
-            box-shadow: 0 12px 28px rgba(11, 63, 174, .22);
+            box-shadow: 0 12px 28px var(--c-sombra-azul-22);
         }
         .pf-user .dropdown-item { border-radius: 10px; }
         .pf-acciones { display: flex; align-items: center; gap: .6rem; }
         .pf-notif-btn {
             position: relative; width: 52px; height: 52px; flex-shrink: 0; border: 0; border-radius: 50%;
-            background: #fff; color: var(--pf-nav); font-size: 1.35rem;
+            background: var(--c-superficie); color: var(--c-marca-texto); font-size: 1.35rem;
             display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 2px 8px rgba(11, 63, 174, .18);
+            box-shadow: 0 2px 8px var(--c-sombra-azul-18);
         }
-        .pf-notif-btn:hover, .pf-notif-btn:focus, .pf-notif-btn.show { background: #f3f7ff; color: var(--pf-nav); }
+        .pf-notif-btn:hover, .pf-notif-btn:focus, .pf-notif-btn.show { background: var(--c-marca-suave); color: var(--c-marca-texto); }
         .pf-notif-badge { top: 4px; right: 2px; transform: translate(30%, -20%); font-size: .68rem; }
         .pf-notif .dropdown-menu {
             width: 340px; max-width: calc(100vw - 2rem);
             border: 0; border-radius: 18px; padding: .5rem; margin-top: .7rem !important;
-            box-shadow: 0 12px 28px rgba(11, 63, 174, .22);
+            box-shadow: 0 12px 28px var(--c-sombra-azul-22);
         }
         .pf-notif-lista { max-height: 360px; overflow-y: auto; }
         .pf-notif .dropdown-item { border-radius: 10px; white-space: normal; display: flex; gap: .65rem; align-items: flex-start; text-align: left; }
-        .pf-notif .dropdown-item.no-leida { background: #eef4ff; }
-        .pf-notif .dropdown-item.no-leida:hover { background: #e2ecff; }
+        .pf-notif .dropdown-item.no-leida { background: var(--c-marca-suave); }
+        .pf-notif .dropdown-item.no-leida:hover { background: var(--c-marca-suave-hover); }
         .pf-notif-icono { font-size: 1.15rem; line-height: 1.3; }
-        .pf-toggler { margin-left: auto; border: 0; background: transparent; color: #fff; font-size: 1.9rem; line-height: 1; padding: 0 .6rem; }
+        .pf-toggler { margin-left: auto; border: 0; background: transparent; color: var(--c-marca-sobre); font-size: 1.9rem; line-height: 1; padding: 0 .6rem; }
         .pf-toggler:focus { box-shadow: none; }
         @media (max-width: 991.98px) {
             .pf-nav { border-radius: 999px; }
@@ -174,7 +176,7 @@
             .btn, .nav-link, .dropdown-item { min-height: 44px; }
         }
 
-        .modal-backdrop.show, .offcanvas-backdrop.show { opacity: 1; background: rgba(15, 23, 42, .35); }
+        .modal-backdrop.show, .offcanvas-backdrop.show { opacity: 1; background: var(--c-velo-suave); }
         .offcanvas-backdrop.show { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
         /* El fondo del modal solo oscurece: con backdrop-filter, Safari pinta un rectángulo negro detrás.
            El desenfoque va en el modal abierto, y solo en el de arriba (motion.js marca los demás). */
@@ -187,19 +189,19 @@
             position: fixed; left: max(.75rem, env(safe-area-inset-left)); right: max(.75rem, env(safe-area-inset-right));
             bottom: calc(.75rem + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto;
             z-index: 1040; height: var(--pf-tabbar-alto); padding: 0 .5rem; border-radius: 999px;
-            background: rgba(29, 99, 237, .82);
+            background: var(--c-marca-82);
             -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
-            box-shadow: 0 14px 32px rgba(11, 63, 174, .32);
+            box-shadow: 0 14px 32px var(--c-sombra-azul-32);
             display: flex; align-items: center; justify-content: space-around;
         }
         .pf-tab {
             position: relative; min-width: 56px; height: 52px; padding: 0 .75rem; border: 0; border-radius: 999px;
-            background: transparent; color: #fff; text-decoration: none; font-size: .68rem; font-weight: 500; line-height: 1;
+            background: transparent; color: var(--c-marca-sobre); text-decoration: none; font-size: .68rem; font-weight: 500; line-height: 1;
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
         }
         .pf-tab i { font-size: 1.4rem; line-height: 1; }
-        .pf-tab:hover, .pf-tab:focus { color: #fff; }
-        .pf-tab.active { background: rgba(255, 255, 255, .22); }
+        .pf-tab:hover, .pf-tab:focus { color: var(--c-marca-sobre); }
+        .pf-tab.active { background: var(--c-marca-sobre-22); }
         .pf-tab .pf-user-avatar, .pf-tab .pf-user-initial { width: 26px; height: 26px; font-size: .8rem; }
         .pf-tab .pf-notif-badge { top: 6px; right: 12px; }
 
@@ -222,7 +224,7 @@
             .modal-header .btn-close { display: block; }
             .modal-footer {
                 position: sticky; bottom: 0; z-index: 2;
-                display: grid; gap: .5rem; background: var(--bs-modal-bg, #fff);
+                display: grid; gap: .5rem; background: var(--bs-modal-bg, var(--c-superficie));
             }
             .modal-footer > * { width: 100%; margin: 0; }
         }
@@ -353,7 +355,7 @@
     })();
     </script>
 </head>
-<body class="bg-light" data-blueprint="{{ request.blueprint or '' }}"{% if version_tablero is defined %} data-version-tablero="{{ version_tablero }}"{% endif %}{% if config.get('DEBUG') or config.get('JS_DEBUG') %} data-debug="1"{% endif %}>
+<body class="pf-pagina" data-blueprint="{{ request.blueprint or '' }}"{% if version_tablero is defined %} data-version-tablero="{{ version_tablero }}"{% endif %}{% if config.get('DEBUG') or config.get('JS_DEBUG') %} data-debug="1"{% endif %}>
 
     <header class="pf-nav-wrap pf-solo-escritorio">
         <nav class="pf-nav navbar navbar-expand-lg">
@@ -472,7 +474,7 @@
                         <li><span class="dropdown-item-text small text-muted">{{ usuario_actual.rol if usuario_actual else '' }}</span></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="{{ url_for('usuarios.perfil') }}"><i class="bi bi-person-gear me-2"></i>Mi perfil</a></li>
-                        {# Paso 4: <li class="px-3 py-2">{% include '_selector_tema.html' %}</li> #}
+                        <li class="px-3 py-2">{% include '_selector_tema.html' %}</li>
                         <li>
                             <form action="{{ url_for('autenticacion.logout') }}" method="POST" class="m-0">
                                 <button type="submit" class="dropdown-item text-danger">Cerrar Sesión</button>
@@ -606,7 +608,7 @@
                 <a class="list-group-item list-group-item-action" href="{{ url_for('stickers.index') }}"><i class="bi bi-emoji-smile me-2"></i>Stickers</a>
                 {% endif %}
                 {% endif %}
-                {# Paso 4: <div class="list-group-item">{% include '_selector_tema.html' %}</div> #}
+                <div class="list-group-item">{% include '_selector_tema.html' %}</div>
                 <form action="{{ url_for('autenticacion.logout') }}" method="POST" class="m-0">
                     <button type="submit" class="list-group-item list-group-item-action text-danger"><i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</button>
                 </form>
@@ -770,7 +772,7 @@
     <div class="toast-container pf-toasts position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
         <div id="pf-notif-toast" class="toast" role="status" aria-live="polite" aria-atomic="true">
             <div class="toast-header">
-                <i class="bi bi-bell-fill me-2" style="color: var(--pf-nav);"></i>
+                <i class="bi bi-bell-fill me-2" style="color: var(--c-marca-texto);"></i>
                 <strong class="me-auto">Nueva notificación</strong>
                 <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
             </div>
